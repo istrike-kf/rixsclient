@@ -7,6 +7,11 @@
 //!   rixs launch --version latest --offline Kevinho --server play.exemplo.com --dry-run
 
 use clap::{Parser, Subcommand};
+use rixs_auth::AccountKind;
+use rixs_auth::accounts::{AccountManager, GameSession};
+use rixs_auth::config::MsaConfig;
+use rixs_auth::i18n::Locale;
+use rixs_auth::vault::KeyringVault;
 use rixs_core::download::{DownloadOptions, VerifyMode};
 use rixs_core::install::{InstalledVersion, Installer, Stage};
 use rixs_core::jvm::JvmPreset;
@@ -48,9 +53,12 @@ enum Command {
         /// Versão (ou `latest`).
         #[arg(long)]
         version: String,
-        /// Nick da conta offline.
+        /// Nick da conta offline (não precisa estar salva).
+        #[arg(long, conflicts_with = "account", required_unless_present = "account")]
+        offline: Option<String>,
+        /// Conta salva (nome ou id), Microsoft ou offline.
         #[arg(long)]
-        offline: String,
+        account: Option<String>,
         /// RAM máxima em MB.
         #[arg(long, default_value_t = 2048)]
         ram: u32,
@@ -69,6 +77,40 @@ enum Command {
     },
     /// Mostra os Javas encontrados no computador.
     Java,
+    /// Lista as contas salvas.
+    Accounts,
+    /// Entra com uma conta Microsoft (original).
+    Login {
+        /// Usa um código para digitar em outro aparelho, em vez de abrir o navegador.
+        #[arg(long)]
+        device_code: bool,
+        /// Adiciona uma conta offline com este nick em vez de entrar com a Microsoft.
+        #[arg(long)]
+        offline: Option<String>,
+    },
+    /// Sai e esquece uma conta (apaga os tokens do cofre do sistema).
+    Logout { account: String },
+}
+
+fn accounts_manager(dirs: &DataDirs) -> AccountManager<KeyringVault> {
+    AccountManager::new(dirs.accounts_json(), KeyringVault, MsaConfig::from_env())
+}
+
+fn open_in_browser(url: &str) {
+    let opened = if cfg!(target_os = "windows") {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", url])
+            .spawn()
+    } else if cfg!(target_os = "macos") {
+        std::process::Command::new("open").arg(url).spawn()
+    } else {
+        std::process::Command::new("xdg-open").arg(url).spawn()
+    };
+    if opened.is_err() {
+        eprintln!("Abra este link no navegador para entrar:\n{url}");
+    } else {
+        eprintln!("Abrimos o navegador. Se nada aparecer, use este link:\n{url}");
+    }
 }
 
 fn spawn_progress(options: &DownloadOptions) -> tokio::task::JoinHandle<()> {
@@ -183,17 +225,99 @@ async fn run(cli: Cli) -> Result<(), String> {
                 );
             }
         }
+        Command::Accounts => {
+            let file = accounts_manager(&dirs).load().map_err(|e| e.to_string())?;
+            if file.accounts.is_empty() {
+                println!("Nenhuma conta. Use `rixs login` ou `rixs login --offline SeuNick`.");
+            }
+            for a in file.accounts {
+                let mark = if file.selected.as_deref() == Some(a.id.as_str()) {
+                    "*"
+                } else {
+                    " "
+                };
+                let kind = match a.kind {
+                    AccountKind::Microsoft => "Microsoft",
+                    AccountKind::Offline => "Offline",
+                };
+                println!("{mark} {:<16} {:<9} {}", a.name, kind, a.uuid);
+            }
+        }
+        Command::Login {
+            device_code,
+            offline,
+        } => {
+            let manager = accounts_manager(&dirs);
+            if let Some(nick) = offline {
+                let a = manager.add_offline(&nick).map_err(|e| e.to_string())?;
+                eprintln!("✔ Conta offline {} adicionada.", a.name);
+                return Ok(());
+            }
+            let preferred = LauncherSettings::load(&dirs.launcher_json())
+                .ok()
+                .and_then(|s| s.locale);
+            let locale = Locale::detect(preferred.as_deref());
+            let tokens = if device_code {
+                let code = manager
+                    .oauth()
+                    .start_device_code()
+                    .await
+                    .map_err(|e| e.message(locale))?;
+                eprintln!(
+                    "Abra {} e digite o código: {}",
+                    code.verification_uri, code.user_code
+                );
+                manager
+                    .oauth()
+                    .poll_device_code(&code)
+                    .await
+                    .map_err(|e| e.message(locale))?
+            } else {
+                manager
+                    .oauth()
+                    .login_with_browser(locale, open_in_browser)
+                    .await
+                    .map_err(|e| e.message(locale))?
+            };
+            let a = manager
+                .add_microsoft(tokens)
+                .await
+                .map_err(|e| e.message(locale))?;
+            eprintln!("✔ Conectado como {} (conta Microsoft).", a.name);
+        }
+        Command::Logout { account } => {
+            let a = accounts_manager(&dirs)
+                .remove(&account)
+                .map_err(|e| e.to_string())?;
+            eprintln!("✔ Conta {} removida deste computador.", a.name);
+        }
         Command::Launch {
             version,
             offline,
+            account,
             ram,
             preset,
             server,
             game_dir,
             dry_run,
         } => {
-            let account =
-                rixs_auth::offline::OfflineAccount::new(&offline).map_err(|e| e.to_string())?;
+            let session = match (offline, account) {
+                (Some(nick), _) => {
+                    let o = rixs_auth::offline::OfflineAccount::new(&nick)
+                        .map_err(|e| e.to_string())?;
+                    GameSession {
+                        name: o.nick,
+                        uuid: o.uuid,
+                        access_token: "0".into(),
+                        user_type: "legacy".into(),
+                    }
+                }
+                (None, Some(name)) => accounts_manager(&dirs)
+                    .session(&name)
+                    .await
+                    .map_err(|e| e.to_string())?,
+                (None, None) => return Err("use --offline <nick> ou --account <conta>".into()),
+            };
             let preset: JvmPreset = serde_json_from_kebab(&preset)?;
             let installed = install(&dirs, &version, VerifyMode::Fast).await?;
             let game_dir = game_dir.unwrap_or_else(|| dirs.global());
@@ -231,7 +355,14 @@ async fn run(cli: Cli) -> Result<(), String> {
                 game_assets,
                 natives_dir: natives_dir.clone(),
                 logging_config: installed.logging_config.clone(),
-                auth: AuthInfo::offline(&account.nick, &account.uuid),
+                auth: AuthInfo {
+                    player_name: session.name.clone(),
+                    uuid: session.uuid.clone(),
+                    access_token: session.access_token.clone(),
+                    user_type: session.user_type.clone(),
+                    xuid: None,
+                    client_id: None,
+                },
                 min_memory_mb: 512,
                 max_memory_mb: ram,
                 extra_jvm_args: preset.args(java_major),
@@ -252,9 +383,14 @@ async fn run(cli: Cli) -> Result<(), String> {
                 &natives_dir,
             )
             .map_err(|e| format!("erro ao extrair natives: {e}"))?;
+            let kind = if session.user_type == "msa" {
+                "conta original"
+            } else {
+                "offline"
+            };
             eprintln!(
-                "▸ Abrindo o Minecraft {} como {} (offline)…",
-                installed.version.id, account.nick
+                "▸ Abrindo o Minecraft {} como {} ({kind})…",
+                installed.version.id, session.name
             );
             let exit = run_game(&command, &natives_dir, |line| {
                 let tag = match line.level {

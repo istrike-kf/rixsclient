@@ -45,3 +45,14 @@ test("idiomas têm as mesmas chaves", () => {
     assert.deepEqual(Object.keys(json(`i18n/${locale}.json`)).sort(), reference, locale);
   }
 });
+
+test("traduções usam os mesmos {marcadores} do pt-BR", () => {
+  const marks = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+  const reference = json("i18n/pt-BR.json");
+  for (const locale of ["en-US", "es-ES"]) {
+    const other = json(`i18n/${locale}.json`);
+    for (const [key, text] of Object.entries(reference)) {
+      assert.deepEqual(marks(other[key]), marks(text), `${locale}:${key}`);
+    }
+  }
+});

@@ -9,12 +9,12 @@
 
 | Campo | Valor |
 | --- | --- |
-| Modo | Automático |
-| Fase atual | 1. Motor do launcher (CLI): pronta, esperando teste no PC |
-| Última tarefa concluída | 1.12 testes da Fase 1; 1.8.9 abriu até o menu neste servidor |
-| Próxima tarefa | 🛑 1.13 teste no PC do usuário; depois Fase 2 (login Microsoft) |
+| Modo | Manual: uma fase por vez, a pedido do dono |
+| Fase atual | 2. Login Microsoft: pronta (falta só o client ID) |
+| Última tarefa concluída | 2.7 testes com servidor falso (tag `fase-2`) |
+| Próxima tarefa | 3.1 Fase 3: janela e identidade visual do launcher |
 | Bloqueios | Nenhum |
-| Esperando o usuário | Escolha da licença (ADR 0002) e um repositório no GitHub para guardar o código |
+| Esperando o usuário | Licença (ADR 0002), teste da 1.8.9 no PC (1.13), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
 
 Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑 ponto de parada (precisa do usuário)
@@ -62,14 +62,14 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 2. Login Microsoft
 
-- [ ] 🛑 2.0 Client ID do Azure (passo a passo para o usuário). Enquanto isso: tudo com servidor falso (mock)
-- [ ] 2.1 OAuth 2.0 Authorization Code + PKCE com loopback
-- [ ] 2.2 Device Code Flow
-- [ ] 2.3 Xbox Live → XSTS → Minecraft → posse do jogo → perfil
-- [ ] 2.4 Erros XSTS traduzidos (pt-BR, en-US, es-ES)
-- [ ] 2.5 Cofre do SO (keyring) e renovação silenciosa
-- [ ] 2.6 Várias contas, `accounts.json` só com dados públicos
-- [ ] 2.7 Testes com servidor falso para todas as respostas
+- [ ] 🛑 2.0 Client ID do Azure: esperando o usuário (passo a passo em `docs/guia-azure.md`). Tudo testado com servidor falso
+- [x] 2.1 OAuth 2.0 Authorization Code + PKCE com loopback
+- [x] 2.2 Device Code Flow
+- [x] 2.3 Xbox Live → XSTS → Minecraft → posse do jogo → perfil
+- [x] 2.4 Erros XSTS traduzidos (pt-BR, en-US, es-ES)
+- [x] 2.5 Cofre do SO (keyring) e renovação silenciosa
+- [x] 2.6 Várias contas, `accounts.json` só com dados públicos
+- [x] 2.7 Testes com servidor falso para todas as respostas
 
 **Pronto quando:** login, logout e troca de conta funcionando, e o jogo abre em servidor premium.
 

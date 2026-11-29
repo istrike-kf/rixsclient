@@ -32,7 +32,7 @@ Pré-requisitos: [Rust](https://rustup.rs) 1.92+, [Node.js](https://nodejs.org) 
 No Linux, instale também as bibliotecas do Tauri:
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libayatana-appindicator3-dev librsvg2-dev
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
 ```
 
 Núcleo e CLI:

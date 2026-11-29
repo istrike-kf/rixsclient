@@ -9,6 +9,7 @@ import type {
   ProjectKind,
   SearchQuery,
   SearchResults,
+  SkinEntry,
   UpdateInfo,
   Account,
   AccountsFile,
@@ -76,6 +77,9 @@ export interface Backend {
   optifineFind(): Promise<OptiFineJar[]>;
   optifineInstall(profileId: string, jar: OptiFineJar): Promise<Profile>;
   openUrl(url: string): Promise<void>;
+  listSkins(): Promise<SkinEntry[]>;
+  importSkin(name: string, dataBase64: string): Promise<string>;
+  deleteSkin(file: string): Promise<void>;
 }
 
 function tauriBackend(): Backend {
@@ -119,6 +123,9 @@ function tauriBackend(): Backend {
     optifineFind: () => invoke("optifine_find"),
     optifineInstall: (profileId, jar) => invoke("optifine_install", { profileId, jar }),
     openUrl: (url) => invoke("open_url", { url }),
+    listSkins: () => invoke("list_skins"),
+    importSkin: (name, dataBase64) => invoke("import_skin", { name, dataBase64 }),
+    deleteSkin: (file) => invoke("delete_skin", { file }),
     async subscribe(e) {
       const offs: UnlistenFn[] = await Promise.all([
         listen<PlayPhase>("play-phase", (ev) => e.onPhase(ev.payload)),

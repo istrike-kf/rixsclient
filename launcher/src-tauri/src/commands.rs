@@ -202,3 +202,51 @@ pub fn duplicate_profile(
 pub fn delete_profile(state: State<'_, AppState>, id: String) -> CmdResult<()> {
     state.profiles.delete(&id).map_err(|e| e.to_string())
 }
+
+/// Uma skin da biblioteca local, com a imagem para a prévia.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SkinEntry {
+    file: String,
+    data_url: String,
+}
+
+#[tauri::command]
+pub fn list_skins(state: State<'_, AppState>) -> Vec<SkinEntry> {
+    use base64::Engine;
+    let dir = state.dirs.skins();
+    rixs_core::skins::list(&dir)
+        .into_iter()
+        .filter_map(|file| {
+            let bytes = std::fs::read(dir.join(&file)).ok()?;
+            Some(SkinEntry {
+                data_url: format!(
+                    "data:image/png;base64,{}",
+                    base64::engine::general_purpose::STANDARD.encode(bytes)
+                ),
+                file,
+            })
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn import_skin(
+    state: State<'_, AppState>,
+    name: String,
+    data_base64: String,
+) -> CmdResult<String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data_base64.trim())
+        .map_err(|_| rixs_core::skins::SkinError::Invalid.to_string())?;
+    rixs_core::skins::import(&state.dirs.skins(), &name, &bytes).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn delete_skin(state: State<'_, AppState>, file: String) -> CmdResult<()> {
+    if let Some(p) = rixs_core::skins::path(&state.dirs.skins(), &file) {
+        std::fs::remove_file(p).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}

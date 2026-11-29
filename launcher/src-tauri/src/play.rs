@@ -184,6 +184,8 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
         sync_rixs_mod(&state.dirs, &game_dir).map_err(|e| e.to_string())?;
     }
+    write_wardrobe(&state, &settings, &game_dir, session.user_type == "legacy")
+        .map_err(|e| e.to_string())?;
     if profile.potato_mode {
         rixs_core::options::apply(&game_dir, rixs_core::options::POTATO)
             .map_err(|e| e.to_string())?;
@@ -323,4 +325,30 @@ fn sync_rixs_mod(
         std::fs::copy(&src, &dest)?;
     }
     Ok(())
+}
+
+/// Grava as escolhas do Armário para o mod ler (`config/rixsclient/launcher.json`).
+fn write_wardrobe(
+    state: &AppState,
+    settings: &rixs_core::settings::LauncherSettings,
+    game_dir: &std::path::Path,
+    offline: bool,
+) -> std::io::Result<()> {
+    let skin = if offline {
+        settings
+            .skin
+            .as_deref()
+            .and_then(|s| rixs_core::skins::path(&state.dirs.skins(), s))
+            .map(|p| p.display().to_string())
+    } else {
+        None
+    };
+    let json = serde_json::json!({ "cape": settings.cape, "skinPath": skin, "skinModel": settings.skin_model });
+    rixs_core::fsutil::write_atomic(
+        &game_dir
+            .join("config")
+            .join("rixsclient")
+            .join("launcher.json"),
+        json.to_string().as_bytes(),
+    )
 }

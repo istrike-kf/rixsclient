@@ -24,6 +24,7 @@ const PATHS: Record<string, string> = {
   wifiOff: "M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M9 16a5 5 0 0 1 6 0M12 20h.01M3 3l18 18",
   alert: "M12 3l10 18H2zM12 10v5M12 18h.01",
   check: "M5 12l5 5 9-10",
+  shirt: "M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z",
   explore: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
   up: "M6 15l6-6 6 6",
   down: "M6 9l6 6 6-6",

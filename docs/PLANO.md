@@ -113,7 +113,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [~] 7.1 Otimizações 1.8.9 (FPS fora de foco e limite de partículas; o resto depois) · [x] 7.3 Modo Batata · [x] 7.4 `/rixsbench`
 
 ## Fase 8. Visual
-- [ ] 8.1 Cosméticos locais · [ ] 8.2 Armário com prévia 3D · [ ] 8.3 Skins · [ ] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual
+- [x] 8.1 Cosméticos locais (capas) · [x] 8.2 Armário com prévia 3D · [x] 8.3 Skins locais · [x] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual no PC do usuário
 
 ## Fase 9. Criadores (fora do escopo por enquanto, a pedido do dono)
 - [ ] 9.1 Rewind (FFmpeg) · [ ] 9.2 Clipes (cortar, 16:9 e 9:16) · [ ] 9.3 Screenshots · [ ] 9.4 Modo streamer, câmera cinemática, OBS · [ ] 🛑 9.5 Teste manual

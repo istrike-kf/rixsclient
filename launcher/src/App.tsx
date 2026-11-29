@@ -9,6 +9,7 @@ import { backend, errorMessage } from "./api/backend";
 import { Toaster } from "./components/Toaster";
 import { Accounts } from "./pages/Accounts";
 import { Explore } from "./pages/Explore";
+import { Wardrobe } from "./pages/Wardrobe";
 import { Console } from "./pages/Console";
 import { Downloads } from "./pages/Downloads";
 import { Home } from "./pages/Home";
@@ -22,6 +23,7 @@ const PAGES = {
   home: Home,
   profiles: Profiles,
   explore: Explore,
+  wardrobe: Wardrobe,
   accounts: Accounts,
   downloads: Downloads,
   console: Console,

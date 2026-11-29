@@ -69,8 +69,20 @@ export function createMockBackend(opts: MockOptions = {}): Backend {
   };
 
   const content = createMockContent();
+  const skins: { file: string; dataUrl: string }[] = [];
   return {
     ...content,
+    listSkins: async () => [...skins],
+    importSkin: async (name: string, dataBase64: string) => {
+      if (!dataBase64) throw "A skin precisa ser um PNG de 64×64 ou 64×32.";
+      const file = `${name.replace(/\.png$/, "")}.png`;
+      skins.push({ file, dataUrl: `data:image/png;base64,${dataBase64}` });
+      return file;
+    },
+    deleteSkin: async (file: string) => {
+      const i = skins.findIndex((s) => s.file === file);
+      if (i >= 0) skins.splice(i, 1);
+    },
     modpackInstall: async (projectId: string) => {
       const created = newProfile({
         id: `modpack-${projectId}`,

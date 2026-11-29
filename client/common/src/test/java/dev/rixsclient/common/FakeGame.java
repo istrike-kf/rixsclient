@@ -45,8 +45,10 @@ public final class FakeGame implements Game {
 
     @Override
     public String serverAddress() {
-        return null;
+        return server;
     }
+
+    public String server;
 
     @Override
     public double x() {

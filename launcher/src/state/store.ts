@@ -16,7 +16,7 @@ import {
 import { resolveLocale, translate, type Locale, type MessageKey, type Vars } from "../i18n";
 
 export type Page =
-  "home" | "profiles" | "explore" | "accounts" | "downloads" | "console" | "settings";
+  "home" | "profiles" | "explore" | "wardrobe" | "accounts" | "downloads" | "console" | "settings";
 
 export interface Toast {
   id: number;

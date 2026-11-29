@@ -57,6 +57,14 @@ export interface Settings {
   lastProfile: string | null;
   reduceMotion: boolean;
   uiScale: number;
+  cape: string;
+  skin: string | null;
+  skinModel: "classic" | "slim";
+}
+
+export interface SkinEntry {
+  file: string;
+  dataUrl: string;
 }
 
 export interface SystemInfo {
@@ -119,6 +127,9 @@ export const DEFAULT_SETTINGS: Settings = {
   lastProfile: null,
   reduceMotion: false,
   uiScale: 100,
+  cape: "rixs",
+  skin: null,
+  skinModel: "classic",
 };
 
 export function newProfile(partial: Partial<Profile> = {}): Profile {

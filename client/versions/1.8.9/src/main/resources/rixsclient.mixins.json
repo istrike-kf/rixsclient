@@ -5,13 +5,17 @@
   "compatibilityLevel": "JAVA_8",
   "client": [
     "ClientPlayerEntityMixin",
+    "ClientPlayerSkinMixin",
     "GameRendererMixin",
     "InGameHudMixin",
     "InteractionManagerMixin",
     "KeyBindingAccessor",
     "KeyBindingMixin",
     "MinecraftClientMixin",
-    "ParticleManagerMixin"
+    "ParticleManagerMixin",
+    "TitleScreenSwapMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

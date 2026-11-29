@@ -77,6 +77,77 @@ public final class Hooks {
         return post(new Events.ChatSend(message)).isCancelled();
     }
 
+    private static net.minecraft.util.Identifier skin;
+    private static boolean skinTried;
+
+    private static boolean isLocal(Object player) {
+        return player != null && player == MinecraftClient.getInstance().player;
+    }
+
+    /** Capa do Rixs Client para o jogador local (os outros não veem: é só na sua tela). */
+    public static net.minecraft.util.Identifier cape(Object player) {
+        RixsCore core = RixsClientMod.core();
+        if (core == null || !isLocal(player)) {
+            return null;
+        }
+        String id = core.cosmetics().cape();
+        return id == null ? null : Textures.get("cape/" + id);
+    }
+
+    /** Skin local escolhida no launcher (conta offline), carregada uma vez. */
+    public static net.minecraft.util.Identifier skin(Object player) {
+        RixsCore core = RixsClientMod.core();
+        if (core == null || !isLocal(player) || core.launcher().skinPath == null) {
+            return null;
+        }
+        if (!skinTried) {
+            skinTried = true;
+            try {
+                java.awt.image.BufferedImage img =
+                        javax.imageio.ImageIO.read(new java.io.File(core.launcher().skinPath));
+                if (img != null
+                        && img.getWidth() == 64
+                        && (img.getHeight() == 64 || img.getHeight() == 32)) {
+                    skin =
+                            MinecraftClient.getInstance()
+                                    .getTextureManager()
+                                    .registerDynamicTexture(
+                                            "rixsclient_skin",
+                                            new net.minecraft.client.texture
+                                                    .NativeImageBackedTexture(toModern(img)));
+                }
+            } catch (Exception e) {
+                core.game().log("WARN", "Skin local não carregou: " + e);
+            }
+        }
+        return skin;
+    }
+
+    /** Skin antiga (64×32) vira o formato da 1.8 (64×64), copiando braço e perna. */
+    static java.awt.image.BufferedImage toModern(java.awt.image.BufferedImage img) {
+        if (img.getHeight() == 64) {
+            return img;
+        }
+        java.awt.image.BufferedImage out =
+                new java.awt.image.BufferedImage(
+                        64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = out.createGraphics();
+        g.drawImage(img, 0, 0, null);
+        g.drawImage(img.getSubimage(0, 16, 16, 16), 16, 48, null);
+        g.drawImage(img.getSubimage(40, 16, 16, 16), 32, 48, null);
+        g.dispose();
+        return out;
+    }
+
+    /** "slim" ou "default" para o jogador local com skin local. */
+    public static String skinModel(Object player) {
+        RixsCore core = RixsClientMod.core();
+        if (skin(player) == null) {
+            return null;
+        }
+        return "slim".equals(core.launcher().skinModel) ? "slim" : "default";
+    }
+
     public static float fov(float fov) {
         return post(new Events.Fov(fov)).fov;
     }

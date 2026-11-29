@@ -38,6 +38,9 @@ public interface Renderer2D {
     /** Desenha o ícone de um efeito de poção (18×18) pelo índice na textura do jogo. */
     void drawEffectIcon(int iconIndex, float x, float y);
 
+    /** Desenha uma imagem do próprio client ({@code assets/rixsclient/textures/<id>.png}). */
+    void drawImage(String id, float x, float y, float width, float height);
+
     /** Contorno de 1 pixel. */
     default void outlineRect(float x, float y, float width, float height, int argb) {
         fillRect(x, y, width, 1, argb);

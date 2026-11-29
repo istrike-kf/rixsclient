@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-29",
+  "servers": [
+    { "name": "Teste", "hosts": ["play.teste.com"], "disabledModules": ["zoom", "fps"] }
+  ]
+}

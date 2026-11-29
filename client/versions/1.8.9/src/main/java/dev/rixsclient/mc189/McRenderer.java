@@ -108,6 +108,20 @@ final class McRenderer implements Renderer2D {
     }
 
     @Override
+    public void drawImage(String id, float x, float y, float width, float height) {
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GlStateManager.enableBlend();
+        Identifier texture = Textures.get(id);
+        if (texture == null) {
+            return;
+        }
+        MinecraftClient.getInstance().getTextureManager().bindTexture(texture);
+        int w = Math.round(width);
+        int h = Math.round(height);
+        DrawableHelper.drawTexture(Math.round(x), Math.round(y), 0, 0, w, h, w, h);
+    }
+
+    @Override
     public void drawEffectIcon(int iconIndex, float x, float y) {
         if (iconIndex < 0) {
             return;

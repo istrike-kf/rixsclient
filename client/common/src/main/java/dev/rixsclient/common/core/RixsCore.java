@@ -59,10 +59,21 @@ public final class RixsCore {
         modules.register(new ToggleSprintModule(ctx));
         modules.register(new ZoomModule(ctx));
         modules.register(new CrosshairModule(ctx));
+        modules.register(new dev.rixsclient.common.modules.PerformanceModule(ctx));
         for (dev.rixsclient.common.module.Module m :
                 dev.rixsclient.common.modules.ExtraModules.create(ctx)) {
             modules.register(m);
         }
+        this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);
+        modules.register(cosmetics);
+        this.mainMenu =
+                new dev.rixsclient.common.module.Module(
+                        "mainmenu",
+                        dev.rixsclient.common.module.Category.VISUAL,
+                        "home",
+                        true,
+                        false) {};
+        modules.register(mainMenu);
         modules.setNotifier(
                 (module, error) ->
                         game.notify(
@@ -75,6 +86,26 @@ public final class RixsCore {
                     "WARN",
                     "Config do " + RixsClientInfo.NAME + " não carregou, usando o padrão: " + e);
         }
+        // O que foi escolhido no Armário do launcher vale para esta sessão.
+        this.bridge = LauncherBridge.read(configDir);
+        if (bridge.cape != null) {
+            cosmetics.setCape(bridge.cape);
+        }
+        // Regras por servidor e status para o launcher (Fase 6).
+        modules.bus()
+                .register(
+                        this,
+                        Events.ClientTick.class,
+                        e -> {
+                            if (e.pre) {
+                                watchServer();
+                            }
+                        });
+        // /rixsbench (Fase 7).
+        Benchmark bench =
+                new Benchmark(game, configDir.resolve("bench"), System::nanoTime, () -> lang);
+        modules.bus().register(this, Events.ChatSend.class, bench::onChat);
+        modules.bus().register(this, Events.RenderHud.class, e -> bench.onFrame());
         // Menu no Right Shift e HUD.
         modules.bus()
                 .register(
@@ -98,6 +129,28 @@ public final class RixsCore {
                         + " módulos ("
                         + lang.locale()
                         + ")");
+    }
+
+    private final dev.rixsclient.common.modules.CosmeticsModule cosmetics;
+    private final dev.rixsclient.common.module.Module mainMenu;
+    private final LauncherBridge bridge;
+
+    public dev.rixsclient.common.modules.CosmeticsModule cosmetics() {
+        return cosmetics;
+    }
+
+    /** Usar o menu principal do Rixs Client no lugar do do Minecraft? */
+    public boolean customMainMenu() {
+        return mainMenu.isEnabled();
+    }
+
+    public void disableCustomMainMenu() {
+        mainMenu.setEnabled(false);
+        save();
+    }
+
+    public LauncherBridge launcher() {
+        return bridge;
     }
 
     private final ServerRules rules = ServerRules.bundled();

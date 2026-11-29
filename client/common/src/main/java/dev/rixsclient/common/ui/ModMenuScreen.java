@@ -147,12 +147,16 @@ public final class ModMenuScreen extends UiScreen {
                     y + 18,
                     Theme.MUTED,
                     false);
-            String state = m.isEnabled() ? lang().t("menu.on") : lang().t("menu.off");
+            boolean blockedHere = core.isBlocked(m.id());
+            String state =
+                    blockedHere
+                            ? lang().t("menu.blocked")
+                            : m.isEnabled() ? lang().t("menu.on") : lang().t("menu.off");
             r.drawText(
                     state,
                     x + 5,
                     y + CARD_H - 15,
-                    m.isEnabled() ? Theme.SUCCESS : Theme.MUTED,
+                    blockedHere ? Theme.WARNING : m.isEnabled() ? Theme.SUCCESS : Theme.MUTED,
                     false);
             if (!m.settings().isEmpty()) {
                 r.drawText(

@@ -64,4 +64,19 @@ describe("Explorar e conteúdo", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Procurar na pasta Downloads" }));
     expect(await within(dialog).findByText(/Nenhum OptiFine 1.8.9 encontrado/)).toBeInTheDocument();
   });
+
+  it("armário escolhe a capa e importa skin", async () => {
+    renderApp({}, true);
+    fireEvent.click(await screen.findByRole("button", { name: "Armário" }));
+    const brasa = screen.getByRole("button", { name: "Brasa" });
+    fireEvent.click(brasa);
+    await waitFor(() => expect(brasa).toHaveAttribute("aria-pressed", "true"));
+    const { useStore } = await import("./state/store");
+    expect(useStore.getState().settings.cape).toBe("brasa");
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File([new Uint8Array([137, 80, 78, 71])], "minha.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(await screen.findByText("minha")).toBeInTheDocument();
+    await waitFor(() => expect(useStore.getState().settings.skin).toBe("minha.png"));
+  });
 });

@@ -6,6 +6,7 @@ const ITEMS: { page: Page; icon: string; key: MessageKey }[] = [
   { page: "home", icon: "home", key: "nav.home" },
   { page: "profiles", icon: "profiles", key: "nav.profiles" },
   { page: "explore", icon: "explore", key: "nav.explore" },
+  { page: "wardrobe", icon: "shirt", key: "nav.wardrobe" },
   { page: "accounts", icon: "accounts", key: "nav.accounts" },
   { page: "downloads", icon: "downloads", key: "nav.downloads" },
   { page: "console", icon: "console", key: "nav.console" },

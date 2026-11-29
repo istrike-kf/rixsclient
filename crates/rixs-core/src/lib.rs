@@ -24,6 +24,7 @@ pub mod process;
 pub mod profiles;
 pub mod rules;
 pub mod settings;
+pub mod skins;
 pub mod version;
 
 /// Versão do núcleo, vinda do `Cargo.toml`.

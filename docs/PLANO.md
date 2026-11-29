@@ -10,9 +10,9 @@
 | Campo | Valor |
 | --- | --- |
 | Modo | Manual: uma fase por vez, a pedido do dono |
-| Fase atual | 5. Núcleo do client: pronta. Próximas: 6, 7, 8 e 11 (competição) |
+| Fase atual | 6 pronta. Próximas: 7, 8 e 11 |
 | Última tarefa concluída | Fase 5 testada no jogo real (tag `fase-5`) |
-| Próxima tarefa | 6.1 Catálogo de módulos |
+| Próxima tarefa | 7. Desempenho |
 | Bloqueios | Nenhum |
 | Esperando o usuário | Licença (ADR 0002), testes no PC (1.13 e 3.10), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
@@ -107,7 +107,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [ ] 🛑 5.7 Teste manual no PC do usuário
 
 ## Fase 6. Catálogo completo + regras + IPC
-- [ ] 6.1 Todos os módulos da seção 3.6 · [ ] 6.2 Regras por servidor · [ ] 6.3 Pacotes de minigame · [ ] 6.4 IPC launcher ↔ jogo
+- [~] 6.1 Catálogo: 24 módulos (o resto da seção 3.6 depois) · [x] 6.2 Regras por servidor · [~] 6.3 Pacotes de minigame (depois) · [x] 6.4 IPC launcher ↔ jogo
 
 ## Fase 7. Desempenho
 - [ ] 7.1 Otimizações 1.8.9 · [ ] 7.3 Modo Batata · [ ] 7.4 `/rixsbench`

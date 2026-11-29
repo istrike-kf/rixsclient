@@ -101,4 +101,36 @@ class ModulesTest {
         assertEquals("pt-BR", Lang.fromGameLanguage("pt_PT"));
         assertEquals("pt-BR", Lang.fromGameLanguage("ja_JP"));
     }
+
+    @Test
+    void comboReachStopwatchFullbright() {
+        java.util.List<dev.rixsclient.common.module.Module> extra = ExtraModules.create(ctx);
+        for (dev.rixsclient.common.module.Module m : extra) {
+            mm.register(m);
+            m.setEnabled(true);
+        }
+        ExtraModules.Combo combo = (ExtraModules.Combo) mm.get("combo");
+        ExtraModules.Reach reach = (ExtraModules.Reach) mm.get("reach");
+        mm.bus().post(new Events.AttackEntity(2.5));
+        mm.bus().post(new Events.AttackEntity(3.1));
+        assertEquals(2, combo.combo());
+        assertEquals(3.1, reach.last(), 1e-9);
+        game.hurt = 5;
+        mm.bus().post(new Events.ClientTick(true));
+        assertEquals(0, combo.combo());
+
+        ExtraModules.Stopwatch sw = (ExtraModules.Stopwatch) mm.get("stopwatch");
+        sw.press();
+        now.addAndGet(1500);
+        sw.press();
+        now.addAndGet(5000);
+        assertEquals(1500, sw.millis());
+        sw.press();
+        assertEquals(0, sw.millis());
+
+        assertEquals(10f, game.gammaValue, 0.001);
+        mm.get("fullbright").setEnabled(false);
+        assertEquals(0.5f, game.gammaValue, 0.001);
+        assertEquals(90, ExtraModules.Compass.degrees(-270));
+    }
 }

@@ -101,6 +101,15 @@ public final class Events {
         }
     }
 
+    /** O jogador acertou uma entidade (só leitura: distância do golpe). */
+    public static final class AttackEntity extends Event {
+        public final double distance;
+
+        public AttackEntity(double distance) {
+            this.distance = distance;
+        }
+    }
+
     /** O jogador saiu do mundo ou servidor. */
     public static final class WorldLeave extends Event {}
 }

@@ -223,6 +223,88 @@ final class McGame implements Game {
     }
 
     @Override
+    public int onlinePlayers() {
+        MinecraftClient mc = mc();
+        if (mc.isInSingleplayer() || mc.getNetworkHandler() == null) {
+            return 0;
+        }
+        return mc.getNetworkHandler().getPlayerList().size();
+    }
+
+    @Override
+    public float saturation() {
+        return player() == null ? 0 : player().getHungerManager().getSaturationLevel();
+    }
+
+    @Override
+    public int hurtTime() {
+        return player() == null ? 0 : player().hurtTime;
+    }
+
+    @Override
+    public java.util.Map<String, Integer> itemCounts() {
+        java.util.Map<String, Integer> out = new java.util.LinkedHashMap<>();
+        out.put("arrows", 0);
+        out.put("potions", 0);
+        out.put("pearls", 0);
+        out.put("gapples", 0);
+        out.put("blocks", 0);
+        if (player() == null) {
+            return out;
+        }
+        for (ItemStack s : player().inventory.main) {
+            if (s == null || s.getItem() == null) {
+                continue;
+            }
+            int id = net.minecraft.item.Item.getRawId(s.getItem());
+            String key =
+                    id == 262
+                            ? "arrows"
+                            : id == 373
+                                    ? "potions"
+                                    : id == 368
+                                            ? "pearls"
+                                            : id == 322
+                                                    ? "gapples"
+                                                    : s.getItem()
+                                                                    instanceof
+                                                                    net.minecraft.item.BlockItem
+                                                            ? "blocks"
+                                                            : null;
+            if (key != null) {
+                out.put(key, out.get(key) + s.count);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public String resourcePack() {
+        java.util.List<String> packs = mc().options.resourcePacks;
+        return packs == null || packs.isEmpty() ? null : packs.get(packs.size() - 1);
+    }
+
+    @Override
+    public float gamma() {
+        return mc().options.gamma;
+    }
+
+    @Override
+    public void setGamma(float gamma) {
+        mc().options.gamma = gamma;
+    }
+
+    @Override
+    public void setSneakKey(boolean down) {
+        ((KeyBindingAccessor) mc().options.sneakKey).rixs$setPressed(down);
+    }
+
+    @Override
+    public boolean isSneakKeyPhysicallyDown() {
+        return isKeyDown(mc().options.sneakKey.getCode());
+    }
+
+    @Override
     public void log(String level, String message) {
         switch (level) {
             case "ERROR":

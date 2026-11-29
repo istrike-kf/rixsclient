@@ -59,6 +59,10 @@ public final class RixsCore {
         modules.register(new ToggleSprintModule(ctx));
         modules.register(new ZoomModule(ctx));
         modules.register(new CrosshairModule(ctx));
+        for (dev.rixsclient.common.module.Module m :
+                dev.rixsclient.common.modules.ExtraModules.create(ctx)) {
+            modules.register(m);
+        }
         modules.setNotifier(
                 (module, error) ->
                         game.notify(
@@ -96,6 +100,63 @@ public final class RixsCore {
                         + ")");
     }
 
+    private final ServerRules rules = ServerRules.bundled();
+    private final IpcClient ipc = new IpcClient();
+    private final java.util.Set<String> blocked = new java.util.HashSet<>();
+    private final java.util.Set<String> suspended = new java.util.HashSet<>();
+    private String lastState = "";
+
+    /** Liga o IPC com o launcher (variáveis de ambiente passadas pelo launcher). */
+    public void startIpc(String path, String secret, String clientVersion, String mcVersion) {
+        ipc.start(path, secret, clientVersion, mcVersion);
+    }
+
+    public IpcClient ipc() {
+        return ipc;
+    }
+
+    /** O módulo está proibido no servidor atual? */
+    public boolean isBlocked(String moduleId) {
+        return blocked.contains(moduleId);
+    }
+
+    /** Aplica as regras do servidor ao entrar e desfaz ao sair. Também avisa o launcher. */
+    private void watchServer() {
+        String server = game.inWorld() ? game.serverAddress() : null;
+        String state =
+                !game.inWorld() ? "menu" : server == null ? "singleplayer" : "server:" + server;
+        if (state.equals(lastState)) {
+            return;
+        }
+        lastState = state;
+        ipc.sendStatus(state.startsWith("server:") ? "server" : state, server);
+        // Saiu: religa o que tinha sido desligado pelas regras.
+        for (String id : suspended) {
+            dev.rixsclient.common.module.Module m = modules.get(id);
+            if (m != null) {
+                m.setEnabled(true);
+            }
+        }
+        suspended.clear();
+        blocked.clear();
+        ServerRules.Rule rule = rules.match(server);
+        if (rule == null) {
+            return;
+        }
+        for (String id : rule.disabledModules) {
+            dev.rixsclient.common.module.Module m = modules.get(id);
+            if (m == null || !m.serverSensitive()) {
+                continue;
+            }
+            blocked.add(id);
+            if (m.isEnabled()) {
+                m.setEnabled(false);
+                suspended.add(id);
+                game.notify(lang.t("notify.blockedOnServer", "name", lang.t(m.nameKey())));
+            }
+        }
+    }
+
     public ModuleManager modules() {
         return modules;
     }
@@ -123,10 +184,18 @@ public final class RixsCore {
 
     /** Salva a config sem deixar um erro de disco derrubar o jogo. */
     public void save() {
+        // Módulos desligados pelas regras do servidor são salvos como estavam antes.
+        for (String id : suspended) {
+            modules.get(id).setEnabled(true);
+        }
         try {
             config.save();
         } catch (IOException e) {
             game.log("WARN", "Não foi possível salvar a config: " + e);
+        } finally {
+            for (String id : suspended) {
+                modules.get(id).setEnabled(false);
+            }
         }
     }
 }

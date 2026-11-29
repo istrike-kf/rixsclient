@@ -112,6 +112,8 @@ pub struct LaunchCommand {
     pub cwd: PathBuf,
     /// Valores que nunca podem aparecer em logs.
     pub secrets: Vec<String>,
+    /// Variáveis de ambiente extras para o jogo (ex.: IPC). Nunca são mostradas.
+    pub env: Vec<(String, String)>,
 }
 
 impl LaunchCommand {
@@ -377,6 +379,7 @@ pub fn build_command(spec: &LaunchSpec<'_>) -> LaunchCommand {
         args,
         cwd: spec.game_dir.clone(),
         secrets: vec![spec.auth.access_token.clone()],
+        env: Vec::new(),
     }
 }
 

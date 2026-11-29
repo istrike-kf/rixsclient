@@ -15,6 +15,7 @@ import type {
   CoreInfo,
   DeviceCodeInfo,
   GameExit,
+  GameStatus,
   LogLine,
   PlayPhase,
   PlayProgress,
@@ -29,6 +30,7 @@ export interface PlayEvents {
   onProgress: (progress: PlayProgress) => void;
   onLog: (line: LogLine) => void;
   onExit: (exit: GameExit) => void;
+  onStatus?: (status: GameStatus) => void;
 }
 
 /** Tudo que a interface pede ao lado Rust. */
@@ -123,6 +125,7 @@ function tauriBackend(): Backend {
         listen<PlayProgress>("play-progress", (ev) => e.onProgress(ev.payload)),
         listen<LogLine>("game-log", (ev) => e.onLog(ev.payload)),
         listen<GameExit>("game-exit", (ev) => e.onExit(ev.payload)),
+        listen<GameStatus>("game-status", (ev) => e.onStatus?.(ev.payload)),
       ]);
       return () => offs.forEach((off) => off());
     },

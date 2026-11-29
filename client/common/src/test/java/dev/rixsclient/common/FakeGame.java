@@ -142,4 +142,58 @@ public final class FakeGame implements Game {
     public void notify(String text) {
         notifications.add(text);
     }
+
+    public int hurt;
+    public float gammaValue = 0.5f;
+    public boolean sneakKey;
+    public boolean sneakPhysical;
+    public int players;
+
+    @Override
+    public int onlinePlayers() {
+        return players;
+    }
+
+    @Override
+    public float saturation() {
+        return 5f;
+    }
+
+    @Override
+    public int hurtTime() {
+        return hurt;
+    }
+
+    @Override
+    public java.util.Map<String, Integer> itemCounts() {
+        java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
+        m.put("arrows", 32);
+        m.put("pearls", 2);
+        return m;
+    }
+
+    @Override
+    public String resourcePack() {
+        return "Pack PvP";
+    }
+
+    @Override
+    public float gamma() {
+        return gammaValue;
+    }
+
+    @Override
+    public void setGamma(float gamma) {
+        gammaValue = gamma;
+    }
+
+    @Override
+    public void setSneakKey(boolean down) {
+        sneakKey = down;
+    }
+
+    @Override
+    public boolean isSneakKeyPhysicallyDown() {
+        return sneakPhysical;
+    }
 }

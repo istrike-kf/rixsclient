@@ -5,35 +5,106 @@
   "description": "Mensagens trocadas entre o Rixs Launcher e o Rixs Client (dentro do jogo) por socket local. Fonte da verdade para Rust, TypeScript e Java.",
   "x-protocolVersion": 1,
   "type": "object",
-  "required": ["v", "type"],
+  "required": [
+    "v",
+    "type"
+  ],
   "properties": {
-    "v": { "const": 1, "description": "Versão do protocolo." },
-    "id": { "type": "integer", "minimum": 0, "description": "Id da requisição, para respostas." },
-    "type": { "type": "string" }
+    "v": {
+      "const": 1,
+      "description": "Versão do protocolo."
+    },
+    "id": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Id da requisição, para respostas."
+    },
+    "type": {
+      "type": "string"
+    }
   },
   "oneOf": [
-    { "$ref": "#/$defs/hello" },
-    { "$ref": "#/$defs/welcome" }
+    {
+      "$ref": "#/$defs/hello"
+    },
+    {
+      "$ref": "#/$defs/welcome"
+    },
+    {
+      "$ref": "#/$defs/status"
+    }
   ],
   "$defs": {
     "hello": {
       "description": "Primeira mensagem do client: segredo de uso único e versão.",
       "properties": {
-        "type": { "const": "hello" },
-        "secret": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]+$" },
-        "clientVersion": { "type": "string" },
-        "minecraftVersion": { "type": "string" }
+        "type": {
+          "const": "hello"
+        },
+        "secret": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]+$"
+        },
+        "clientVersion": {
+          "type": "string"
+        },
+        "minecraftVersion": {
+          "type": "string"
+        }
       },
-      "required": ["type", "secret", "clientVersion", "minecraftVersion"]
+      "required": [
+        "type",
+        "secret",
+        "clientVersion",
+        "minecraftVersion"
+      ]
     },
     "welcome": {
       "description": "Resposta do launcher quando o segredo confere.",
       "properties": {
-        "type": { "const": "welcome" },
-        "launcherVersion": { "type": "string" },
-        "locale": { "enum": ["pt-BR", "en-US", "es-ES"] }
+        "type": {
+          "const": "welcome"
+        },
+        "launcherVersion": {
+          "type": "string"
+        },
+        "locale": {
+          "enum": [
+            "pt-BR",
+            "en-US",
+            "es-ES"
+          ]
+        }
       },
-      "required": ["type", "launcherVersion", "locale"]
+      "required": [
+        "type",
+        "launcherVersion",
+        "locale"
+      ]
+    },
+    "status": {
+      "description": "Estado do jogo, enviado pelo client a cada mudança.",
+      "properties": {
+        "type": {
+          "const": "status"
+        },
+        "state": {
+          "enum": [
+            "menu",
+            "singleplayer",
+            "server"
+          ]
+        },
+        "server": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "state"
+      ]
     }
   }
 }

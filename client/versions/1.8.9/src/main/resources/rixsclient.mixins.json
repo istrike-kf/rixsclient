@@ -6,6 +6,7 @@
   "client": [
     "GameRendererMixin",
     "InGameHudMixin",
+    "InteractionManagerMixin",
     "KeyBindingAccessor",
     "KeyBindingMixin",
     "MinecraftClientMixin"

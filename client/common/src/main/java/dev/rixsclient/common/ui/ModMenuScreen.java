@@ -198,8 +198,17 @@ public final class ModMenuScreen extends UiScreen {
                     if ((button == 1 || gear) && !m.settings().isEmpty()) {
                         host.open(new ModuleSettingsScreen(core, m, this));
                     } else if (button == 0) {
-                        m.toggle();
-                        core.save();
+                        if (core.isBlocked(m.id())) {
+                            core.game()
+                                    .notify(
+                                            lang().t(
+                                                            "notify.blockedOnServer",
+                                                            "name",
+                                                            lang().t(m.nameKey())));
+                        } else {
+                            m.toggle();
+                            core.save();
+                        }
                     }
                     return;
                 }

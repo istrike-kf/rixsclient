@@ -238,7 +238,23 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
             .and_then(QuickPlayServer::parse),
         launcher_version: rixs_core::VERSION.into(),
     };
-    let command = build_command(&spec);
+    let mut command = build_command(&spec);
+    // IPC com o client dentro do jogo (estado "jogando em ...").
+    if let Ok(mut ipc) = rixs_ipc::start(rixs_core::VERSION, locale.tag()).await {
+        command
+            .env
+            .push((rixs_ipc::ENV_IPC_PATH.into(), ipc.path.clone()));
+        command
+            .env
+            .push((rixs_ipc::ENV_IPC_SECRET.into(), ipc.secret.clone()));
+        command.secrets.push(ipc.secret.clone());
+        let status_app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            while let Some(status) = ipc.statuses.recv().await {
+                let _ = status_app.emit("game-status", status);
+            }
+        });
+    }
     let _ = app.emit(
         "game-log",
         LogEvent {

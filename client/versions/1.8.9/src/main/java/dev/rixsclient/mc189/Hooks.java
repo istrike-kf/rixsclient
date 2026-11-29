@@ -52,6 +52,18 @@ public final class Hooks {
         return post(new Events.MouseScroll(amount)).isCancelled();
     }
 
+    /** O jogador acertou alguém: só mede a distância (olhos até o alvo). */
+    public static void attack(
+            net.minecraft.entity.player.PlayerEntity player, net.minecraft.entity.Entity target) {
+        double eyeY = player.y + player.getEyeHeight();
+        double dx = target.x - player.x;
+        double dz = target.z - player.z;
+        double dy = (target.y + target.getEyeHeight() / 2) - eyeY;
+        // Distância até o centro do alvo, menos metade da largura da hitbox (aprox. 0.3).
+        double d = Math.max(0, Math.sqrt(dx * dx + dy * dy + dz * dz) - 0.3);
+        post(new Events.AttackEntity(d));
+    }
+
     public static float fov(float fov) {
         return post(new Events.Fov(fov)).fov;
     }

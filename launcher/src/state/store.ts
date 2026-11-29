@@ -5,6 +5,7 @@ import {
   type AccountsFile,
   type CoreInfo,
   type GameExit,
+  type GameStatus,
   type LogLine,
   type PlayPhase,
   type PlayProgress,
@@ -44,6 +45,7 @@ interface StoreState {
   logs: LogLine[];
   lastExit: GameExit | null;
   playError: string | null;
+  gameStatus: GameStatus | null;
   toasts: Toast[];
 
   init(): Promise<void>;
@@ -79,6 +81,7 @@ export const useStore = create<StoreState>((set, get) => ({
   logs: [],
   lastExit: null,
   playError: null,
+  gameStatus: null,
   toasts: [],
 
   toast(text, tone = "info") {
@@ -101,7 +104,13 @@ export const useStore = create<StoreState>((set, get) => ({
       ]);
       unsubscribe?.();
       unsubscribe = await b.subscribe({
-        onPhase: (p) => set({ phase: p, ...(p === "downloading" ? { progress: null } : {}) }),
+        onPhase: (p) =>
+          set({
+            phase: p,
+            ...(p === "downloading" ? { progress: null } : {}),
+            ...(p === "idle" ? { gameStatus: null } : {}),
+          }),
+        onStatus: (gameStatus) => set({ gameStatus }),
         onProgress: (progress) => set({ progress }),
         onLog: (line) =>
           set((s) => ({

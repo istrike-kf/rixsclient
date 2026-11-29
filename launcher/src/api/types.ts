@@ -271,3 +271,9 @@ export interface DropResult {
 export function effectiveLoader(p: Profile): string {
   return p.kind === "rixs" ? "legacy-fabric" : p.loader;
 }
+
+export interface GameStatus {
+  state: "menu" | "singleplayer" | "server";
+  server: string | null;
+  clientVersion: string | null;
+}

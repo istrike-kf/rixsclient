@@ -185,6 +185,7 @@ pub async fn run_game(
     let mut child = tokio::process::Command::new(&command.program)
         .args(&command.args)
         .current_dir(&command.cwd)
+        .envs(command.env.iter().map(|(k, v)| (k.as_str(), v.as_str())))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -328,6 +329,7 @@ mod tests {
             ],
             cwd: dir.path().join("game"),
             secrets: vec!["SEGREDO123".into()],
+            env: vec![],
         };
         let mut lines = Vec::new();
         let exit = run_game(&cmd, &natives, |l| lines.push(l)).await.unwrap();

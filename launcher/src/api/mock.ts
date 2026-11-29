@@ -204,6 +204,7 @@ export function createMockBackend(opts: MockOptions = {}): Backend {
             p.id === profileId ? { ...p, lastPlayedAt: Date.now() / 1000 } : p,
           );
           listeners.forEach((l) => {
+            l.onStatus?.({ state: "server", server: "play.exemplo.com", clientVersion: "0.1.0" });
             l.onLog({ level: "info", text: "Setting user: Jogador" });
             l.onLog({ level: "info", text: "LWJGL Version: 2.9.4" });
             l.onLog({ level: "warn", text: "Simulação: o jogo de verdade só abre no app." });

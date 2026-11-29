@@ -17,6 +17,7 @@ tauri-build = { version = "2", features = [] }
 rixs-core.workspace = true
 rixs-auth.workspace = true
 rixs-mods.workspace = true
+rixs-ipc.workspace = true
 tauri = { version = "2", features = [] }
 serde.workspace = true
 serde_json.workspace = true

@@ -47,6 +47,7 @@ describe("Launcher", () => {
     fireEvent.click(play);
     await waitFor(() => expect(play).toHaveAttribute("data-phase", "playing"), { timeout: 2000 });
     expect(play).toHaveTextContent("Jogando");
+    expect(await screen.findByText("Jogando em play.exemplo.com")).toBeInTheDocument();
     await waitFor(() => expect(play).toHaveAttribute("data-phase", "idle"), { timeout: 2000 });
     observer.disconnect();
     expect([...seen]).toEqual(

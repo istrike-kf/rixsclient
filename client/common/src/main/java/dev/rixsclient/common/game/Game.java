@@ -68,6 +68,30 @@ public interface Game {
 
     void setClipboard(String text);
 
+    /** Jogadores na lista do servidor (0 no singleplayer). */
+    int onlinePlayers();
+
+    /** Saturação da fome (0 a 20). */
+    float saturation();
+
+    /** Ticks de "acabou de levar dano" do jogador (maior que 0 = tomou dano agora). */
+    int hurtTime();
+
+    /** Contagem de itens úteis no inventário: arrows, potions, pearls, gapples, blocks. */
+    java.util.Map<String, Integer> itemCounts();
+
+    /** Nome do resource pack ativo (o de cima), ou nulo se for o padrão. */
+    String resourcePack();
+
+    float gamma();
+
+    void setGamma(float gamma);
+
+    /** Segura ou solta a tecla de agachar (Toggle Sneak). */
+    void setSneakKey(boolean down);
+
+    boolean isSneakKeyPhysicallyDown();
+
     /** Escreve uma linha no log do jogo. */
     void log(String level, String message);
 

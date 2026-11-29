@@ -3455,9 +3455,13 @@ dependencies = [
 name = "rixs-ipc"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.3.4",
+ "hex",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -3466,6 +3470,7 @@ version = "0.1.0"
 dependencies = [
  "rixs-auth",
  "rixs-core",
+ "rixs-ipc",
  "rixs-mods",
  "serde",
  "serde_json",

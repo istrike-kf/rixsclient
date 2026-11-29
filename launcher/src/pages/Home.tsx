@@ -11,6 +11,7 @@ export function Home() {
   const select = useStore((s) => s.selectProfile);
   const accounts = useStore((s) => s.accounts);
   const phase = useStore((s) => s.phase);
+  const gameStatus = useStore((s) => s.gameStatus);
   const setPage = useStore((s) => s.setPage);
   const profile = profiles.find((p) => p.id === selectedId);
   const account = accounts.accounts.find((a) => a.id === accounts.selected);
@@ -75,6 +76,15 @@ export function Home() {
         </div>
 
         <PlayButton />
+        {phase === "playing" && gameStatus && (
+          <p role="status" className="-mt-4 text-sm font-medium text-success">
+            {gameStatus.state === "server"
+              ? t("play.statusServer", { server: gameStatus.server ?? "" })
+              : gameStatus.state === "singleplayer"
+                ? t("play.statusSingleplayer")
+                : t("play.statusMenu")}
+          </p>
+        )}
 
         <p className="text-sm text-fg-muted">
           {profile?.lastPlayedAt

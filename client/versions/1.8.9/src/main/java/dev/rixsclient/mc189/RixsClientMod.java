@@ -22,5 +22,15 @@ public final class RixsClientMod implements ClientModInitializer {
                         game,
                         FabricLoader.getInstance().getConfigDir().resolve("rixsclient"),
                         ui -> MinecraftClient.getInstance().setScreen(new RixsScreen(core, ui)));
+        String version =
+                FabricLoader.getInstance()
+                        .getModContainer("rixsclient")
+                        .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                        .orElse("dev");
+        core.startIpc(
+                System.getenv("RIXSCLIENT_IPC_PATH"),
+                System.getenv("RIXSCLIENT_IPC_SECRET"),
+                version,
+                "1.8.9");
     }
 }

@@ -3,6 +3,8 @@
 //! - Conta **Microsoft** (original): OAuth 2.0 + Xbox Live + XSTS + Minecraft (Fase 2).
 //! - Conta **offline**: só um nick, com UUID igual ao do vanilla (Fase 1).
 
+pub mod offline;
+
 /// Tipos de conta suportados.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]

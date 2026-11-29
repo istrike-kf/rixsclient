@@ -3,11 +3,24 @@
 //! Este crate não conhece interface gráfica: tudo aqui roda pela CLI (`rixs-cli`)
 //! e o launcher (Tauri) só chama estas funções.
 
+pub mod assets;
 pub mod brand;
+pub mod download;
+pub mod fsutil;
+pub mod http;
+pub mod install;
+pub mod java;
+pub mod jvm;
+pub mod launch;
 pub mod library;
+pub mod manifest;
 pub mod maven;
+pub mod natives;
+pub mod paths;
 pub mod platform;
+pub mod process;
 pub mod rules;
+pub mod settings;
 pub mod version;
 
 /// Versão do núcleo, vinda do `Cargo.toml`.

@@ -12,6 +12,10 @@ path = "src/main.rs"
 
 [dependencies]
 rixs-core.workspace = true
+rixs-auth.workspace = true
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [lints]
 workspace = true

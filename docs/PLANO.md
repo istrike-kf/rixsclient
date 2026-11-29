@@ -2,15 +2,17 @@
 
 > Este arquivo é a memória do projeto. A IA lê e atualiza ele a cada tarefa (seção 6.0 do `docs/PROMPT.md`).
 > Para retomar numa conversa nova: **"Continue o Rixs Client de onde parou."**
+>
+> **Escopo: só Minecraft 1.8.9** (seção 0.25 do `PROMPT.md`).
 
 ## Status
 
 | Campo | Valor |
 | --- | --- |
 | Modo | Automático |
-| Fase atual | 1. Motor do launcher (CLI) |
-| Última tarefa concluída | Fase 0 completa (tag `fase-0`) + 1.3 parser de versões |
-| Próxima tarefa | 1.1 Pastas de dados e `launcher.json` |
+| Fase atual | 1. Motor do launcher (CLI): pronta, esperando teste no PC |
+| Última tarefa concluída | 1.12 testes da Fase 1; 1.8.9 abriu até o menu neste servidor |
+| Próxima tarefa | 🛑 1.13 teste no PC do usuário; depois Fase 2 (login Microsoft) |
 | Bloqueios | Nenhum |
 | Esperando o usuário | Escolha da licença (ADR 0002) e um repositório no GitHub para guardar o código |
 | Atualizado em | 2026-11-29 |
@@ -42,21 +44,21 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 **Objetivo:** abrir o Minecraft vanilla pela linha de comando, com conta offline, baixando tudo dos servidores oficiais.
 
-- [ ] 1.1 Pastas de dados por sistema (seção 2.13) e `launcher.json` com `schemaVersion`
-- [ ] 1.2 Manifesto de versões da Mojang com cache local
+- [x] 1.1 Pastas de dados por sistema (seção 2.13) e `launcher.json` com `schemaVersion`
+- [x] 1.2 Manifesto de versões da Mojang com cache local
 - [x] 1.3 Parser do JSON de versão: `inheritsFrom`, regras (SO, arquitetura, features), argumentos antigos e novos
-- [ ] 1.4 Motor de download: fila, 16 paralelos, retentativa com backoff, `.part` + rename atômico, SHA-1/SHA-256, Range
-- [ ] 1.5 Bibliotecas e natives (formato antigo e novo, ARM64)
-- [ ] 1.6 Assets (índice, objetos, `virtual`/`map_to_resources`) e `logging.client`
-- [ ] 1.7 Java automático: detecção local + runtimes da Mojang (`java-runtime-*`), com Adoptium de reserva
-- [ ] 1.8 Conta offline: validação de nick e UUID v3 igual ao vanilla
-- [ ] 1.9 Montagem do comando (classpath, JVM, jogo, quick play) com tokens mascarados
-- [ ] 1.10 Execução do processo, console com níveis e detecção básica de crash
-- [ ] 1.11 `rixs-cli`: `rixs versions`, `rixs install`, `rixs launch --version X --offline Nick`, `rixs verify`
-- [ ] 1.12 Testes: fixtures de JSON (1.7.10 a 26.x), regras por SO, teste "golden" do comando, UUID offline, downloads (hash errado, retentativa, cancelamento)
-- [ ] 🛑 1.13 Teste manual no PC do usuário: abrir 1.8.9 e 1.21.x pela CLI
+- [x] 1.4 Motor de download: fila, 16 paralelos, retentativa com backoff, `.part` + rename atômico, SHA-1/SHA-256, Range
+- [x] 1.5 Bibliotecas e natives (formato antigo e novo, ARM64)
+- [x] 1.6 Assets (índice, objetos, `virtual`/`map_to_resources`) e `logging.client`
+- [x] 1.7 Java automático: detecção local + runtimes da Mojang (`java-runtime-*`), com Adoptium de reserva
+- [x] 1.8 Conta offline: validação de nick e UUID v3 igual ao vanilla
+- [x] 1.9 Montagem do comando (classpath, JVM, jogo, quick play) com tokens mascarados
+- [x] 1.10 Execução do processo, console com níveis e detecção básica de crash
+- [x] 1.11 `rixs-cli`: `rixs versions`, `rixs install`, `rixs launch --version X --offline Nick`, `rixs verify`
+- [x] 1.12 Testes: fixtures de JSON (1.7.10 a 26.x), regras por SO, teste "golden" do comando, UUID offline, downloads (hash errado, retentativa, cancelamento)
+- [ ] 🛑 1.13 Teste manual no PC do usuário: abrir a 1.8.9 pela CLI
 
-**Pronto quando:** `rixs launch --version 1.8.9 --offline Kevinho` e `--version 1.21.x` abrem o jogo vanilla.
+**Pronto quando:** `rixs launch --version 1.8.9 --offline Kevinho` abre o jogo vanilla. ✔ Testado neste servidor (Linux): chegou ao menu principal.
 
 ## Fase 2. Login Microsoft
 
@@ -86,8 +88,8 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 4. Loaders e conteúdo
 
-- [ ] 4.1 Fabric, Quilt e Legacy Fabric
-- [ ] 4.2 Forge e NeoForge (processors com progresso)
+- [ ] 4.1 Legacy Fabric (1.8.9)
+- [~] 4.2 Forge e NeoForge: fora do escopo (só 1.8.9)
 - [ ] 4.3 Fluxo guiado do OptiFine
 - [ ] 4.4 Explorar (Modrinth v2) com filtros e página do projeto
 - [ ] 4.5 Dependências, conflitos, identificação por hash, `.disabled`, atualizar e reverter
@@ -96,7 +98,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 5. Núcleo do client
 
-- [ ] 5.1 Subprojetos `versions/1.8.9` (Legacy Fabric) e `versions/1.21.x` (Fabric) com Loom
+- [ ] 5.1 Subprojeto `versions/1.8.9` (Legacy Fabric) com Loom
 - [ ] 5.2 Interfaces de adaptador (`IPlayer`, `IWorld`, `IRenderer`...) e bootstrap com isolamento de falhas
 - [ ] 5.3 Event bus, sistema de módulos, configurações e perfis de config
 - [ ] 5.4 RixsUI (primitivas, fontes MSDF, layout, componentes)
@@ -108,7 +110,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [ ] 6.1 Todos os módulos da seção 3.6 · [ ] 6.2 Regras por servidor · [ ] 6.3 Pacotes de minigame · [ ] 6.4 IPC launcher ↔ jogo
 
 ## Fase 7. Desempenho
-- [ ] 7.1 Otimizações 1.8.9 · [ ] 7.2 Perfil moderno (Sodium e companhia) · [ ] 7.3 Modo Batata · [ ] 7.4 `/rixsbench`
+- [ ] 7.1 Otimizações 1.8.9 · [ ] 7.3 Modo Batata · [ ] 7.4 `/rixsbench`
 
 ## Fase 8. Visual
 - [ ] 8.1 Cosméticos locais · [ ] 8.2 Armário com prévia 3D · [ ] 8.3 Skins · [ ] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual
@@ -123,11 +125,13 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [ ] 🛑 11.0 Chaves de assinatura e repositório GitHub · [ ] 11.1 Instaladores · [ ] 11.2 Updater + manifesto assinado · [ ] 11.3 README, Sobre, licenças
 
 ## Fase 12. Depois do 1.0
-- [ ] 1.12.2 · [ ] 1.16.5 · [ ] 1.20.1 · [ ] 26.x · [ ] Replay na 1.8.9
+- [ ] Replay na 1.8.9 · [~] outras versões do jogo: só se o dono pedir
 
 ---
 
 ## Bloqueios e observações
 
 - **Fase 0:** o Maven Central direto respondeu 404 de forma intermitente neste ambiente; o Gradle usa o espelho do Google primeiro.
+- **Escopo reduzido para só 1.8.9** a pedido do dono (2026-11-29).
+- **Fase 1:** neste servidor a 1.8.9 precisou do programa `xrandr` (LWJGL 2); PCs normais já têm.
 - **Fase 0:** a resolução de bibliotecas (1.5) e as regras já foram adiantadas junto com o parser (1.3); falta baixar os arquivos.

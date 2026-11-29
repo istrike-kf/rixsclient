@@ -32,6 +32,15 @@ Construir o **Rixs Client**, um client de Minecraft: Java Edition completo, grat
 
 **Fora do escopo:** backend, contas próprias, amigos/chat online, loja, pagamentos, site, painel admin e plugin para servidores. Nada no projeto pode depender de um servidor do Rixs Client para funcionar. O único "online" permitido é: servidores oficiais da Mojang/Microsoft (login e arquivos do jogo), APIs públicas de conteúdo (Modrinth e, opcionalmente, CurseForge), Adoptium (Java) e o GitHub Releases do projeto (atualizações).
 
+### 0.25 Escopo atual: só a 1.8.9 (decisão do dono, 2026-11-29)
+
+Para agilizar, **o Rixs Client será feito apenas para a 1.8.9** (Legacy Fabric + Mixin, Java 8). Regras práticas:
+
+- O client in-game tem **uma única pasta de versão**: `client/versions/1.8.9`. Tudo que o prompt diz sobre 1.12.2, 1.16.5, 1.20.1, 1.21.x e 26.x fica **fora do escopo** até o dono pedir.
+- O perfil "Rixs Client" do launcher é sempre 1.8.9. O launcher continua sabendo baixar e abrir outras versões vanilla (o núcleo já faz isso e não custa nada manter), mas a interface destaca a 1.8.9.
+- Módulos que só existem em versões novas (Cooldown 1.9+, Totem counter, Sodium/Iris, Quick Play moderno) ficam fora.
+- Onde o prompt disser "1.8.9 e 1.21.x", leia só "1.8.9".
+
 ### 0.3 Identidade do produto
 
 - **Nome:** Rixs Client. **Launcher:** Rixs Launcher.

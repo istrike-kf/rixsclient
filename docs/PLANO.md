@@ -107,13 +107,13 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [ ] 🛑 5.7 Teste manual no PC do usuário
 
 ## Fase 6. Catálogo completo + regras + IPC
-- [~] 6.1 Catálogo: 24 módulos (o resto da seção 3.6 depois) · [x] 6.2 Regras por servidor · [~] 6.3 Pacotes de minigame (depois) · [x] 6.4 IPC launcher ↔ jogo
+- [x] 6.1 Catálogo: 37 módulos (Chat, Scoreboard, Contorno de bloco, Hora e clima, Fogo baixo, Perspectiva, Bordas de chunk, Sua nametag, Minigames e Auto GG entraram agora; animações 1.7, minimapa, waypoints e freelook depois) · [x] 6.2 Regras por servidor · [x] 6.3 Pacotes de minigame (genérico + modelo) · [x] 6.4 IPC launcher ↔ jogo
 
 ## Fase 7. Desempenho
-- [~] 7.1 Otimizações 1.8.9 (FPS fora de foco e limite de partículas; o resto depois) · [x] 7.3 Modo Batata · [x] 7.4 `/rixsbench`
+- [x] 7.1 Otimizações 1.8.9: FPS fora de foco, em menus e parado, limite de partículas, Entity Culling e texturas animadas desligáveis (otimização de chunks depois) · [x] 7.3 Modo Batata · [x] 7.4 `/rixsbench`
 
 ## Fase 8. Visual
-- [x] 8.1 Cosméticos locais (capas) · [x] 8.2 Armário com prévia 3D · [x] 8.3 Skins locais · [x] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual no PC do usuário
+- [x] 8.1 Cosméticos locais (capas, capa animada, chapéus e asas 3D) · [x] 8.2 Armário com prévia 3D · [x] 8.3 Skins locais · [x] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual no PC do usuário
 
 ## Fase 9. Criadores (fora do escopo por enquanto, a pedido do dono)
 - [ ] 9.1 Rewind (FFmpeg) · [ ] 9.2 Clipes (cortar, 16:9 e 9:16) · [ ] 9.3 Screenshots · [ ] 9.4 Modo streamer, câmera cinemática, OBS · [ ] 🛑 9.5 Teste manual

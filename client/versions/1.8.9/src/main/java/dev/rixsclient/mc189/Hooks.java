@@ -91,7 +91,15 @@ public final class Hooks {
             return null;
         }
         String id = core.cosmetics().cape();
-        return id == null ? null : Textures.get("cape/" + id);
+        if (id == null) {
+            return null;
+        }
+        int frames = dev.rixsclient.common.modules.CosmeticsModule.capeFrames(id);
+        if (frames > 1) {
+            int f = (int) ((System.currentTimeMillis() / 120) % frames);
+            return Textures.frame("cape/" + id, f, frames);
+        }
+        return Textures.get("cape/" + id);
     }
 
     /** Skin local escolhida no launcher (conta offline), carregada uma vez. */
@@ -150,5 +158,142 @@ public final class Hooks {
 
     public static float fov(float fov) {
         return post(new Events.Fov(fov)).fov;
+    }
+
+    /** Módulo ligado (por id e tipo), ou nulo. */
+    static <M extends dev.rixsclient.common.module.Module> M module(String id, Class<M> type) {
+        RixsCore core = RixsClientMod.core();
+        if (core == null) {
+            return null;
+        }
+        dev.rixsclient.common.module.Module m = core.modules().get(id);
+        return m != null && m.isEnabled() && type.isInstance(m) ? type.cast(m) : null;
+    }
+
+    /** Mensagem chegando no chat. Devolve o texto a mostrar no lugar (ou nulo = como veio). */
+    public static boolean chatReceived(
+            net.minecraft.client.gui.hud.ChatHud hud, net.minecraft.text.Text text) {
+        post(new Events.ChatReceive(text.asUnformattedString()));
+        dev.rixsclient.common.modules.WorldModules.Chat chat =
+                module("chat", dev.rixsclient.common.modules.WorldModules.Chat.class);
+        if (chat == null) {
+            return false;
+        }
+        dev.rixsclient.common.modules.WorldModules.Chat.Line line =
+                chat.onMessage(text.asUnformattedString());
+        net.minecraft.text.Text out = new net.minecraft.text.LiteralText("");
+        if (!line.prefix.isEmpty()) {
+            out.append(gray(line.prefix));
+        }
+        out.append(text);
+        if (line.count > 1) {
+            out.append(gray(line.suffix()));
+        }
+        hud.addMessage(out, line.id);
+        return true;
+    }
+
+    private static net.minecraft.text.Text gray(String s) {
+        net.minecraft.text.Text t = new net.minecraft.text.LiteralText(s);
+        t.setStyle(
+                new net.minecraft.text.Style().setFormatting(net.minecraft.util.Formatting.GRAY));
+        return t;
+    }
+
+    public static boolean scoreboardHidden() {
+        dev.rixsclient.common.modules.WorldModules.Scoreboard s =
+                module("scoreboard", dev.rixsclient.common.modules.WorldModules.Scoreboard.class);
+        return s != null && s.hidden();
+    }
+
+    public static boolean scoreboardHideNumbers() {
+        dev.rixsclient.common.modules.WorldModules.Scoreboard s =
+                module("scoreboard", dev.rixsclient.common.modules.WorldModules.Scoreboard.class);
+        return s != null && s.hideNumbers();
+    }
+
+    /** Cor do contorno do bloco (ou nulo = padrão). */
+    public static float[] outlineColor() {
+        dev.rixsclient.common.modules.WorldModules.BlockOutline o =
+                module(
+                        "blockoutline",
+                        dev.rixsclient.common.modules.WorldModules.BlockOutline.class);
+        if (o == null) {
+            return null;
+        }
+        int c = o.argb(System.currentTimeMillis());
+        return new float[] {
+            ((c >> 16) & 0xFF) / 255f,
+            ((c >> 8) & 0xFF) / 255f,
+            (c & 0xFF) / 255f,
+            ((c >>> 24) & 0xFF) / 255f
+        };
+    }
+
+    public static float outlineWidth(float vanilla) {
+        dev.rixsclient.common.modules.WorldModules.BlockOutline o =
+                module(
+                        "blockoutline",
+                        dev.rixsclient.common.modules.WorldModules.BlockOutline.class);
+        return o == null ? vanilla : o.width();
+    }
+
+    /** Hora fixa do Time Changer, ou -1. */
+    public static long fixedTime() {
+        dev.rixsclient.common.modules.WorldModules.TimeChanger t =
+                module("timechanger", dev.rixsclient.common.modules.WorldModules.TimeChanger.class);
+        return t == null ? -1 : t.time();
+    }
+
+    public static boolean clearWeather() {
+        dev.rixsclient.common.modules.WorldModules.TimeChanger t =
+                module("timechanger", dev.rixsclient.common.modules.WorldModules.TimeChanger.class);
+        return t != null && t.clearWeather();
+    }
+
+    public static float lowFire() {
+        dev.rixsclient.common.modules.WorldModules.LowFire f =
+                module("lowfire", dev.rixsclient.common.modules.WorldModules.LowFire.class);
+        return f == null ? 0f : f.offset();
+    }
+
+    /** Mostrar a própria nametag (F5)? */
+    public static boolean ownNametag(Object entity) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        return entity == mc.player
+                && mc.options.perspective != 0
+                && module("ownnametag", dev.rixsclient.common.module.Module.class) != null
+                && mc.currentScreen == null;
+    }
+
+    public static boolean textureAnimations() {
+        dev.rixsclient.common.modules.PerformanceModule p =
+                module("performance", dev.rixsclient.common.modules.PerformanceModule.class);
+        return p == null || p.textureAnimations();
+    }
+
+    public static boolean entityCulling() {
+        dev.rixsclient.common.modules.PerformanceModule p =
+                module("performance", dev.rixsclient.common.modules.PerformanceModule.class);
+        return p != null && p.entityCulling();
+    }
+
+    /** Cor das bordas de chunk, ou 0 se desligado. */
+    public static int chunkBorders() {
+        dev.rixsclient.common.modules.WorldModules.ChunkBorders c =
+                module(
+                        "chunkborders",
+                        dev.rixsclient.common.modules.WorldModules.ChunkBorders.class);
+        return c == null ? 0 : c.argb(System.currentTimeMillis());
+    }
+
+    public static String hat(Object player) {
+        RixsCore core = RixsClientMod.core();
+        return core == null || !isLocal(player) ? null : core.cosmetics().hat();
+    }
+
+    public static String wings(Object player) {
+        RixsCore core = RixsClientMod.core();
+        return core == null || !isLocal(player) ? null : core.cosmetics().wings();
     }
 }

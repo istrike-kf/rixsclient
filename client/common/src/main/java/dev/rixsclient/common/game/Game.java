@@ -114,4 +114,15 @@ public interface Game {
 
     /** Mostra uma notificação discreta (toast) para o jogador. */
     void notify(String text);
+
+    /** Nick do jogador local. */
+    String playerName();
+
+    /** Envia uma mensagem para o servidor (como se o jogador tivesse digitado). */
+    void sendChatMessage(String text);
+
+    /** 0 = primeira pessoa, 1 = terceira de trás, 2 = terceira de frente. */
+    int perspective();
+
+    void setPerspective(int perspective);
 }

@@ -381,7 +381,13 @@ fn write_wardrobe(
     } else {
         None
     };
-    let json = serde_json::json!({ "cape": settings.cape, "skinPath": skin, "skinModel": settings.skin_model });
+    let json = serde_json::json!({
+        "cape": settings.cape,
+        "hat": settings.hat,
+        "wings": settings.wings,
+        "skinPath": skin,
+        "skinModel": settings.skin_model,
+    });
     rixs_core::fsutil::write_atomic(
         &game_dir
             .join("config")

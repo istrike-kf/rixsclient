@@ -31,8 +31,12 @@ pub struct LauncherSettings {
     pub reduce_motion: bool,
     /// Escala da interface em % (80 a 150).
     pub ui_scale: u32,
-    /// Capa escolhida no Armário (`none`, `rixs`, `carbono`, `brasa`, `brasil`).
+    /// Capa escolhida no Armário (`none`, `rixs`, `carbono`, `brasa`, `brasil`, `rixs-animada`).
     pub cape: String,
+    /// Chapéu (`none`, `cartola`, `coroa`).
+    pub hat: String,
+    /// Asas (`none`, `rixs`, `anjo`).
+    pub wings: String,
     /// Skin local (nome do arquivo em `skins/`) para contas offline.
     pub skin: Option<String>,
     /// `classic` ou `slim`.
@@ -54,6 +58,8 @@ impl Default for LauncherSettings {
             reduce_motion: false,
             ui_scale: 100,
             cape: "rixs".into(),
+            hat: "none".into(),
+            wings: "none".into(),
             skin: None,
             skin_model: "classic".into(),
         }

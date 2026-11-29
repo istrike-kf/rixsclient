@@ -11,7 +11,7 @@
 ## Recursos
 
 - **Launcher:** contas Microsoft e offline, perfis, Java automático, mods e resource packs do Modrinth, OptiFine (do seu arquivo), Modo Batata para PC fraco, Armário com prévia 3D e atualização automática assinada.
-- **No jogo (Right Shift):** 27 módulos (FPS, CPS, Ping, Keystrokes, armadura, poções, coordenadas, bússola, relógio, combo, alcance, velocidade, zoom, mira, ToggleSprint/Sneak, Fullbright e mais), editor de HUD, perfis de config, menu principal próprio, capas e skin locais, módulo Desempenho e `/rixsbench`.
+- **No jogo (Right Shift):** 37 módulos (FPS, CPS, Ping, Keystrokes, armadura, poções, coordenadas, bússola, relógio, combo, alcance, velocidade, zoom, mira, ToggleSprint/Sneak, Fullbright, Chat, Scoreboard, contorno de bloco, hora e clima, perspectiva, bordas de chunk, Minigames, Auto GG e mais), editor de HUD, perfis de config, menu principal próprio, capas (com capa animada), chapéus e asas 3D, skin local, módulo Desempenho com Entity Culling e `/rixsbench`.
 - **Justo:** módulos sensíveis são desligados sozinhos nos servidores que pedem (`shared/server-rules/`).
 
 ## O que é

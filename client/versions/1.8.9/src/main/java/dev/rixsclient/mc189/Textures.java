@@ -44,4 +44,42 @@ public final class Textures {
         CACHE.put(path, id);
         return id;
     }
+
+    /**
+     * Quadro {@code index} de uma textura animada com {@code frames} quadros empilhados na
+     * vertical. Cada quadro vira uma textura própria (carregada uma vez).
+     */
+    public static Identifier frame(String path, int index, int frames) {
+        String key = path + "#" + index;
+        if (CACHE.containsKey(key)) {
+            return CACHE.get(key);
+        }
+        Identifier id = null;
+        try (InputStream in =
+                Textures.class.getResourceAsStream(
+                        "/assets/rixsclient/textures/" + path + ".png")) {
+            if (in != null) {
+                BufferedImage img = ImageIO.read(in);
+                int h = img.getHeight() / frames;
+                for (int f = 0; f < frames; f++) {
+                    BufferedImage part = img.getSubimage(0, f * h, img.getWidth(), h);
+                    BufferedImage copy =
+                            new BufferedImage(img.getWidth(), h, BufferedImage.TYPE_INT_ARGB);
+                    copy.getGraphics().drawImage(part, 0, 0, null);
+                    Identifier fid =
+                            MinecraftClient.getInstance()
+                                    .getTextureManager()
+                                    .registerDynamicTexture(
+                                            "rixsclient_" + path.replace('/', '_') + "_" + f,
+                                            new NativeImageBackedTexture(copy));
+                    CACHE.put(path + "#" + f, fid);
+                }
+                id = CACHE.get(key);
+            }
+        } catch (Exception e) {
+            id = null;
+        }
+        CACHE.put(key, id);
+        return id;
+    }
 }

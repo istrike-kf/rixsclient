@@ -124,4 +124,13 @@ public final class Events {
 
     /** O jogador saiu do mundo ou servidor. */
     public static final class WorldLeave extends Event {}
+
+    /** Mensagem recebida no chat (texto sem cores). */
+    public static final class ChatReceive extends Event {
+        public final String text;
+
+        public ChatReceive(String text) {
+            this.text = text;
+        }
+    }
 }

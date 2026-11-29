@@ -4,7 +4,9 @@ import type { SkinEntry } from "../api/types";
 import { Button, Card, PageHeader, Segmented } from "../components/ui";
 import { useStore, useT } from "../state/store";
 
-const CAPES = ["none", "rixs", "carbono", "brasa", "brasil"] as const;
+const CAPES = ["none", "rixs", "carbono", "brasa", "brasil", "rixs-animada"] as const;
+const HATS = ["none", "cartola", "coroa"] as const;
+const WINGS = ["none", "rixs", "anjo"] as const;
 
 /** Prévia 3D (skinview3d). Sem WebGL (testes, PCs muito antigos), a prévia some sem erro. */
 function Preview({ skin, cape, slim }: { skin: string; cape: string | null; slim: boolean }) {
@@ -123,6 +125,25 @@ export function Wardrobe() {
             </div>
           </Card>
           <Card>
+            <h2 className="font-bold">{t("wardrobe.hats")}</h2>
+            <p className="mb-4 text-sm text-fg-muted">{t("wardrobe.extrasHint")}</p>
+            <ItemGrid
+              items={HATS}
+              selected={settings.hat}
+              image={(h) => `/cosmetics/hat-${h}.png`}
+              label={(h) => t(`wardrobe.hat.${h}`)}
+              onPick={(hat) => void update({ hat })}
+            />
+            <h2 className="mt-6 font-bold">{t("wardrobe.wings")}</h2>
+            <ItemGrid
+              items={WINGS}
+              selected={settings.wings}
+              image={(w) => `/cosmetics/wings-${w}.png`}
+              label={(w) => t(`wardrobe.wing.${w}`)}
+              onPick={(wings) => void update({ wings })}
+            />
+          </Card>
+          <Card>
             <h2 className="font-bold">{t("wardrobe.skins")}</h2>
             <p className="mb-4 text-sm text-fg-muted">{t("wardrobe.skinsHint")}</p>
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -180,6 +201,41 @@ export function Wardrobe() {
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ItemGrid<T extends string>({
+  items,
+  selected,
+  image,
+  label,
+  onPick,
+}: {
+  items: readonly T[];
+  selected: string;
+  image: (id: T) => string;
+  label: (id: T) => string;
+  onPick: (id: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {items.map((id) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={selected === id}
+          onClick={() => onPick(id)}
+          className={`flex w-24 flex-col items-center gap-2 rounded-lg border p-3 text-sm ${selected === id ? "border-accent bg-surface-2" : "border-border hover:bg-surface-2"}`}
+        >
+          <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded bg-surface-3">
+            {id !== "none" && (
+              <img src={image(id)} alt="" className="h-14 w-14 [image-rendering:pixelated]" />
+            )}
+          </span>
+          {label(id)}
+        </button>
+      ))}
     </div>
   );
 }

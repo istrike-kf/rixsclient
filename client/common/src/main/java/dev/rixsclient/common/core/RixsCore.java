@@ -64,6 +64,15 @@ public final class RixsCore {
                 dev.rixsclient.common.modules.ExtraModules.create(ctx)) {
             modules.register(m);
         }
+        for (dev.rixsclient.common.module.Module m :
+                dev.rixsclient.common.modules.WorldModules.create(ctx)) {
+            modules.register(m);
+        }
+        for (dev.rixsclient.common.module.Module m :
+                dev.rixsclient.common.modules.MinigameModules.create(
+                        ctx, MinigamePacks.bundled())) {
+            modules.register(m);
+        }
         this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);
         modules.register(cosmetics);
         this.mainMenu =
@@ -90,6 +99,12 @@ public final class RixsCore {
         this.bridge = LauncherBridge.read(configDir);
         if (bridge.cape != null) {
             cosmetics.setCape(bridge.cape);
+        }
+        if (bridge.hat != null) {
+            cosmetics.setHat(bridge.hat);
+        }
+        if (bridge.wings != null) {
+            cosmetics.setWings(bridge.wings);
         }
         // Regras por servidor e status para o launcher (Fase 6).
         modules.bus()

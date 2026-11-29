@@ -233,4 +233,29 @@ public final class FakeGame implements Game {
     public void chat(String text) {
         chatLines.add(text);
     }
+
+    public String name = "Kevinho";
+    public final java.util.List<String> sent = new java.util.ArrayList<>();
+    public int perspectiveValue;
+    public double posX;
+
+    @Override
+    public String playerName() {
+        return name;
+    }
+
+    @Override
+    public void sendChatMessage(String text) {
+        sent.add(text);
+    }
+
+    @Override
+    public int perspective() {
+        return perspectiveValue;
+    }
+
+    @Override
+    public void setPerspective(int perspective) {
+        perspectiveValue = perspective;
+    }
 }

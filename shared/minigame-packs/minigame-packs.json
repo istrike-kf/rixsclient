@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-29",
+  "notes": "Padrões (regex Java) das mensagens de chat de cada servidor. {nick} vira o seu nick. O pacote 'generic' vale para qualquer servidor sem pacote próprio. Para adicionar um servidor, copie o 'exemplo', troque os hosts e ajuste as mensagens.",
+  "packs": [
+    {
+      "id": "generic",
+      "name": "Genérico (português e inglês)",
+      "hosts": [],
+      "gameEnd": "(?i)(vencedor(es)?[: ]|venceu a partida|ganhou a partida|vit[oó]ria!|fim de jogo|partida (encerrada|finalizada)|winner[s]?[: ]|you won|victory!|game over|1st killer)",
+      "kill": "(?i)(foi morto por|foi eliminado por|foi abatido por|morreu para|was killed by|was slain by|was knocked .* by|was shot by) \\W*{nick}\\b",
+      "finalKill": "(?i)(final kill|abate final|kill final|eliminado definitivamente)",
+      "bedDestroyed": "(?i)(cama|bed).*(destru[ií]da|destroyed).*\\b{nick}\\b|\\b{nick}\\b.*(destruiu a cama|destroyed .*bed)",
+      "death": "(?i)^\\W*{nick}\\b.*(foi morto|morreu|foi eliminado|was killed|was slain|died)"
+    },
+    {
+      "id": "exemplo",
+      "name": "Exemplo (modelo para novos servidores)",
+      "hosts": ["play.exemplo.com", "*.exemplo.com"],
+      "gameEnd": "(?i)^\\s*VENCEDOR:",
+      "kill": "(?i)morto por {nick}",
+      "finalKill": "(?i)FINAL",
+      "bedDestroyed": "(?i){nick} destruiu a cama",
+      "death": "(?i)^{nick} morreu"
+    }
+  ]
+}

@@ -5,12 +5,24 @@ import dev.rixsclient.common.module.Module;
 import dev.rixsclient.common.setting.ModeSetting;
 
 /**
- * Cosméticos locais e originais (capas do Rixs Client). Só aparecem na sua tela: os outros
- * jogadores não veem, porque o projeto não tem servidor próprio.
+ * Cosméticos locais e originais (capas, capa animada, chapéus e asas do Rixs Client). Só aparecem
+ * na sua tela: os outros jogadores não veem, porque o projeto não tem servidor próprio.
  */
 public final class CosmeticsModule extends Module {
-    public static final String[] CAPES = {"none", "rixs", "carbono", "brasa", "brasil"};
+    public static final String[] CAPES = {
+        "none", "rixs", "carbono", "brasa", "brasil", "rixs-animada"
+    };
+    public static final String[] HATS = {"none", "cartola", "coroa"};
+    public static final String[] WINGS = {"none", "rixs", "anjo"};
+
+    /** Capas animadas: quantos quadros a textura tem (empilhados na vertical). */
+    public static int capeFrames(String cape) {
+        return "rixs-animada".equals(cape) ? 8 : 1;
+    }
+
     private final ModeSetting cape = setting(new ModeSetting("cape", "rixs", CAPES));
+    private final ModeSetting hat = setting(new ModeSetting("hat", "none", HATS));
+    private final ModeSetting wings = setting(new ModeSetting("wings", "none", WINGS));
 
     public CosmeticsModule(ModuleContext ctx) {
         super("cosmetics", Category.VISUAL, "shirt", true, false);
@@ -22,6 +34,30 @@ public final class CosmeticsModule extends Module {
     }
 
     public void setCape(String id) {
-        cape.set(id);
+        if (cape.modes().contains(id)) {
+            cape.set(id);
+        }
+    }
+
+    /** Chapéu escolhido, ou nulo. */
+    public String hat() {
+        return isEnabled() && !hat.is("none") ? hat.get() : null;
+    }
+
+    public void setHat(String id) {
+        if (hat.modes().contains(id)) {
+            hat.set(id);
+        }
+    }
+
+    /** Asas escolhidas, ou nulo. */
+    public String wings() {
+        return isEnabled() && !wings.is("none") ? wings.get() : null;
+    }
+
+    public void setWings(String id) {
+        if (wings.modes().contains(id)) {
+            wings.set(id);
+        }
     }
 }

@@ -58,6 +58,8 @@ export interface Settings {
   reduceMotion: boolean;
   uiScale: number;
   cape: string;
+  hat: string;
+  wings: string;
   skin: string | null;
   skinModel: "classic" | "slim";
 }
@@ -134,6 +136,8 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   uiScale: 100,
   cape: "rixs",
+  hat: "none",
+  wings: "none",
   skin: null,
   skinModel: "classic",
 };

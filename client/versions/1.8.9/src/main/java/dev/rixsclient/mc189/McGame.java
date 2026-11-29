@@ -358,4 +358,26 @@ final class McGame implements Game {
             mc().inGameHud.getChatHud().addMessage(new LiteralText("§c[Rixs Client]§r " + text));
         }
     }
+
+    @Override
+    public String playerName() {
+        return player() == null ? "" : player().getGameProfile().getName();
+    }
+
+    @Override
+    public void sendChatMessage(String text) {
+        if (player() != null) {
+            player().sendChatMessage(text);
+        }
+    }
+
+    @Override
+    public int perspective() {
+        return mc().options.perspective;
+    }
+
+    @Override
+    public void setPerspective(int perspective) {
+        mc().options.perspective = perspective;
+    }
 }

@@ -4,16 +4,27 @@
   "package": "dev.rixsclient.mc189.mixin",
   "compatibilityLevel": "JAVA_8",
   "client": [
+    "ChatHudMixin",
     "ClientPlayerEntityMixin",
     "ClientPlayerSkinMixin",
+    "EntityRenderDispatcherMixin",
     "GameRendererMixin",
+    "GameRendererWorldMixin",
+    "HeldItemRendererMixin",
     "InGameHudMixin",
     "InteractionManagerMixin",
     "KeyBindingAccessor",
     "KeyBindingMixin",
+    "LivingEntityRendererAccessor",
+    "LivingEntityRendererMixin",
     "MinecraftClientMixin",
     "ParticleManagerMixin",
-    "TitleScreenSwapMixin"
+    "PlayerEntityRendererMixin",
+    "ScoreboardMixin",
+    "SpriteAtlasTextureMixin",
+    "TitleScreenSwapMixin",
+    "WorldRendererMixin",
+    "WorldTimeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

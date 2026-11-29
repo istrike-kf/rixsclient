@@ -12,6 +12,8 @@ import java.nio.file.Path;
  */
 public final class LauncherBridge {
     public final String cape;
+    public final String hat;
+    public final String wings;
 
     /** Caminho da skin local (só para contas offline), ou nulo. */
     public final String skinPath;
@@ -19,13 +21,15 @@ public final class LauncherBridge {
     /** {@code classic} ou {@code slim}. */
     public final String skinModel;
 
-    LauncherBridge(String cape, String skinPath, String skinModel) {
+    LauncherBridge(String cape, String hat, String wings, String skinPath, String skinModel) {
         this.cape = cape;
+        this.hat = hat;
+        this.wings = wings;
         this.skinPath = skinPath;
         this.skinModel = skinModel;
     }
 
-    public static final LauncherBridge NONE = new LauncherBridge(null, null, "classic");
+    public static final LauncherBridge NONE = new LauncherBridge(null, null, null, null, "classic");
 
     private static String str(JsonObject o, String key) {
         return o.has(key) && o.get(key).isJsonPrimitive() ? o.get(key).getAsString() : null;
@@ -48,7 +52,7 @@ public final class LauncherBridge {
                             || !Files.isRegularFile(java.nio.file.Paths.get(skin)))) {
                 skin = null;
             }
-            return new LauncherBridge(str(o, "cape"), skin, model);
+            return new LauncherBridge(str(o, "cape"), str(o, "hat"), str(o, "wings"), skin, model);
         } catch (Exception e) { // NOPMD: arquivo estranho = sem escolhas do launcher
             return NONE;
         }

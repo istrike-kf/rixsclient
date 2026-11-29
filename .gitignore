@@ -30,3 +30,4 @@ Thumbs.db
 *.pem
 # Pacotes gerados
 *.zip
+launcher/src-tauri/resources/*.jar

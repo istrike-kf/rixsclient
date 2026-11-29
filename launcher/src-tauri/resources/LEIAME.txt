@@ -1,0 +1,2 @@
+Aqui fica o jar do mod (rixsclient-1.8.9.jar) que vai dentro do instalador.
+Ele é copiado pelo build (scripts/build-installer.sh ou pelo CI); não é commitado.

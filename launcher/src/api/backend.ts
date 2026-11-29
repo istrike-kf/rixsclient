@@ -11,6 +11,7 @@ import type {
   SearchResults,
   SkinEntry,
   UpdateInfo,
+  LauncherUpdate,
   Account,
   AccountsFile,
   CoreInfo,
@@ -37,7 +38,7 @@ export interface PlayEvents {
 /** Tudo que a interface pede ao lado Rust. */
 export interface Backend {
   coreInfo(): Promise<CoreInfo>;
-  checkUpdate(): Promise<UpdateInfo>;
+  checkUpdate(): Promise<LauncherUpdate>;
   installUpdate(): Promise<void>;
   systemInfo(): Promise<SystemInfo>;
   getSettings(): Promise<Settings>;

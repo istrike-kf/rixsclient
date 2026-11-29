@@ -44,7 +44,10 @@
       "nsis": {
         "installMode": "currentUser"
       }
-    }
+    },
+    "resources": [
+      "resources/*"
+    ]
   },
   "plugins": {
     "updater": {

@@ -116,7 +116,7 @@ function UpdateCheck() {
   const check = async () => {
     setBusy(true);
     try {
-      const u = await backend.checkUpdate();
+      const u = await backend().checkUpdate();
       setVersion(u.version);
       setStatus(
         !u.enabled
@@ -135,7 +135,7 @@ function UpdateCheck() {
     setBusy(true);
     setStatus(t("update.installing"));
     try {
-      await backend.installUpdate();
+      await backend().installUpdate();
     } catch (e) {
       setStatus(t("update.error", { error: errorMessage(e) }));
       setBusy(false);

@@ -77,7 +77,7 @@ export interface SystemInfo {
   lowEnd: boolean;
 }
 
-export interface UpdateInfo {
+export interface LauncherUpdate {
   enabled: boolean;
   version: string | null;
   notes: string | null;

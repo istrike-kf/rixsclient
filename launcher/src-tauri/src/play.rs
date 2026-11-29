@@ -182,7 +182,12 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     set_phase(app, PlayPhase::Launching);
     let game_dir = state.profiles.game_dir(&profile.id);
     if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
-        sync_rixs_mod(&state.dirs, &game_dir)
+        let bundled = app
+            .path()
+            .resource_dir()
+            .ok()
+            .map(|d| d.join("resources").join("rixsclient-1.8.9.jar"));
+        sync_rixs_mod(&state.dirs, &game_dir, bundled)
             .await
             .map_err(|e| e.to_string())?;
     }
@@ -313,6 +318,7 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
 async fn sync_rixs_mod(
     dirs: &rixs_core::paths::DataDirs,
     game_dir: &std::path::Path,
+    bundled: Option<std::path::PathBuf>,
 ) -> std::io::Result<()> {
     let local = dirs.rixs_builds().join("rixsclient-1.8.9.jar");
     let downloaded = dirs
@@ -339,6 +345,11 @@ async fn sync_rixs_mod(
         downloaded
     } else {
         local
+    };
+    // Sem build local e sem release verificada: o mod que veio no instalador.
+    let src = match bundled {
+        Some(b) if !src.is_file() && b.is_file() => b,
+        _ => src,
     };
     if !src.is_file() {
         tracing::warn!("mod do Rixs Client não encontrado em {}", src.display());

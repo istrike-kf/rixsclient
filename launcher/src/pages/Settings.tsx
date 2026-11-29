@@ -1,4 +1,6 @@
-import { Card, Field, PageHeader, Segmented, Toggle, inputClass } from "../components/ui";
+import { useState } from "react";
+import { backend, errorMessage } from "../api/backend";
+import { Button, Card, Field, PageHeader, Segmented, Toggle, inputClass } from "../components/ui";
 import { LOCALES, LOCALE_NAMES } from "../i18n";
 import type { Accent, Settings as S, Theme } from "../api/types";
 import { useStore, useT } from "../state/store";
@@ -98,9 +100,62 @@ export function Settings() {
         {info && (
           <p className="break-all text-fg-muted">{t("settings.dataDir", { path: info.dataDir })}</p>
         )}
+        <UpdateCheck />
         <p className="text-fg-muted">{t("settings.license")}</p>
         <p className="text-fg-muted">{t("legal.notAffiliated")}</p>
       </Card>
+    </div>
+  );
+}
+
+function UpdateCheck() {
+  const t = useT();
+  const [status, setStatus] = useState<string | null>(null);
+  const [version, setVersion] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const check = async () => {
+    setBusy(true);
+    try {
+      const u = await backend.checkUpdate();
+      setVersion(u.version);
+      setStatus(
+        !u.enabled
+          ? t("update.disabled")
+          : u.version
+            ? t("update.available", { version: u.version })
+            : t("update.upToDate"),
+      );
+    } catch (e) {
+      setStatus(t("update.error", { error: errorMessage(e) }));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const install = async () => {
+    setBusy(true);
+    setStatus(t("update.installing"));
+    try {
+      await backend.installUpdate();
+    } catch (e) {
+      setStatus(t("update.error", { error: errorMessage(e) }));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button onClick={() => void check()} disabled={busy}>
+        {t("update.check")}
+      </Button>
+      {version && (
+        <Button variant="primary" onClick={() => void install()} disabled={busy}>
+          {t("update.install")}
+        </Button>
+      )}
+      {status && (
+        <span role="status" className="text-fg-muted">
+          {status}
+        </span>
+      )}
     </div>
   );
 }

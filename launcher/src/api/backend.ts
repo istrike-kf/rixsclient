@@ -37,6 +37,8 @@ export interface PlayEvents {
 /** Tudo que a interface pede ao lado Rust. */
 export interface Backend {
   coreInfo(): Promise<CoreInfo>;
+  checkUpdate(): Promise<UpdateInfo>;
+  installUpdate(): Promise<void>;
   systemInfo(): Promise<SystemInfo>;
   getSettings(): Promise<Settings>;
   saveSettings(settings: Settings): Promise<Settings>;
@@ -85,6 +87,8 @@ export interface Backend {
 function tauriBackend(): Backend {
   return {
     coreInfo: () => invoke("core_info"),
+    checkUpdate: () => invoke("check_update"),
+    installUpdate: () => invoke("install_update"),
     systemInfo: () => invoke("system_info"),
     getSettings: () => invoke("get_settings"),
     saveSettings: (settings) => invoke("save_settings", { settings }),

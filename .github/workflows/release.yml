@@ -1,0 +1,105 @@
+name: Release
+
+# Publica uma versão: crie e envie uma tag `v1.0.0` (veja docs/lancamento.md).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  mod:
+    name: Mod 1.8.9 + manifesto assinado
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilar o mod
+        working-directory: client
+        run: ./gradlew spotlessCheck build --console=plain
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Manifesto assinado (Ed25519)
+        env:
+          RIXS_MANIFEST_KEY: ${{ secrets.RIXS_MANIFEST_KEY }}
+        run: |
+          test -n "$RIXS_MANIFEST_KEY" || { echo "::error::Falta o secret RIXS_MANIFEST_KEY (docs/lancamento.md)"; exit 1; }
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*.jar out/rixsclient-1.8.9.jar
+          cargo run -q -p rixs-cli --bin rixs -- release manifest \
+            --version "$VERSION" --mod 1.8.9=out/rixsclient-1.8.9.jar --out out
+          (cd out && sha256sum * > SHA256SUMS.txt)
+      - name: Publicar na release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --draft --title "Rixs Client $GITHUB_REF_NAME" --notes "Veja o CHANGELOG."
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+  launcher:
+    name: Launcher (${{ matrix.os }})
+    needs: mod
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+          - os: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.os }}
+    env:
+      # Chaves públicas embutidas no build (não são segredo).
+      RIXS_MANIFEST_PUBKEY: ${{ vars.RIXS_MANIFEST_PUBKEY }}
+      TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+      # Chave privada do updater (assina os instaladores para a atualização automática).
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências do sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: launcher/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+        working-directory: launcher
+      - name: Conferir chaves
+        shell: bash
+        run: |
+          for v in RIXS_MANIFEST_PUBKEY TAURI_UPDATER_PUBKEY TAURI_SIGNING_PRIVATE_KEY; do
+            test -n "${!v}" || { echo "::error::Falta $v (docs/lancamento.md)"; exit 1; }
+          done
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: launcher
+          tagName: ${{ github.ref_name }}
+          releaseName: Rixs Client ${{ github.ref_name }}
+          releaseDraft: true
+          includeUpdaterJson: true
+          args: >-
+            ${{ matrix.args }}
+            --config {"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"pubkey":"${{ vars.TAURI_UPDATER_PUBKEY }}"}}}

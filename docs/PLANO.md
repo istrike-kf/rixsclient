@@ -122,7 +122,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [ ] 10.1 Analisador de crash · [ ] 10.2 Importar de outros launchers · [ ] 10.3 Acessibilidade · [ ] 10.4 i18n completo · [ ] 10.5 Estados em todas as telas
 
 ## Fase 11. Lançamento 1.0
-- [ ] 🛑 11.0 Chaves de assinatura e repositório GitHub · [ ] 11.1 Instaladores · [ ] 11.2 Updater + manifesto assinado · [ ] 11.3 README, Sobre, licenças
+- [ ] 🛑 11.0 Chaves de assinatura (o dono gera e coloca no GitHub: `docs/lancamento.md`) · [x] 11.1 Instaladores (workflow de release) · [x] 11.2 Updater + manifesto assinado · [x] 11.3 README, Sobre, licenças, privacidade
 
 ## Fase 12. Depois do 1.0
 - [ ] Replay na 1.8.9 · [~] outras versões do jogo: só se o dono pedir

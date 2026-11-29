@@ -445,5 +445,12 @@
   "wardrobe.inUse": "In use",
   "wardrobe.noSkin": "No local skin",
   "wardrobe.invalidSkin": "The skin must be a 64×64 or 64×32 PNG.",
-  "wardrobe.preview": "Preview"
+  "wardrobe.preview": "Preview",
+  "update.check": "Check for updates",
+  "update.install": "Update and restart",
+  "update.upToDate": "You're on the latest version.",
+  "update.available": "Version {version} is available.",
+  "update.disabled": "Auto-update is off in this build (official builds only).",
+  "update.installing": "Downloading and checking the signature…",
+  "update.error": "Couldn't update: {error}"
 }

@@ -96,6 +96,8 @@ export function createMockBackend(opts: MockOptions = {}): Backend {
     optifineInstall: async () => {
       throw "Nenhum OptiFine encontrado na pasta Downloads.";
     },
+    checkUpdate: async () => ({ enabled: true, version: null, notes: null }),
+    installUpdate: async () => {},
     coreInfo: async () => ({
       product: "Rixs Client",
       launcher: "Rixs Launcher",

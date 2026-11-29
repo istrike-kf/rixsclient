@@ -5,6 +5,7 @@ mod commands;
 mod content;
 mod play;
 mod state;
+mod update;
 
 use state::AppState;
 
@@ -14,9 +15,12 @@ use state::AppState;
 /// Se o Tauri não conseguir criar a janela (por exemplo, sem WebView no sistema).
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::new(rixs_core::paths::DataDirs::default_location()))
         .invoke_handler(tauri::generate_handler![
             commands::core_info,
+            update::check_update,
+            update::install_update,
             commands::system_info,
             commands::get_settings,
             commands::save_settings,

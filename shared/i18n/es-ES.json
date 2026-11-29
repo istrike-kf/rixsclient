@@ -445,5 +445,12 @@
   "wardrobe.inUse": "En uso",
   "wardrobe.noSkin": "Sin skin local",
   "wardrobe.invalidSkin": "La skin debe ser un PNG de 64×64 o 64×32.",
-  "wardrobe.preview": "Vista previa"
+  "wardrobe.preview": "Vista previa",
+  "update.check": "Buscar actualizaciones",
+  "update.install": "Actualizar y reiniciar",
+  "update.upToDate": "Ya tienes la versión más reciente.",
+  "update.available": "Versión {version} disponible.",
+  "update.disabled": "La actualización automática está desactivada en esta compilación (solo en las oficiales).",
+  "update.installing": "Descargando y comprobando la firma…",
+  "update.error": "No se pudo actualizar: {error}"
 }

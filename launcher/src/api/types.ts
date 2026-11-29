@@ -77,6 +77,12 @@ export interface SystemInfo {
   lowEnd: boolean;
 }
 
+export interface UpdateInfo {
+  enabled: boolean;
+  version: string | null;
+  notes: string | null;
+}
+
 export interface CoreInfo {
   product: string;
   launcher: string;

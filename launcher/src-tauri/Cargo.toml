@@ -19,6 +19,7 @@ rixs-auth.workspace = true
 rixs-mods.workspace = true
 rixs-ipc.workspace = true
 tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
 serde.workspace = true
 serde_json.workspace = true
 tokio = { version = "1", features = ["sync", "time", "macros"] }

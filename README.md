@@ -6,7 +6,13 @@
 
 ---
 
-> ⚠️ **Em desenvolvimento (Fase 0: fundação).** Ainda não dá para jogar. Acompanhe o progresso em [`docs/PLANO.md`](docs/PLANO.md).
+> 🎮 **Minecraft 1.8.9** (Legacy Fabric). Baixe o instalador na página de [Releases](https://github.com/istrike-kf/rixsclient/releases). Progresso em [`docs/PLANO.md`](docs/PLANO.md).
+
+## Recursos
+
+- **Launcher:** contas Microsoft e offline, perfis, Java automático, mods e resource packs do Modrinth, OptiFine (do seu arquivo), Modo Batata para PC fraco, Armário com prévia 3D e atualização automática assinada.
+- **No jogo (Right Shift):** 27 módulos (FPS, CPS, Ping, Keystrokes, armadura, poções, coordenadas, bússola, relógio, combo, alcance, velocidade, zoom, mira, ToggleSprint/Sneak, Fullbright e mais), editor de HUD, perfis de config, menu principal próprio, capas e skin locais, módulo Desempenho e `/rixsbench`.
+- **Justo:** módulos sensíveis são desligados sozinhos nos servidores que pedem (`shared/server-rules/`).
 
 ## O que é
 
@@ -20,7 +26,7 @@
 ```
 crates/      núcleo em Rust (rixs-core, rixs-auth, rixs-mods, rixs-ipc, rixs-cli)
 launcher/    app Tauri 2 + React
-client/      mod Java (common, render-api e, a partir da Fase 5, versions/)
+client/      mod Java (common, render-api e versions/1.8.9)
 shared/      i18n, regras por servidor, esquema IPC e tokens de design
 assets/      logo e ícones
 docs/        PROMPT.md, PLANO.md, ADRs e relatórios de cada fase
@@ -59,11 +65,11 @@ cd client && ./gradlew build
 
 ## Download oficial
 
-O **único** lugar oficial de download será a página de Releases deste repositório. Desconfie de "versões premium" ou "leaks".
+O **único** lugar oficial de download é a página de [Releases](https://github.com/istrike-kf/rixsclient/releases) deste repositório. Cada release traz o `SHA256SUMS.txt`; o launcher confere a assinatura do mod e das atualizações sozinho. Desconfie de "versões premium" ou "leaks".
 
 ## Aviso legal
 
 O Rixs Client não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.
 O nome "Rixs Client" e a logo não fazem parte da licença do código: cópias do projeto devem usar outro nome e outra logo.
 
-Licença do código: GPL-3.0-or-later (proposta, ver [`docs/adr/0002-licenca.md`](docs/adr/0002-licenca.md)).
+Licença do código: [GPL-3.0-or-later](LICENSE) (ver [`docs/adr/0002-licenca.md`](docs/adr/0002-licenca.md)). Privacidade: [`PRIVACY.md`](PRIVACY.md). Projetos de terceiros: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Como lançar uma versão: [`docs/lancamento.md`](docs/lancamento.md).

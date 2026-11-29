@@ -22,6 +22,7 @@ pub mod paths;
 pub mod platform;
 pub mod process;
 pub mod profiles;
+pub mod release;
 pub mod rules;
 pub mod settings;
 pub mod skins;

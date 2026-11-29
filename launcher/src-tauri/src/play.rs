@@ -182,7 +182,9 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     set_phase(app, PlayPhase::Launching);
     let game_dir = state.profiles.game_dir(&profile.id);
     if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
-        sync_rixs_mod(&state.dirs, &game_dir).map_err(|e| e.to_string())?;
+        sync_rixs_mod(&state.dirs, &game_dir)
+            .await
+            .map_err(|e| e.to_string())?;
     }
     write_wardrobe(&state, &settings, &game_dir, session.user_type == "legacy")
         .map_err(|e| e.to_string())?;
@@ -308,11 +310,36 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
 }
 
 /// Coloca o mod do Rixs Client (de `rixsclient/builds/`) na pasta `mods` do perfil.
-fn sync_rixs_mod(
+async fn sync_rixs_mod(
     dirs: &rixs_core::paths::DataDirs,
     game_dir: &std::path::Path,
 ) -> std::io::Result<()> {
-    let src = dirs.rixs_builds().join("rixsclient-1.8.9.jar");
+    let local = dirs.rixs_builds().join("rixsclient-1.8.9.jar");
+    let downloaded = dirs
+        .rixs_builds()
+        .join("release")
+        .join("rixsclient-1.8.9.jar");
+    // Build local (desenvolvimento) tem prioridade; senão, a última release verificada.
+    let src = if local.is_file() {
+        local
+    } else if let Some(key) = rixs_core::release::public_key() {
+        match rixs_core::release::ensure_mod(
+            &rixs_core::http::client(),
+            rixs_core::release::LATEST_URL,
+            key,
+            "1.8.9",
+            &downloaded,
+        )
+        .await
+        {
+            Ok(version) => tracing::info!("mod do Rixs Client {version} verificado"),
+            // Sem internet: segue com a cópia já verificada antes, se houver.
+            Err(e) => tracing::warn!("não foi possível atualizar o mod: {e}"),
+        }
+        downloaded
+    } else {
+        local
+    };
     if !src.is_file() {
         tracing::warn!("mod do Rixs Client não encontrado em {}", src.display());
         return Ok(());

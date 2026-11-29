@@ -98,6 +98,29 @@ enum Command {
         #[command(subcommand)]
         action: ModsAction,
     },
+    /// Ferramentas de release (usadas pelo CI).
+    Release {
+        #[command(subcommand)]
+        action: ReleaseAction,
+    },
+}
+
+#[derive(Subcommand)]
+enum ReleaseAction {
+    /// Gera um par de chaves Ed25519 para assinar o manifesto. Rode no SEU computador.
+    Keygen,
+    /// Monta e assina o manifesto. A chave privada vem de `RIXS_MANIFEST_KEY`.
+    Manifest {
+        /// Versão do Rixs Client (ex.: 1.0.0).
+        #[arg(long)]
+        version: String,
+        /// Jar do mod: `<versão do Minecraft>=<caminho>` (pode repetir).
+        #[arg(long = "mod", required = true)]
+        mods: Vec<String>,
+        /// Pasta onde gravar o manifesto e a assinatura.
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 #[derive(Subcommand)]
@@ -310,6 +333,7 @@ async fn run(cli: Cli) -> Result<(), String> {
                 .map_err(|e| e.message(locale))?;
             eprintln!("✔ Conectado como {} (conta Microsoft).", a.name);
         }
+        Command::Release { action } => release(action)?,
         Command::Mods { action } => {
             use rixs_mods::content::ContentManager;
             use rixs_mods::modrinth::{Modrinth, ProjectKind, SearchQuery, SortBy};
@@ -558,4 +582,44 @@ async fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn release(action: ReleaseAction) -> Result<(), String> {
+    use rixs_core::release;
+    match action {
+        ReleaseAction::Keygen => {
+            let mut seed = [0u8; 32];
+            getrandom::fill(&mut seed).map_err(|e| e.to_string())?;
+            let (private, public) = release::keypair_from_seed(seed);
+            println!("Chave PRIVADA (secret RIXS_MANIFEST_KEY no GitHub; nunca publique):");
+            println!("{private}");
+            println!();
+            println!("Chave PÚBLICA (variável RIXS_MANIFEST_PUBKEY no GitHub):");
+            println!("{public}");
+        }
+        ReleaseAction::Manifest { version, mods, out } => {
+            let key = std::env::var("RIXS_MANIFEST_KEY")
+                .map_err(|_| "defina RIXS_MANIFEST_KEY com a chave privada".to_owned())?;
+            let jars = mods
+                .iter()
+                .map(|m| {
+                    m.split_once('=')
+                        .map(|(mc, p)| (mc.to_owned(), PathBuf::from(p)))
+                        .ok_or_else(|| format!("use --mod <versão>=<caminho>: {m}"))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let manifest = release::build_manifest(&version, &jars).map_err(|e| e.to_string())?;
+            let bytes = serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?;
+            let sig = release::sign(&bytes, &key).map_err(|e| e.to_string())?;
+            std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+            std::fs::write(out.join(release::MANIFEST_NAME), &bytes).map_err(|e| e.to_string())?;
+            std::fs::write(out.join(format!("{}.sig", release::MANIFEST_NAME)), sig)
+                .map_err(|e| e.to_string())?;
+            eprintln!(
+                "✔ Manifesto assinado (chave pública {}).",
+                release::public_of(&key).map_err(|e| e.to_string())?
+            );
+        }
+    }
+    Ok(())
 }

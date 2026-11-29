@@ -4,6 +4,14 @@ name: Instaladores (teste)
 # para testar antes de configurar as chaves. Rode em Actions → "Instaladores (teste)".
 on:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar como pré-release no GitHub (tag v<versão>)"
+        type: boolean
+        default: true
+      versao:
+        description: "Versão (sem o v)"
+        default: "0.1.0"
 
 permissions:
   contents: read
@@ -59,3 +67,42 @@ jobs:
             target/release/bundle/appimage/*.AppImage
             target/universal-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
+
+  publicar:
+    name: Publicar pré-release
+    needs: build
+    if: inputs.publicar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilar o mod
+        run: cd client && ./gradlew :mc-1.8.9:build --console=plain -q
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Juntar os arquivos
+        env:
+          V: ${{ inputs.versao }}
+        run: |
+          mkdir out
+          find art -name '*-setup.exe' -exec cp {} "out/RixsLauncher-$V-windows-setup.exe" \;
+          find art -name '*.msi' -exec cp {} "out/RixsLauncher-$V-windows.msi" \;
+          find art -name '*.dmg' -exec cp {} "out/RixsLauncher-$V-macos-universal.dmg" \;
+          find art -name '*.deb' -exec cp {} "out/RixsLauncher-$V-linux-amd64.deb" \;
+          find art -name '*.AppImage' -exec cp {} "out/RixsLauncher-$V-linux-amd64.AppImage" \;
+          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*.jar out/rixsclient-1.8.9.jar
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Criar a pré-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.versao }}
+        run: |
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --prerelease \
+            --title "Rixs Client $V (teste)" --notes-file .github/release/notas-teste.md

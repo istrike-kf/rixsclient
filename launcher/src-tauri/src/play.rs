@@ -142,10 +142,35 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
             }
         })
     };
+    let version_id = match profile.effective_loader() {
+        "legacy-fabric" => rixs_mods::legacy_fabric::ensure_installed(
+            &rixs_core::http::client(),
+            &state.dirs,
+            rixs_mods::legacy_fabric::META_URL,
+            profile.loader_version.as_deref(),
+        )
+        .await
+        .map_err(|e| e.to_string())?,
+        "optifine" => {
+            let v = profile
+                .loader_version
+                .clone()
+                .ok_or("Instale o OptiFine pelo editor do perfil antes de jogar.")?;
+            let id = rixs_mods::optifine::version_id(&v);
+            if !state.dirs.version_json(&id).is_file() {
+                return Err(
+                    "O OptiFine deste perfil não está instalado. Abra o perfil e instale de novo."
+                        .into(),
+                );
+            }
+            id
+        }
+        _ => profile.minecraft_version.clone(),
+    };
     let installer = Installer::new(state.dirs.clone(), options);
     let app_stage = app.clone();
     let installed = installer
-        .install(&profile.minecraft_version, |stage| {
+        .install(&version_id, |stage| {
             if stage == Stage::Finishing {
                 set_phase(&app_stage, PlayPhase::Verifying);
             }

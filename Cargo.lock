@@ -3421,6 +3421,7 @@ dependencies = [
  "clap",
  "rixs-auth",
  "rixs-core",
+ "rixs-mods",
  "tokio",
  "tracing-subscriber",
 ]
@@ -3465,6 +3466,7 @@ version = "0.1.0"
 dependencies = [
  "rixs-auth",
  "rixs-core",
+ "rixs-mods",
  "serde",
  "serde_json",
  "tauri",
@@ -3472,6 +3474,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+ "url",
 ]
 
 [[package]]

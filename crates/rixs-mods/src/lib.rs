@@ -1,10 +1,16 @@
 //! Conteúdo do Rixs Launcher (escopo: Minecraft 1.8.9).
 //!
 //! - [`legacy_fabric`]: instala o Legacy Fabric (base dos mods do Rixs Client).
+//! - [`optifine`]: fluxo guiado do OptiFine (o usuário baixa; nunca redistribuímos).
 //! - [`modrinth`]: busca, versões, dependências e identificação por hash.
+//! - [`content`]: mods e resource packs de cada perfil.
+//! - [`mrpack`]: importação de modpacks do Modrinth.
 
+pub mod content;
 pub mod legacy_fabric;
 pub mod modrinth;
+pub mod mrpack;
+pub mod optifine;
 #[cfg(test)]
 pub(crate) mod test_server;
 

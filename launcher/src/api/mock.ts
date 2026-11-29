@@ -1,6 +1,7 @@
 // Backend simulado: deixa a interface funcionar no navegador (pnpm dev) e nos testes,
 // sem o Tauri. Imita o comportamento do lado Rust, inclusive os eventos do botão JOGAR.
 import type { Backend, PlayEvents } from "./backend";
+import { createMockContent } from "./mock-content";
 import {
   DEFAULT_SETTINGS,
   newProfile,
@@ -50,6 +51,7 @@ export function createMockBackend(opts: MockOptions = {}): Backend {
           id: "rixs-client-1-8-9",
           name: "Rixs Client 1.8.9",
           kind: "rixs",
+          loader: "legacy-fabric",
           icon: "sword",
           pinned: true,
           createdAt: 1,
@@ -66,7 +68,22 @@ export function createMockBackend(opts: MockOptions = {}): Backend {
     return a;
   };
 
+  const content = createMockContent();
   return {
+    ...content,
+    modpackInstall: async (projectId: string) => {
+      const created = newProfile({
+        id: `modpack-${projectId}`,
+        name: "PvP Leve",
+        loader: "legacy-fabric",
+        createdAt: 2,
+      });
+      profiles.push(created);
+      return created;
+    },
+    optifineInstall: async () => {
+      throw "Nenhum OptiFine encontrado na pasta Downloads.";
+    },
     coreInfo: async () => ({
       product: "Rixs Client",
       launcher: "Rixs Launcher",

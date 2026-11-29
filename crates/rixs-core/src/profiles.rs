@@ -30,6 +30,10 @@ pub struct Profile {
     pub name: String,
     pub kind: ProfileKind,
     pub minecraft_version: String,
+    /// `vanilla`, `legacy-fabric` ou `optifine`. Perfis do Rixs Client usam sempre `legacy-fabric`.
+    pub loader: String,
+    /// Versão do loader (Legacy Fabric) ou do OptiFine (`HD_U_M5`). `None` = a estável mais nova.
+    pub loader_version: Option<String>,
     /// Nome de um ícone embutido (`sword`, `bed`, `grass`...).
     pub icon: String,
     /// Cor de destaque do card (hex).
@@ -49,6 +53,18 @@ pub struct Profile {
     pub last_played_at: Option<u64>,
 }
 
+impl Profile {
+    /// Loader que vale de fato: o Rixs Client sempre roda sobre o Legacy Fabric.
+    #[must_use]
+    pub fn effective_loader(&self) -> &str {
+        if self.kind == ProfileKind::Rixs {
+            "legacy-fabric"
+        } else {
+            &self.loader
+        }
+    }
+}
+
 impl Default for Profile {
     fn default() -> Self {
         Self {
@@ -57,6 +73,8 @@ impl Default for Profile {
             name: String::new(),
             kind: ProfileKind::Vanilla,
             minecraft_version: "1.8.9".into(),
+            loader: "vanilla".into(),
+            loader_version: None,
             icon: "grass".into(),
             color: "#FF2E4D".into(),
             ram_min_mb: 512,
@@ -298,6 +316,7 @@ impl ProfileStore {
         self.create(Profile {
             name: "Rixs Client 1.8.9".into(),
             kind: ProfileKind::Rixs,
+            loader: "legacy-fabric".into(),
             icon: "sword".into(),
             ram_max_mb,
             pinned: true,

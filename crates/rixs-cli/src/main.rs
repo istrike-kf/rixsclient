@@ -74,6 +74,9 @@ enum Command {
         /// Só mostra o comando, sem abrir o jogo.
         #[arg(long)]
         dry_run: bool,
+        /// Loader: vanilla ou legacy-fabric (só 1.8.9).
+        #[arg(long, default_value = "vanilla")]
+        loader: String,
     },
     /// Mostra os Javas encontrados no computador.
     Java,
@@ -90,6 +93,28 @@ enum Command {
     },
     /// Sai e esquece uma conta (apaga os tokens do cofre do sistema).
     Logout { account: String },
+    /// Mods e resource packs da 1.8.9 pelo Modrinth.
+    Mods {
+        #[command(subcommand)]
+        action: ModsAction,
+    },
+}
+
+#[derive(Subcommand)]
+enum ModsAction {
+    /// Busca mods (Legacy Fabric, 1.8.9).
+    Search { query: String },
+    /// Instala um mod (slug ou id) com as dependências numa pasta de jogo.
+    Add {
+        project: String,
+        #[arg(long)]
+        game_dir: PathBuf,
+    },
+    /// Lista os mods de uma pasta de jogo.
+    List {
+        #[arg(long)]
+        game_dir: PathBuf,
+    },
 }
 
 fn accounts_manager(dirs: &DataDirs) -> AccountManager<KeyringVault> {
@@ -285,6 +310,66 @@ async fn run(cli: Cli) -> Result<(), String> {
                 .map_err(|e| e.message(locale))?;
             eprintln!("✔ Conectado como {} (conta Microsoft).", a.name);
         }
+        Command::Mods { action } => {
+            use rixs_mods::content::ContentManager;
+            use rixs_mods::modrinth::{Modrinth, ProjectKind, SearchQuery, SortBy};
+            match action {
+                ModsAction::Search { query } => {
+                    let q = SearchQuery {
+                        query,
+                        kind: ProjectKind::Mod,
+                        category: None,
+                        sort: SortBy::Relevance,
+                        offset: 0,
+                        limit: 15,
+                    };
+                    let r = Modrinth::default()
+                        .search(&q)
+                        .await
+                        .map_err(|e| e.to_string())?;
+                    println!("{} resultados", r.total_hits);
+                    for h in r.hits {
+                        println!("{:<28} {:>10} downloads  {}", h.slug, h.downloads, h.title);
+                    }
+                }
+                ModsAction::Add { project, game_dir } => {
+                    let m = ContentManager::new(
+                        game_dir,
+                        Modrinth::default(),
+                        DownloadOptions::default(),
+                    );
+                    let plan = m
+                        .plan_install(&project, ProjectKind::Mod, None)
+                        .await
+                        .map_err(|e| e.to_string())?;
+                    if !plan.conflicts.is_empty() {
+                        return Err(format!("incompatível com: {}", plan.conflicts.join(", ")));
+                    }
+                    for item in &plan.items {
+                        eprintln!("▸ {} {}", item.title, item.version.version_number);
+                    }
+                    let files = m.apply(&plan).await.map_err(|e| e.to_string())?;
+                    eprintln!("✔ Instalado: {}", files.join(", "));
+                }
+                ModsAction::List { game_dir } => {
+                    let m = ContentManager::new(
+                        game_dir,
+                        Modrinth::default(),
+                        DownloadOptions::default(),
+                    );
+                    let _ = m.identify_unknown(ProjectKind::Mod).await;
+                    for e in m.list(ProjectKind::Mod).map_err(|e| e.to_string())? {
+                        let state = if e.enabled { "ligado" } else { "desligado" };
+                        println!(
+                            "{:<9} {:<40} {}",
+                            state,
+                            e.title,
+                            e.version_number.unwrap_or_default()
+                        );
+                    }
+                }
+            }
+        }
         Command::Logout { account } => {
             let a = accounts_manager(&dirs)
                 .remove(&account)
@@ -300,6 +385,7 @@ async fn run(cli: Cli) -> Result<(), String> {
             server,
             game_dir,
             dry_run,
+            loader,
         } => {
             let session = match (offline, account) {
                 (Some(nick), _) => {
@@ -319,6 +405,25 @@ async fn run(cli: Cli) -> Result<(), String> {
                 (None, None) => return Err("use --offline <nick> ou --account <conta>".into()),
             };
             let preset: JvmPreset = serde_json_from_kebab(&preset)?;
+            let version = match loader.as_str() {
+                "vanilla" => version,
+                "legacy-fabric" if version == "1.8.9" => {
+                    rixs_mods::legacy_fabric::ensure_installed(
+                        &rixs_core::http::client(),
+                        &dirs,
+                        rixs_mods::legacy_fabric::META_URL,
+                        None,
+                    )
+                    .await
+                    .map_err(|e| e.to_string())?
+                }
+                "legacy-fabric" => return Err("o Legacy Fabric aqui é só para a 1.8.9".into()),
+                other => {
+                    return Err(format!(
+                        "loader desconhecido: {other} (use vanilla ou legacy-fabric)"
+                    ));
+                }
+            };
             let installed = install(&dirs, &version, VerifyMode::Fast).await?;
             let game_dir = game_dir.unwrap_or_else(|| dirs.global());
             let run_id = format!("{}", std::process::id());

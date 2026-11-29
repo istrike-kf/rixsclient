@@ -273,6 +273,20 @@ impl Modrinth {
             .await
     }
 
+    /// Vários projetos de uma vez (para mostrar nomes e ícones).
+    ///
+    /// # Errors
+    /// Rede ou resposta inválida.
+    pub async fn projects(&self, ids: &[String]) -> Result<Vec<Project>, ModsError> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut url = self.url("/projects")?;
+        url.query_pairs_mut()
+            .append_pair("ids", &serde_json::to_string(ids).unwrap_or_default());
+        self.get_json(url).await
+    }
+
     /// Versões de um projeto compatíveis com a 1.8.9 (mais nova primeiro).
     ///
     /// # Errors

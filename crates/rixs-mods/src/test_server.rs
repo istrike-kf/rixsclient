@@ -1,5 +1,4 @@
 //! Servidor HTTP mínimo para os testes deste crate (rotas fixas, GET e POST).
-#![allow(dead_code)] // Partes usadas pelos testes de conteúdo (resto da Fase 4).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -49,8 +48,6 @@ impl Route {
 pub struct TestServer {
     pub base: String,
     hits: Arc<Mutex<HashMap<String, usize>>>,
-    /// Corpos recebidos em POST, por caminho.
-    pub bodies: Arc<Mutex<HashMap<String, Vec<String>>>>,
 }
 
 impl TestServer {
@@ -63,12 +60,21 @@ pub async fn serve(routes: Vec<Route>) -> TestServer {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
     let hits: Arc<Mutex<HashMap<String, usize>>> = Arc::default();
-    let bodies: Arc<Mutex<HashMap<String, Vec<String>>>> = Arc::default();
-    let (h, b) = (hits.clone(), bodies.clone());
+    let h = hits.clone();
+    // `{{BASE}}` nos corpos vira o endereço deste servidor (para links de download).
+    let routes: Vec<Route> = routes
+        .into_iter()
+        .map(|mut r| {
+            if let Ok(text) = String::from_utf8(r.body.clone()) {
+                r.body = text.replace("{{BASE}}", &base).into_bytes();
+            }
+            r
+        })
+        .collect();
     let routes = Arc::new(routes);
     tokio::spawn(async move {
         while let Ok((mut stream, _)) = listener.accept().await {
-            let (routes, h, b) = (routes.clone(), h.clone(), b.clone());
+            let (routes, h) = (routes.clone(), h.clone());
             tokio::spawn(async move {
                 let mut buf = Vec::new();
                 let mut chunk = [0u8; 8192];
@@ -105,13 +111,6 @@ pub async fn serve(routes: Vec<Route>) -> TestServer {
                 }
                 let path = target.split('?').next().unwrap_or("").to_owned();
                 *h.lock().unwrap().entry(path.clone()).or_insert(0) += 1;
-                if method == "POST" {
-                    b.lock()
-                        .unwrap()
-                        .entry(path.clone())
-                        .or_default()
-                        .push(String::from_utf8_lossy(&buf[head_end..]).into_owned());
-                }
                 let route = routes
                     .iter()
                     .find(|r| r.method == method && (r.path == target || r.path == path));
@@ -128,5 +127,5 @@ pub async fn serve(routes: Vec<Route>) -> TestServer {
             });
         }
     });
-    TestServer { base, hits, bodies }
+    TestServer { base, hits }
 }

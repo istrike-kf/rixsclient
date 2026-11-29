@@ -14,7 +14,16 @@ import {
 } from "../api/types";
 import { resolveLocale, translate, type Locale, type MessageKey, type Vars } from "../i18n";
 
-export type Page = "home" | "profiles" | "accounts" | "downloads" | "console" | "settings";
+export type Page =
+  "home" | "profiles" | "explore" | "accounts" | "downloads" | "console" | "settings";
+
+export interface Toast {
+  id: number;
+  text: string;
+  tone: "success" | "error" | "info";
+}
+
+let toastId = 0;
 
 const MAX_LOG_LINES = 5000;
 
@@ -35,8 +44,10 @@ interface StoreState {
   logs: LogLine[];
   lastExit: GameExit | null;
   playError: string | null;
+  toasts: Toast[];
 
   init(): Promise<void>;
+  toast(text: string, tone?: Toast["tone"]): void;
   setPage(page: Page): void;
   setOnline(online: boolean): void;
   updateSettings(patch: Partial<Settings>): Promise<void>;
@@ -68,6 +79,13 @@ export const useStore = create<StoreState>((set, get) => ({
   logs: [],
   lastExit: null,
   playError: null,
+  toasts: [],
+
+  toast(text, tone = "info") {
+    const id = ++toastId;
+    set((s) => ({ toasts: [...s.toasts, { id, text, tone }] }));
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 5000);
+  },
 
   async init() {
     set({ status: "loading", loadError: null });

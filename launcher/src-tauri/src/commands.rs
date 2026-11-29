@@ -85,7 +85,7 @@ pub fn remove_account(state: State<'_, AppState>, id: String) -> CmdResult<Accou
         .map_err(|e| e.message(state.locale()))
 }
 
-fn open_in_browser(url: &str) {
+pub fn open_in_browser(url: &str) {
     let result = if cfg!(target_os = "windows") {
         std::process::Command::new("cmd")
             .args(["/C", "start", "", url])

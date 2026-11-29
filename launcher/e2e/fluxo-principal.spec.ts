@@ -46,3 +46,15 @@ test("atalho Ctrl+Enter joga", async ({ page }) => {
   await page.keyboard.press("Control+Enter");
   await expect(page.getByTestId("play-button")).not.toHaveAttribute("data-phase", "idle");
 });
+
+test("explorar e instalar um mod com dependência", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Pular" }).click();
+  await page.getByRole("navigation").getByRole("button", { name: "Explorar" }).click();
+  const card = page.getByRole("listitem").filter({ hasText: "HUD Plus" });
+  await card.getByRole("button", { name: "Instalar" }).click();
+  const dialog = page.getByRole("dialog", { name: "Instalar HUD Plus" });
+  await expect(dialog.getByText("dependência")).toBeVisible();
+  await dialog.getByRole("button", { name: "Instalar agora" }).click();
+  await expect(page.getByText(/2 arquivo\(s\) instalado\(s\)/)).toBeVisible();
+});

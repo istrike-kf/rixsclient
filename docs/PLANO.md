@@ -10,9 +10,9 @@
 | Campo | Valor |
 | --- | --- |
 | Modo | Manual: uma fase por vez, a pedido do dono |
-| Fase atual | 3. Launcher MVP: pronta |
-| Última tarefa concluída | 3.9 testes (Vitest + Playwright); JOGAR testado no app real (tag `fase-3`) |
-| Próxima tarefa | 4.1 Legacy Fabric para a 1.8.9 |
+| Fase atual | 4. Loaders e conteúdo: pronta |
+| Última tarefa concluída | Fase 4 testada no app real: Explorar → instalar AxolotlClient → JOGAR com Legacy Fabric (tag `fase-4`) |
+| Próxima tarefa | 5.1 Subprojeto `client/versions/1.8.9` com Legacy Fabric Loom |
 | Bloqueios | Nenhum |
 | Esperando o usuário | Licença (ADR 0002), testes no PC (1.13 e 3.10), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
@@ -88,13 +88,13 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 4. Loaders e conteúdo
 
-- [ ] 4.1 Legacy Fabric (1.8.9)
+- [x] 4.1 Legacy Fabric (1.8.9), com reserva offline
 - [~] 4.2 Forge e NeoForge: fora do escopo (só 1.8.9)
-- [ ] 4.3 Fluxo guiado do OptiFine
-- [ ] 4.4 Explorar (Modrinth v2) com filtros e página do projeto
-- [ ] 4.5 Dependências, conflitos, identificação por hash, `.disabled`, atualizar e reverter
-- [ ] 4.6 `.mrpack` e CurseForge opcional (chave no cofre)
-- [ ] 4.7 Resource packs, shaders e datapacks
+- [x] 4.3 Fluxo guiado do OptiFine (🛑 falta teste com o arquivo real)
+- [x] 4.4 Explorar (Modrinth v2) com filtros e página do projeto
+- [x] 4.5 Dependências, conflitos, identificação por hash, `.disabled`, atualizar e reverter
+- [x] 4.6 `.mrpack` · [~] CurseForge adiado (opcional; exige chave do usuário)
+- [x] 4.7 Resource packs (prévia e ordem) · [~] shaders (só via OptiFine na 1.8.9) · [~] datapacks (não existem na 1.8.9)
 
 ## Fase 5. Núcleo do client
 
@@ -132,6 +132,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 ## Bloqueios e observações
 
 - **Fase 0:** o Maven Central direto respondeu 404 de forma intermitente neste ambiente; o Gradle usa o espelho do Google primeiro.
+- **Fase 4:** a meta do Legacy Fabric respondeu 502 durante os testes; o launcher agora tenta de novo e usa a versão instalada.
 - **Escopo reduzido para só 1.8.9** a pedido do dono (2026-11-29).
 - **Fase 1:** neste servidor a 1.8.9 precisou do programa `xrandr` (LWJGL 2); PCs normais já têm.
 - **Fase 0:** a resolução de bibliotecas (1.5) e as regras já foram adiantadas junto com o parser (1.3); falta baixar os arquivos.

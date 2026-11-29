@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { backend, errorMessage } from "../api/backend";
 import { newProfile, type JvmPreset, type Profile } from "../api/types";
+import { ContentModal } from "../components/ContentModal";
 import { Icon } from "../components/Icon";
+import { OptiFineFlow } from "../components/OptiFineFlow";
 import {
   Button,
   EmptyState,
@@ -65,7 +67,14 @@ function ProfileEditor({ initial, onClose }: { initial: Profile; onClose: () => 
         <Segmented
           label={t("profiles.kind")}
           value={p.kind}
-          onChange={(kind) => setP({ ...p, kind, icon: kind === "rixs" ? "sword" : "grass" })}
+          onChange={(kind) =>
+            setP({
+              ...p,
+              kind,
+              icon: kind === "rixs" ? "sword" : "grass",
+              loader: kind === "rixs" ? "legacy-fabric" : p.loader,
+            })
+          }
           options={[
             { value: "rixs", label: t("profiles.kind.rixs") },
             { value: "vanilla", label: t("profiles.kind.vanilla") },
@@ -75,6 +84,32 @@ function ProfileEditor({ initial, onClose }: { initial: Profile; onClose: () => 
       <Field label={t("profiles.version")}>
         <input className={inputClass} value="1.8.9" disabled />
       </Field>
+      <Field label={t("loader.label")} hint={p.kind === "rixs" ? t("loader.rixsHint") : undefined}>
+        {p.kind === "rixs" ? (
+          <input className={inputClass} value={t("loader.legacy-fabric")} disabled />
+        ) : (
+          <Segmented
+            label={t("loader.label")}
+            value={p.loader}
+            onChange={(loader) =>
+              setP({ ...p, loader, loaderVersion: loader === p.loader ? p.loaderVersion : null })
+            }
+            options={(["vanilla", "legacy-fabric", "optifine"] as const).map((l) => ({
+              value: l,
+              label: t(`loader.${l}`),
+            }))}
+          />
+        )}
+      </Field>
+      {p.kind !== "rixs" && p.loader === "optifine" && (
+        <OptiFineFlow
+          profile={p}
+          onInstalled={(updated) => {
+            setP(updated);
+            void refresh();
+          }}
+        />
+      )}
       <Field
         label={t("profiles.ram", { mb: p.ramMaxMb })}
         hint={
@@ -146,6 +181,7 @@ export function Profiles() {
   const refresh = useStore((s) => s.refreshProfiles);
   const system = useStore((s) => s.systemInfo);
   const [editing, setEditing] = useState<Profile | null>(null);
+  const [content, setContent] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const create = () =>
@@ -210,6 +246,10 @@ export function Profiles() {
                 )}
               </button>
               <div className="mt-3 flex gap-1">
+                <Button variant="ghost" className="!px-2" onClick={() => setContent(p)}>
+                  <Icon name="package" size={14} />
+                  {t("content.open")}
+                </Button>
                 <Button variant="ghost" className="!px-2" onClick={() => setEditing(p)}>
                   <Icon name="edit" size={14} />
                   {t("profiles.edit")}
@@ -243,6 +283,7 @@ export function Profiles() {
         </ul>
       )}
       {editing && <ProfileEditor initial={editing} onClose={() => setEditing(null)} />}
+      {content && <ContentModal profile={content} onClose={() => setContent(null)} />}
     </div>
   );
 }

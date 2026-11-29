@@ -2,6 +2,7 @@
 //! aqui só expomos comandos finos para a interface.
 
 mod commands;
+mod content;
 mod play;
 mod state;
 
@@ -34,6 +35,21 @@ pub fn run() {
             play::play,
             play::cancel_play,
             play::play_status,
+            content::modrinth_search,
+            content::modrinth_project,
+            content::content_list,
+            content::content_plan,
+            content::content_apply,
+            content::content_set_enabled,
+            content::content_remove,
+            content::content_updates,
+            content::content_revert,
+            content::resourcepacks_set_order,
+            content::add_dropped_files,
+            content::modpack_install,
+            content::optifine_find,
+            content::optifine_install,
+            content::open_url,
         ])
         .run(tauri::generate_context!())
         .expect("falha ao iniciar o Rixs Launcher");

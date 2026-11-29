@@ -24,6 +24,8 @@ export interface Profile {
   name: string;
   kind: ProfileKind;
   minecraftVersion: string;
+  loader: string;
+  loaderVersion: string | null;
   icon: string;
   color: string;
   ramMinMb: number;
@@ -125,6 +127,8 @@ export function newProfile(partial: Partial<Profile> = {}): Profile {
     name: "",
     kind: "vanilla",
     minecraftVersion: "1.8.9",
+    loader: "vanilla",
+    loaderVersion: null,
     icon: "grass",
     color: "#FF2E4D",
     ramMinMb: 512,
@@ -140,4 +144,130 @@ export function newProfile(partial: Partial<Profile> = {}): Profile {
     lastPlayedAt: null,
     ...partial,
   };
+}
+
+// ---------- Conteúdo (Fase 4) ----------
+
+export type ProjectKind = "mod" | "resourcepack" | "modpack";
+export type SortBy = "relevance" | "downloads" | "updated" | "newest";
+
+export interface SearchQuery {
+  query: string;
+  kind: ProjectKind;
+  category: string | null;
+  sort: SortBy;
+  offset: number;
+  limit: number;
+}
+
+// Os tipos do Modrinth vêm como a API manda (snake_case).
+export interface SearchHit {
+  project_id: string;
+  slug: string;
+  title: string;
+  description: string;
+  project_type: string;
+  icon_url: string | null;
+  downloads: number;
+  categories: string[];
+  author: string;
+  date_modified: string;
+}
+
+export interface SearchResults {
+  hits: SearchHit[];
+  offset: number;
+  limit: number;
+  total_hits: number;
+}
+
+export interface ModrinthProject {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  body: string;
+  project_type: string;
+  icon_url: string | null;
+  downloads: number;
+  gallery: { url: string; title: string | null }[];
+  license: { id: string; name: string } | null;
+  source_url: string | null;
+}
+
+export interface ModrinthVersion {
+  id: string;
+  project_id: string;
+  name: string;
+  version_number: string;
+  changelog: string | null;
+  game_versions: string[];
+  loaders: string[];
+  dependencies: { project_id: string | null; version_id: string | null; dependency_type: string }[];
+  date_published: string;
+  files: {
+    hashes: { sha1: string };
+    url: string;
+    filename: string;
+    primary: boolean;
+    size: number;
+  }[];
+}
+
+export interface ProjectDetails {
+  project: ModrinthProject;
+  versions: ModrinthVersion[];
+}
+
+export interface ContentEntry {
+  kind: ProjectKind;
+  fileName: string;
+  title: string;
+  enabled: boolean;
+  size: number;
+  projectId: string | null;
+  versionNumber: string | null;
+  iconUrl: string | null;
+  packIcon: string | null;
+  description: string | null;
+  canRevert: boolean;
+}
+
+export interface PlanItem {
+  projectId: string;
+  title: string;
+  iconUrl: string | null;
+  version: ModrinthVersion;
+  reason: "requested" | "dependency";
+}
+
+export interface InstallPlan {
+  kind: ProjectKind;
+  items: PlanItem[];
+  conflicts: string[];
+  optional: string[];
+}
+
+export interface UpdateInfo {
+  fileName: string;
+  title: string;
+  current: string | null;
+  latest: ModrinthVersion;
+}
+
+export interface OptiFineJar {
+  path: string;
+  version: string;
+}
+
+export interface DropResult {
+  file: string;
+  ok: boolean;
+  message: string;
+  profile: Profile | null;
+}
+
+/** Loader que vale de fato (o Rixs Client sempre usa Legacy Fabric). */
+export function effectiveLoader(p: Profile): string {
+  return p.kind === "rixs" ? "legacy-fabric" : p.loader;
 }

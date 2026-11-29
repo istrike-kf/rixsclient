@@ -1,6 +1,15 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
+  ContentEntry,
+  DropResult,
+  InstallPlan,
+  OptiFineJar,
+  ProjectDetails,
+  ProjectKind,
+  SearchQuery,
+  SearchResults,
+  UpdateInfo,
   Account,
   AccountsFile,
   CoreInfo,
@@ -44,6 +53,27 @@ export interface Backend {
   cancelPlay(): Promise<void>;
   playStatus(): Promise<PlayPhase>;
   subscribe(events: PlayEvents): Promise<() => void>;
+  // Conteúdo
+  modrinthSearch(query: SearchQuery): Promise<SearchResults>;
+  modrinthProject(id: string, kind: ProjectKind): Promise<ProjectDetails>;
+  contentList(profileId: string, kind: ProjectKind): Promise<ContentEntry[]>;
+  contentPlan(
+    profileId: string,
+    projectId: string,
+    kind: ProjectKind,
+    versionId?: string | null,
+  ): Promise<InstallPlan>;
+  contentApply(profileId: string, plan: InstallPlan): Promise<string[]>;
+  contentSetEnabled(profileId: string, fileName: string, enabled: boolean): Promise<void>;
+  contentRemove(profileId: string, kind: ProjectKind, fileName: string): Promise<void>;
+  contentUpdates(profileId: string, kind: ProjectKind): Promise<UpdateInfo[]>;
+  contentRevert(profileId: string, kind: ProjectKind, fileName: string): Promise<void>;
+  resourcePacksSetOrder(profileId: string, order: string[]): Promise<void>;
+  addDroppedFiles(profileId: string, paths: string[]): Promise<DropResult[]>;
+  modpackInstall(projectId: string): Promise<Profile>;
+  optifineFind(): Promise<OptiFineJar[]>;
+  optifineInstall(profileId: string, jar: OptiFineJar): Promise<Profile>;
+  openUrl(url: string): Promise<void>;
 }
 
 function tauriBackend(): Backend {
@@ -67,6 +97,26 @@ function tauriBackend(): Backend {
     play: (profileId, accountId) => invoke("play", { profileId, accountId }),
     cancelPlay: () => invoke("cancel_play"),
     playStatus: () => invoke("play_status"),
+    modrinthSearch: (query) => invoke("modrinth_search", { query }),
+    modrinthProject: (id, kind) => invoke("modrinth_project", { id, kind }),
+    contentList: (profileId, kind) => invoke("content_list", { profileId, kind }),
+    contentPlan: (profileId, projectId, kind, versionId = null) =>
+      invoke("content_plan", { profileId, projectId, kind, versionId }),
+    contentApply: (profileId, plan) => invoke("content_apply", { profileId, plan }),
+    contentSetEnabled: (profileId, fileName, enabled) =>
+      invoke("content_set_enabled", { profileId, fileName, enabled }),
+    contentRemove: (profileId, kind, fileName) =>
+      invoke("content_remove", { profileId, kind, fileName }),
+    contentUpdates: (profileId, kind) => invoke("content_updates", { profileId, kind }),
+    contentRevert: (profileId, kind, fileName) =>
+      invoke("content_revert", { profileId, kind, fileName }),
+    resourcePacksSetOrder: (profileId, order) =>
+      invoke("resourcepacks_set_order", { profileId, order }),
+    addDroppedFiles: (profileId, paths) => invoke("add_dropped_files", { profileId, paths }),
+    modpackInstall: (projectId) => invoke("modpack_install", { projectId }),
+    optifineFind: () => invoke("optifine_find"),
+    optifineInstall: (profileId, jar) => invoke("optifine_install", { profileId, jar }),
+    openUrl: (url) => invoke("open_url", { url }),
     async subscribe(e) {
       const offs: UnlistenFn[] = await Promise.all([
         listen<PlayPhase>("play-phase", (ev) => e.onPhase(ev.payload)),

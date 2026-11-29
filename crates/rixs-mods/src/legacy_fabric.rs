@@ -27,6 +27,48 @@ pub fn version_id(loader_version: &str) -> String {
     format!("fabric-loader-{loader_version}-{MINECRAFT_VERSION}")
 }
 
+/// GET com até 3 tentativas para falhas passageiras do servidor (502, 503, 504, rede).
+async fn get_with_retry(http: &reqwest::Client, url: &str) -> Result<reqwest::Response, ModsError> {
+    let mut last = None;
+    for attempt in 0..3u32 {
+        if attempt > 0 {
+            tokio::time::sleep(std::time::Duration::from_millis(400 * u64::from(attempt))).await;
+        }
+        match http.get(url).send().await {
+            Ok(r) if matches!(r.status().as_u16(), 502..=504) => {
+                last = Some(ModsError::Status {
+                    service: "Legacy Fabric",
+                    status: r.status().as_u16(),
+                });
+            }
+            Ok(r) => return Ok(r),
+            Err(e) => last = Some(e.into()),
+        }
+    }
+    Err(last.unwrap_or(ModsError::Json("Legacy Fabric")))
+}
+
+/// Versões do Legacy Fabric já instaladas no PC (a mais nova primeiro).
+#[must_use]
+pub fn installed_loaders(dirs: &DataDirs) -> Vec<String> {
+    let suffix = format!("-{MINECRAFT_VERSION}");
+    let mut out: Vec<String> = std::fs::read_dir(dirs.versions())
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let loader = name
+                .strip_prefix("fabric-loader-")?
+                .strip_suffix(&suffix)?
+                .to_owned();
+            dirs.version_json(&name).is_file().then_some(loader)
+        })
+        .collect();
+    out.sort_by(|a, b| b.cmp(a));
+    out
+}
+
 /// Versões do loader disponíveis para a 1.8.9 (a mais nova primeiro), e qual é a estável recomendada.
 ///
 /// # Errors
@@ -35,10 +77,11 @@ pub async fn loader_versions(
     http: &reqwest::Client,
     meta: &str,
 ) -> Result<(Vec<String>, Option<String>), ModsError> {
-    let resp = http
-        .get(format!("{meta}/v2/versions/loader/{MINECRAFT_VERSION}"))
-        .send()
-        .await?;
+    let resp = get_with_retry(
+        http,
+        &format!("{meta}/v2/versions/loader/{MINECRAFT_VERSION}"),
+    )
+    .await?;
     if !resp.status().is_success() {
         return Err(ModsError::Status {
             service: "Legacy Fabric",
@@ -72,12 +115,19 @@ pub async fn ensure_installed(
 ) -> Result<String, ModsError> {
     let loader = match loader_version {
         Some(v) => v.to_owned(),
-        None => {
-            let (all, stable) = loader_versions(http, meta).await?;
-            stable
+        None => match loader_versions(http, meta).await {
+            Ok((all, stable)) => stable
                 .or_else(|| all.first().cloned())
-                .ok_or(ModsError::Json("Legacy Fabric"))?
-        }
+                .ok_or(ModsError::Json("Legacy Fabric"))?,
+            // Servidor fora do ar ou sem internet: usa o que já está instalado.
+            Err(e) => match installed_loaders(dirs).into_iter().next() {
+                Some(local) => {
+                    tracing::warn!("meta do Legacy Fabric indisponível ({e}); usando {local}");
+                    local
+                }
+                None => return Err(e),
+            },
+        },
     };
     let id = version_id(&loader);
     let path = dirs.version_json(&id);
@@ -161,6 +211,32 @@ mod tests {
             server.hits("/v2/versions/loader/1.8.9/0.20.1/profile/json"),
             before
         );
+    }
+
+    #[tokio::test]
+    async fn works_offline_with_installed_loader() {
+        let server = serve(vec![Route::get("/v2/versions/loader/1.8.9", 502, "")]).await;
+        let dir = tempfile::tempdir().unwrap();
+        let dirs = DataDirs::new(dir.path());
+        let http = rixs_core::http::client();
+        // Sem nada instalado, o erro aparece (depois de 3 tentativas).
+        assert!(
+            ensure_installed(&http, &dirs, &server.base, None)
+                .await
+                .is_err()
+        );
+        assert_eq!(server.hits("/v2/versions/loader/1.8.9"), 3);
+        std::fs::create_dir_all(
+            dirs.version_json("fabric-loader-0.20.1-1.8.9")
+                .parent()
+                .unwrap(),
+        )
+        .unwrap();
+        std::fs::write(dirs.version_json("fabric-loader-0.20.1-1.8.9"), fixture()).unwrap();
+        let id = ensure_installed(&http, &dirs, &server.base, None)
+            .await
+            .unwrap();
+        assert_eq!(id, "fabric-loader-0.20.1-1.8.9");
     }
 
     #[tokio::test]

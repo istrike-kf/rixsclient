@@ -3,7 +3,12 @@ import { OfflineBanner } from "./components/Notices";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
 import { ErrorState, Skeleton } from "./components/ui";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { isTauri } from "@tauri-apps/api/core";
+import { backend, errorMessage } from "./api/backend";
+import { Toaster } from "./components/Toaster";
 import { Accounts } from "./pages/Accounts";
+import { Explore } from "./pages/Explore";
 import { Console } from "./pages/Console";
 import { Downloads } from "./pages/Downloads";
 import { Home } from "./pages/Home";
@@ -11,10 +16,12 @@ import { Onboarding } from "./pages/Onboarding";
 import { Profiles } from "./pages/Profiles";
 import { Settings } from "./pages/Settings";
 import { useStore } from "./state/store";
+import { translate } from "./i18n";
 
 const PAGES = {
   home: Home,
   profiles: Profiles,
+  explore: Explore,
   accounts: Accounts,
   downloads: Downloads,
   console: Console,
@@ -70,9 +77,38 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [play, setPage]);
 
+  // Arrastar .jar, .zip ou .mrpack para a janela instala no perfil selecionado.
+  useEffect(() => {
+    if (!isTauri()) return;
+    let off: (() => void) | undefined;
+    void getCurrentWebview()
+      .onDragDropEvent(async (event) => {
+        if (event.payload.type !== "drop") return;
+        const { selectedProfileId, toast, refreshProfiles, locale } = useStore.getState();
+        if (!selectedProfileId) return;
+        try {
+          const results = await backend().addDroppedFiles(selectedProfileId, event.payload.paths);
+          for (const r of results) {
+            toast(
+              r.ok
+                ? translate(locale, "drop.added", { file: r.file })
+                : translate(locale, "drop.failed", { file: r.file, reason: r.message }),
+              r.ok ? "success" : "error",
+            );
+          }
+          if (results.some((r) => r.profile)) await refreshProfiles();
+        } catch (e) {
+          toast(errorMessage(e), "error");
+        }
+      })
+      .then((unlisten) => (off = unlisten));
+    return () => off?.();
+  }, []);
+
   const Page = PAGES[page];
   return (
     <div className="flex h-full flex-col bg-bg text-fg">
+      <Toaster />
       <TitleBar />
       <OfflineBanner />
       {status === "loading" && (

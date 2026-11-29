@@ -397,5 +397,16 @@
   "module.togglesneak.keywords": "agacharse shift",
   "module.fullbright.name": "Fullbright",
   "module.fullbright.description": "Brillo máximo. El servidor puede bloquearlo.",
-  "module.fullbright.keywords": "brillo gamma luz"
+  "module.fullbright.keywords": "brillo gamma luz",
+  "profiles.potato": "Modo Papa (PC modesta)",
+  "profiles.potatoHint": "Antes de abrir el juego, deja los gráficos livianos: distancia 6, sin nubes, partículas mínimas, gráficos rápidos.",
+  "bench.onlySingleplayer": "§c/rixsbench solo funciona en un mundo de un jugador.",
+  "bench.started": "§a[Rixs Client] Benchmark iniciado: 60 segundos. No muevas el ratón.",
+  "bench.result": "§a[Rixs Client] Resultado: {avg} FPS promedio · 1% low {low1} · 0,1% low {low01} · {ms} ms por fotograma (guardado en config/rixsclient/bench)",
+  "module.performance.name": "Rendimiento",
+  "module.performance.description": "Menos FPS sin foco y límite de partículas.",
+  "module.performance.keywords": "fps lag optimizacion",
+  "module.performance.unfocusedFps": "Reducir FPS sin foco",
+  "module.performance.unfocusedLimit": "FPS sin foco",
+  "module.performance.particlesPerSecond": "Partículas por segundo"
 }

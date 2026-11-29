@@ -110,6 +110,18 @@ public final class Events {
         }
     }
 
+    /** Uma partícula vai ser criada. Cancelar impede (limite de partículas, desempenho). */
+    public static final class SpawnParticle extends Cancellable {}
+
+    /** O jogador vai mandar uma mensagem/comando no chat. Cancelar impede o envio. */
+    public static final class ChatSend extends Cancellable {
+        public final String message;
+
+        public ChatSend(String message) {
+            this.message = message;
+        }
+    }
+
     /** O jogador saiu do mundo ou servidor. */
     public static final class WorldLeave extends Event {}
 }

@@ -184,6 +184,10 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
         sync_rixs_mod(&state.dirs, &game_dir).map_err(|e| e.to_string())?;
     }
+    if profile.potato_mode {
+        rixs_core::options::apply(&game_dir, rixs_core::options::POTATO)
+            .map_err(|e| e.to_string())?;
+    }
     let run_id = format!("{}-{}", profile.id, std::process::id());
     let natives_dir = state.dirs.natives(&run_id);
     let assets_root = state.dirs.assets();

@@ -196,4 +196,39 @@ public final class FakeGame implements Game {
     public boolean isSneakKeyPhysicallyDown() {
         return sneakPhysical;
     }
+
+    public boolean focused = true;
+    public int maxFpsValue = 120;
+    public boolean single = true;
+    public final java.util.List<String> chatLines = new java.util.ArrayList<>();
+
+    @Override
+    public boolean windowFocused() {
+        return focused;
+    }
+
+    @Override
+    public int maxFps() {
+        return maxFpsValue;
+    }
+
+    @Override
+    public void setMaxFps(int fps) {
+        maxFpsValue = fps;
+    }
+
+    @Override
+    public boolean singleplayer() {
+        return single;
+    }
+
+    @Override
+    public void setYaw(float yaw) {
+        this.yaw = yaw;
+    }
+
+    @Override
+    public void chat(String text) {
+        chatLines.add(text);
+    }
 }

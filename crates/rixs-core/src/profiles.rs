@@ -48,6 +48,8 @@ pub struct Profile {
     /// Servidor para entrar direto (`host:porta`).
     pub quick_play: Option<String>,
     pub pinned: bool,
+    /// Modo Batata: grava um options.txt leve antes de abrir o jogo.
+    pub potato_mode: bool,
     /// Segundos desde 1970.
     pub created_at: u64,
     pub last_played_at: Option<u64>,
@@ -86,6 +88,7 @@ impl Default for Profile {
             fullscreen: false,
             quick_play: None,
             pinned: false,
+            potato_mode: false,
             created_at: 0,
             last_played_at: None,
         }

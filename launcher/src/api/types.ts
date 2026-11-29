@@ -37,6 +37,7 @@ export interface Profile {
   fullscreen: boolean;
   quickPlay: string | null;
   pinned: boolean;
+  potatoMode: boolean;
   createdAt: number;
   lastPlayedAt: number | null;
 }
@@ -140,6 +141,7 @@ export function newProfile(partial: Partial<Profile> = {}): Profile {
     fullscreen: false,
     quickPlay: null,
     pinned: false,
+    potatoMode: false,
     createdAt: 0,
     lastPlayedAt: null,
     ...partial,

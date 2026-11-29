@@ -305,6 +305,40 @@ final class McGame implements Game {
     }
 
     @Override
+    public boolean windowFocused() {
+        return org.lwjgl.opengl.Display.isActive();
+    }
+
+    @Override
+    public int maxFps() {
+        return mc().options.maxFramerate;
+    }
+
+    @Override
+    public void setMaxFps(int fps) {
+        mc().options.maxFramerate = fps;
+    }
+
+    @Override
+    public boolean singleplayer() {
+        return mc().isInSingleplayer();
+    }
+
+    @Override
+    public void setYaw(float yaw) {
+        if (player() != null) {
+            player().yaw = yaw;
+        }
+    }
+
+    @Override
+    public void chat(String text) {
+        if (mc().inGameHud != null) {
+            mc().inGameHud.getChatHud().addMessage(new LiteralText(text));
+        }
+    }
+
+    @Override
     public void log(String level, String message) {
         switch (level) {
             case "ERROR":

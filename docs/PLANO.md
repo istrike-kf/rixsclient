@@ -10,9 +10,9 @@
 | Campo | Valor |
 | --- | --- |
 | Modo | Manual: uma fase por vez, a pedido do dono |
-| Fase atual | 6 pronta. Próximas: 7, 8 e 11 |
+| Fase atual | 7 pronta. Próximas: 8 e 11 |
 | Última tarefa concluída | Fase 5 testada no jogo real (tag `fase-5`) |
-| Próxima tarefa | 7. Desempenho |
+| Próxima tarefa | 8. Visual (capas, skin offline, menu principal) |
 | Bloqueios | Nenhum |
 | Esperando o usuário | Licença (ADR 0002), testes no PC (1.13 e 3.10), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
@@ -110,7 +110,7 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 - [~] 6.1 Catálogo: 24 módulos (o resto da seção 3.6 depois) · [x] 6.2 Regras por servidor · [~] 6.3 Pacotes de minigame (depois) · [x] 6.4 IPC launcher ↔ jogo
 
 ## Fase 7. Desempenho
-- [ ] 7.1 Otimizações 1.8.9 · [ ] 7.3 Modo Batata · [ ] 7.4 `/rixsbench`
+- [~] 7.1 Otimizações 1.8.9 (FPS fora de foco e limite de partículas; o resto depois) · [x] 7.3 Modo Batata · [x] 7.4 `/rixsbench`
 
 ## Fase 8. Visual
 - [ ] 8.1 Cosméticos locais · [ ] 8.2 Armário com prévia 3D · [ ] 8.3 Skins · [ ] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual

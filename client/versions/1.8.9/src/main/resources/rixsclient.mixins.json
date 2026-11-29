@@ -4,12 +4,14 @@
   "package": "dev.rixsclient.mc189.mixin",
   "compatibilityLevel": "JAVA_8",
   "client": [
+    "ClientPlayerEntityMixin",
     "GameRendererMixin",
     "InGameHudMixin",
     "InteractionManagerMixin",
     "KeyBindingAccessor",
     "KeyBindingMixin",
-    "MinecraftClientMixin"
+    "MinecraftClientMixin",
+    "ParticleManagerMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

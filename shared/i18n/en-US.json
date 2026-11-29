@@ -397,5 +397,16 @@
   "module.togglesneak.keywords": "sneak shift",
   "module.fullbright.name": "Fullbright",
   "module.fullbright.description": "Maximum brightness. Servers may block it.",
-  "module.fullbright.keywords": "brightness gamma light"
+  "module.fullbright.keywords": "brightness gamma light",
+  "profiles.potato": "Potato mode (low-end PC)",
+  "profiles.potatoHint": "Before starting, makes graphics light: distance 6, no clouds, minimal particles, fast graphics.",
+  "bench.onlySingleplayer": "§c/rixsbench only works in a singleplayer world.",
+  "bench.started": "§a[Rixs Client] Benchmark started: 60 seconds. Don't touch the mouse.",
+  "bench.result": "§a[Rixs Client] Result: {avg} avg FPS · 1% low {low1} · 0.1% low {low01} · {ms} ms per frame (saved in config/rixsclient/bench)",
+  "module.performance.name": "Performance",
+  "module.performance.description": "Lower FPS when unfocused and particle limit.",
+  "module.performance.keywords": "fps lag optimization",
+  "module.performance.unfocusedFps": "Lower FPS when unfocused",
+  "module.performance.unfocusedLimit": "Unfocused FPS",
+  "module.performance.particlesPerSecond": "Particles per second"
 }

@@ -92,6 +92,23 @@ public interface Game {
 
     boolean isSneakKeyPhysicallyDown();
 
+    /** A janela do jogo está em foco? */
+    boolean windowFocused();
+
+    /** Limite de FPS das opções do jogo. */
+    int maxFps();
+
+    void setMaxFps(int fps);
+
+    /** Está num mundo singleplayer (para o benchmark)? */
+    boolean singleplayer();
+
+    /** Gira a câmera (benchmark). */
+    void setYaw(float yaw);
+
+    /** Mostra uma mensagem no chat só para o jogador. */
+    void chat(String text);
+
     /** Escreve uma linha no log do jogo. */
     void log(String level, String message);
 

@@ -17,6 +17,7 @@ pub mod manifest;
 pub mod maven;
 pub mod memory;
 pub mod natives;
+pub mod options;
 pub mod paths;
 pub mod platform;
 pub mod process;

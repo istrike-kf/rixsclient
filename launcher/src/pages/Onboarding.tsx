@@ -29,6 +29,7 @@ export function Onboarding() {
         ...rixs,
         ramMaxMb: system.recommendedRamMb,
         jvmPreset: system.lowEnd ? "low-end" : "balanced",
+        potatoMode: system.lowEnd,
       });
       await refreshProfiles();
     }

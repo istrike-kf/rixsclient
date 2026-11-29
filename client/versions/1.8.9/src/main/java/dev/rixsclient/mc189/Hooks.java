@@ -64,6 +64,19 @@ public final class Hooks {
         post(new Events.AttackEntity(d));
     }
 
+    /** Devolve true se a partícula deve ser descartada (limite de desempenho). */
+    public static boolean dropParticle() {
+        return post(new Events.SpawnParticle()).isCancelled();
+    }
+
+    /**
+     * Devolve true se a mensagem foi tratada pelo client (ex.: /rixsbench) e não deve ir ao
+     * servidor.
+     */
+    public static boolean chat(String message) {
+        return post(new Events.ChatSend(message)).isCancelled();
+    }
+
     public static float fov(float fov) {
         return post(new Events.Fov(fov)).fov;
     }

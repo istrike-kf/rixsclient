@@ -1,29 +1,11 @@
-//! Casca Tauri do Rixs Launcher. A lógica fica no `rixs-core`; aqui só expomos comandos.
+//! Casca Tauri do Rixs Launcher. A lógica fica no `rixs-core` e no `rixs-auth`;
+//! aqui só expomos comandos finos para a interface.
 
-use rixs_core::brand;
-use serde::Serialize;
+mod commands;
+mod play;
+mod state;
 
-/// Informações básicas do núcleo, mostradas na tela inicial.
-#[derive(Debug, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct CoreInfo {
-    product: &'static str,
-    launcher: &'static str,
-    core_version: &'static str,
-    os: &'static str,
-    arch: &'static str,
-}
-
-#[tauri::command]
-fn core_info() -> CoreInfo {
-    CoreInfo {
-        product: brand::PRODUCT_NAME,
-        launcher: brand::LAUNCHER_NAME,
-        core_version: rixs_core::VERSION,
-        os: std::env::consts::OS,
-        arch: std::env::consts::ARCH,
-    }
-}
+use state::AppState;
 
 /// Inicia o aplicativo.
 ///
@@ -31,19 +13,28 @@ fn core_info() -> CoreInfo {
 /// Se o Tauri não conseguir criar a janela (por exemplo, sem WebView no sistema).
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![core_info])
+        .manage(AppState::new(rixs_core::paths::DataDirs::default_location()))
+        .invoke_handler(tauri::generate_handler![
+            commands::core_info,
+            commands::system_info,
+            commands::get_settings,
+            commands::save_settings,
+            commands::list_accounts,
+            commands::add_offline_account,
+            commands::select_account,
+            commands::remove_account,
+            commands::login_microsoft_browser,
+            commands::device_code_start,
+            commands::device_code_finish,
+            commands::list_profiles,
+            commands::create_profile,
+            commands::update_profile,
+            commands::duplicate_profile,
+            commands::delete_profile,
+            play::play,
+            play::cancel_play,
+            play::play_status,
+        ])
         .run(tauri::generate_context!())
         .expect("falha ao iniciar o Rixs Launcher");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn core_info_serializes_camel_case() {
-        let json = serde_json::to_value(core_info()).unwrap();
-        assert_eq!(json["product"], "Rixs Client");
-        assert_eq!(json["coreVersion"], rixs_core::VERSION);
-    }
 }

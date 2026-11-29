@@ -23,6 +23,14 @@ pub struct LauncherSettings {
     pub on_launch: String,
     /// Canal de atualização: `stable`, `beta` ou `nightly`.
     pub update_channel: String,
+    /// O usuário já passou pelas telas de boas-vindas.
+    pub onboarding_completed: bool,
+    /// Último perfil usado.
+    pub last_profile: Option<String>,
+    /// Reduzir animações da interface.
+    pub reduce_motion: bool,
+    /// Escala da interface em % (80 a 150).
+    pub ui_scale: u32,
 }
 
 impl Default for LauncherSettings {
@@ -35,6 +43,10 @@ impl Default for LauncherSettings {
             concurrent_downloads: 16,
             on_launch: "keep".into(),
             update_channel: "stable".into(),
+            onboarding_completed: false,
+            last_profile: None,
+            reduce_motion: false,
+            ui_scale: 100,
         }
     }
 }
@@ -64,6 +76,7 @@ impl LauncherSettings {
         let migrated = migrate(raw)?;
         let mut settings: Self = serde_json::from_value(migrated)?;
         settings.concurrent_downloads = settings.concurrent_downloads.clamp(1, 64);
+        settings.ui_scale = settings.ui_scale.clamp(80, 150);
         Ok(settings)
     }
 

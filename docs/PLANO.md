@@ -10,11 +10,11 @@
 | Campo | Valor |
 | --- | --- |
 | Modo | Manual: uma fase por vez, a pedido do dono |
-| Fase atual | 2. Login Microsoft: pronta (falta só o client ID) |
-| Última tarefa concluída | 2.7 testes com servidor falso (tag `fase-2`) |
-| Próxima tarefa | 3.1 Fase 3: janela e identidade visual do launcher |
+| Fase atual | 3. Launcher MVP: pronta |
+| Última tarefa concluída | 3.9 testes (Vitest + Playwright); JOGAR testado no app real (tag `fase-3`) |
+| Próxima tarefa | 4.1 Legacy Fabric para a 1.8.9 |
 | Bloqueios | Nenhum |
-| Esperando o usuário | Licença (ADR 0002), teste da 1.8.9 no PC (1.13), client ID do Azure (2.0) |
+| Esperando o usuário | Licença (ADR 0002), testes no PC (1.13 e 3.10), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
 
 Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑 ponto de parada (precisa do usuário)
@@ -75,16 +75,16 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 3. Launcher MVP (UI)
 
-- [ ] 3.1 Janela sem moldura, barra própria, tema escuro/claro, cor de destaque, escala
-- [ ] 3.2 Onboarding (5 telas puláveis)
-- [ ] 3.3 Início (botão JOGAR com estados), seletor de perfil
-- [ ] 3.4 Contas (Microsoft e offline)
-- [ ] 3.5 Perfis vanilla (criar, editar, duplicar, apagar com lixeira)
-- [ ] 3.6 Downloads, Console e Configurações básicas
-- [ ] 3.7 RAM automática e presets de JVM
-- [ ] 3.8 Estados: carregando, vazio, erro, sem internet
-- [ ] 3.9 Testes: Vitest (componentes) e Playwright (onboarding, login offline, criar perfil, JOGAR simulado)
-- [ ] 🛑 3.10 Teste manual no PC do usuário
+- [x] 3.1 Janela sem moldura, barra própria, tema escuro/claro, cor de destaque, escala
+- [x] 3.2 Onboarding (5 telas puláveis)
+- [x] 3.3 Início (botão JOGAR com estados), seletor de perfil
+- [x] 3.4 Contas (Microsoft e offline)
+- [x] 3.5 Perfis vanilla (criar, editar, duplicar, apagar com lixeira)
+- [x] 3.6 Downloads, Console e Configurações básicas
+- [x] 3.7 RAM automática e presets de JVM
+- [x] 3.8 Estados: carregando, vazio, erro, sem internet
+- [x] 3.9 Testes: Vitest (componentes) e Playwright (onboarding, login offline, criar perfil, JOGAR simulado)
+- [ ] 🛑 3.10 Teste manual no PC do usuário (roteiro em `docs/fases/fase-3.md`)
 
 ## Fase 4. Loaders e conteúdo
 

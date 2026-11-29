@@ -3,3 +3,4 @@ src-tauri
 node_modules
 src/styles/tokens.css
 pnpm-lock.yaml
+test-results

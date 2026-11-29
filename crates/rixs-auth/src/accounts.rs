@@ -259,6 +259,18 @@ impl<V: SecretVault> AccountManager<V> {
         })
     }
 
+    /// Escolhe a conta usada para jogar.
+    ///
+    /// # Errors
+    /// Não encontrada ou erro de disco.
+    pub fn select(&self, name_or_id: &str) -> Result<Account, AuthError> {
+        let account = self.find(name_or_id)?;
+        let mut file = self.load()?;
+        file.selected = Some(account.id.clone());
+        self.save(&file)?;
+        Ok(account)
+    }
+
     /// Remove a conta e apaga os segredos dela ("sair e esquecer").
     ///
     /// # Errors

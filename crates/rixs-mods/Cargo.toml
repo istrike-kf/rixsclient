@@ -1,15 +1,26 @@
 [package]
 name = "rixs-mods"
-description = "Conteúdo: Modrinth, CurseForge e mod loaders."
+description = "Conteúdo: Legacy Fabric, OptiFine, Modrinth e modpacks."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+rixs-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "process", "net", "io-util"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+url = "2"
+dirs = "6"
+tracing = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true

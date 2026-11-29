@@ -1,0 +1,114 @@
+[
+ {
+  "game_versions": [
+   "1.8.9"
+  ],
+  "loaders": [
+   "legacy-fabric"
+  ],
+  "environment": "client_only",
+  "id": "EpBQmzkD",
+  "project_id": "p2rxzX0q",
+  "author_id": "fU4a0IVI",
+  "featured": false,
+  "name": "3.0.6+1.8.9",
+  "version_number": "3.0.6+1.8.9",
+  "changelog": "- add more Zoom keybinds\n- add option(s) to remove certain messages on hypixel (join, mystery box)\n- Removed freelook on MCC island (#118)\n- update to 1.20.2\n",
+  "changelog_url": null,
+  "date_published": "2024-01-28T10:58:44.274267Z",
+  "downloads": 8321,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "hrGjKldk",
+    "hashes": {
+     "sha1": "185f17282be1b3cfeefff92d1d00ffa15631e29f",
+     "sha512": "ca6b1f14762221b96f8b2a5db7fa4fbdfad6f06582d4f6e21aacedbd76aa540a4ac6505ec65749707c3774a6ae49cbe2492f372078d733b0a1cfc465d4d5dd9b"
+    },
+    "url": "https://cdn.modrinth.com/data/p2rxzX0q/versions/EpBQmzkD/AxolotlClient-3.0.6%2B1.8.9.jar",
+    "filename": "AxolotlClient-3.0.6+1.8.9.jar",
+    "primary": true,
+    "size": 1406478,
+    "file_type": null
+   },
+   {
+    "id": "xM8QOYww",
+    "hashes": {
+     "sha1": "e7808092e13b0a5f5af6a498cb9399aac0ef27d3",
+     "sha512": "9c6753dbce1a26c842db8209a09155864555a0ca2969a4ffeddf677ae67bff6d750f7786c37e181edae588a05a167d4986a62a99e8a222b1bbe871feb86226af"
+    },
+    "url": "https://cdn.modrinth.com/data/p2rxzX0q/versions/EpBQmzkD/AxolotlClient-3.0.6%2B1.8.9-sources.jar",
+    "filename": "AxolotlClient-3.0.6+1.8.9-sources.jar",
+    "primary": false,
+    "size": 525175,
+    "file_type": null
+   }
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "9CJED7xi",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ]
+ },
+ {
+  "game_versions": [
+   "1.8.9"
+  ],
+  "loaders": [
+   "legacy-fabric"
+  ],
+  "environment": "client_only",
+  "id": "k1lN4mDS",
+  "project_id": "p2rxzX0q",
+  "author_id": "fU4a0IVI",
+  "featured": false,
+  "name": "3.0.5+1.8.9",
+  "version_number": "3.0.5+1.8.9",
+  "changelog": "- the TeamUpgradesHud now uses texture atlases provided by the game\n",
+  "changelog_url": null,
+  "date_published": "2023-09-16T19:32:07.248004Z",
+  "downloads": 1289,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "jzbUYKh3",
+    "hashes": {
+     "sha1": "1c24298e09ace96dd923fe50b831da5d094c8367",
+     "sha512": "c764aa44552fac8e4973688ad968a26770000c19bea7ec1c40df500356a331889341a5f59c03c9630af62bc3b474e3440be912b260c7e92c772b2385ec527f49"
+    },
+    "url": "https://cdn.modrinth.com/data/p2rxzX0q/versions/k1lN4mDS/AxolotlClient-3.0.5%2B1.8.9.jar",
+    "filename": "AxolotlClient-3.0.5+1.8.9.jar",
+    "primary": true,
+    "size": 1400542,
+    "file_type": null
+   },
+   {
+    "id": "6Mswe8O9",
+    "hashes": {
+     "sha1": "fdd86e9ca08a236a41b2db3f906dd756fff7dbee",
+     "sha512": "1cf8d528e800095aa367a86776154941be686c9e5d28dc9a10d4c202c8fa2da5c746c67416abfa91699389b61a81bd5cbdd6e57453f59ef29c4640088d49033a"
+    },
+    "url": "https://cdn.modrinth.com/data/p2rxzX0q/versions/k1lN4mDS/AxolotlClient-3.0.5%2B1.8.9-sources.jar",
+    "filename": "AxolotlClient-3.0.5+1.8.9-sources.jar",
+    "primary": false,
+    "size": 522879,
+    "file_type": null
+   }
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "9CJED7xi",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ]
+ }
+]

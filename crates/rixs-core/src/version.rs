@@ -197,9 +197,20 @@ impl VersionJson {
     /// Junta esta versão (filha, por exemplo o Fabric) com a versão de onde ela herda.
     #[must_use]
     pub fn merge_onto(self, parent: Self) -> Self {
+        let identity = |lib: &Library| {
+            crate::maven::MavenCoord::parse(&lib.name)
+                .map_or_else(|| lib.name.clone(), |c| c.identity())
+        };
+        // Uma biblioteca do filho (ex.: LWJGL corrigido do Legacy Fabric) substitui todas as
+        // do pai com o mesmo grupo:artefato, quaisquer que sejam as regras delas.
+        let overridden: HashSet<String> = self.libraries.iter().map(identity).collect();
+        let parent_libs = parent
+            .libraries
+            .into_iter()
+            .filter(|l| !overridden.contains(&identity(l)));
         let mut seen = HashSet::new();
-        let mut libraries = Vec::with_capacity(self.libraries.len() + parent.libraries.len());
-        for lib in self.libraries.into_iter().chain(parent.libraries) {
+        let mut libraries = Vec::with_capacity(self.libraries.len());
+        for lib in self.libraries.into_iter().chain(parent_libs) {
             let key = crate::maven::MavenCoord::parse(&lib.name)
                 .map_or_else(|| lib.name.clone(), |c| c.identity());
             // Bibliotecas com regras diferentes por sistema podem repetir o nome (natives antigos).
@@ -364,6 +375,37 @@ pub(crate) mod tests {
         assert!(
             jvm.iter()
                 .any(|a| matches!(a, Argument::Plain(s) if s == "-cp"))
+        );
+    }
+
+    #[test]
+    fn legacy_fabric_replaces_lwjgl() {
+        let v = fixture("legacy-fabric-loader-1.8.9").merge_onto(fixture("1.8.9"));
+        let lwjgl: Vec<&str> = v
+            .libraries
+            .iter()
+            .map(|l| l.name.as_str())
+            .filter(|n| n.starts_with("org.lwjgl.lwjgl:"))
+            .collect();
+        assert_eq!(
+            lwjgl,
+            [
+                "org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.17",
+                "org.lwjgl.lwjgl:lwjgl_util:2.9.4+legacyfabric.17",
+                "org.lwjgl.lwjgl:lwjgl-platform:2.9.4+legacyfabric.17"
+            ]
+        );
+        assert_eq!(v.jar_id(), "1.8.9");
+        assert!(
+            v.libraries
+                .iter()
+                .any(|l| l.name.starts_with("net.legacyfabric:intermediary"))
+        );
+        // Bibliotecas do jogo que o loader não troca continuam lá.
+        assert!(
+            v.libraries
+                .iter()
+                .any(|l| l.name.starts_with("com.paulscode:librarylwjglopenal"))
         );
     }
 

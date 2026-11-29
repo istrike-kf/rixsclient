@@ -301,6 +301,24 @@ mod tests {
     }
 
     #[test]
+    fn legacy_fabric_natives_come_from_its_maven() {
+        let v = fixture("legacy-fabric-loader-1.8.9").merge_onto(fixture("1.8.9"));
+        for os in [OsName::Windows, OsName::Osx, OsName::Linux] {
+            let libs = resolve_libraries(&v, &Platform::new(os, Arch::X86_64));
+            let natives: Vec<_> = libs
+                .iter()
+                .filter(|l| l.extract.is_some() && l.name.contains("lwjgl"))
+                .collect();
+            assert_eq!(natives.len(), 1, "{os:?}");
+            assert!(natives[0].url.starts_with("https://maven.legacyfabric.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4+legacyfabric.17/"));
+            assert!(
+                !libs.iter().any(|l| l.path.contains("nightly")),
+                "{os:?}: LWJGL antigo sobrou"
+            );
+        }
+    }
+
+    #[test]
     fn no_duplicate_paths() {
         for id in [
             "1.7.10", "1.8.9", "1.12.2", "1.16.5", "1.20.1", "1.21.1", "1.21.11", "26.3",

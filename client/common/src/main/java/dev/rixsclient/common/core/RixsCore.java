@@ -73,6 +73,8 @@ public final class RixsCore {
                         ctx, MinigamePacks.bundled())) {
             modules.register(m);
         }
+        this.theme = new dev.rixsclient.common.modules.ThemeModule();
+        modules.register(theme);
         this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);
         modules.register(cosmetics);
         this.mainMenu =
@@ -147,6 +149,12 @@ public final class RixsCore {
     }
 
     private final dev.rixsclient.common.modules.CosmeticsModule cosmetics;
+    private final dev.rixsclient.common.modules.ThemeModule theme;
+
+    public dev.rixsclient.common.modules.ThemeModule theme() {
+        return theme;
+    }
+
     private final dev.rixsclient.common.module.Module mainMenu;
     private final LauncherBridge bridge;
 

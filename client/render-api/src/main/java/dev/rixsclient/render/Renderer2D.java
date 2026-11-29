@@ -53,4 +53,27 @@ public interface Renderer2D {
     default float drawCenteredText(String text, float centerX, float y, int argb, boolean shadow) {
         return drawText(text, centerX - textWidth(text) / 2f, y, argb, shadow);
     }
+
+    /** Degradê vertical (cor de cima para a de baixo). */
+    default void fillGradient(float x, float y, float width, float height, int top, int bottom) {
+        fillRect(x, y, width, height, top);
+    }
+
+    /** Degradê horizontal (da esquerda para a direita). */
+    default void fillGradientH(float x, float y, float width, float height, int left, int right) {
+        fillRect(x, y, width, height, left);
+    }
+
+    /** Brilho suave e aditivo (luz), centrado em (cx, cy). */
+    default void drawGlow(float cx, float cy, float radius, int argb) {}
+
+    /** Imagem com cor e opacidade (ARGB multiplica a imagem). */
+    default void drawImage(String id, float x, float y, float width, float height, int argb) {
+        drawImage(id, x, y, width, height);
+    }
+
+    /** Só desenha dentro deste retângulo até {@link #endScissor()}. */
+    default void scissor(float x, float y, float width, float height) {}
+
+    default void endScissor() {}
 }

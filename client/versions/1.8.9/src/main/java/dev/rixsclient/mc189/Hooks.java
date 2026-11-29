@@ -296,4 +296,133 @@ public final class Hooks {
         RixsCore core = RixsClientMod.core();
         return core == null || !isLocal(player) ? null : core.cosmetics().wings();
     }
+
+    // ------------------------------------------------------------ visual do Rixs nas telas
+
+    private static dev.rixsclient.common.modules.ThemeModule theme() {
+        RixsCore core = RixsClientMod.core();
+        return core == null ? null : core.theme();
+    }
+
+    /** Fundo das telas do Rixs ligado? (antes do client iniciar, também usa o fundo do Rixs) */
+    public static boolean styledBackgroundOn() {
+        dev.rixsclient.common.modules.ThemeModule t = theme();
+        return t == null || t.backgrounds();
+    }
+
+    public static boolean styledButtons() {
+        dev.rixsclient.common.modules.ThemeModule t = theme();
+        return t == null || t.buttons();
+    }
+
+    /** Desenha o fundo do Rixs. Devolve false para deixar o fundo do Minecraft. */
+    public static boolean styledBackground(boolean inWorld, int width, int height) {
+        if (!styledBackgroundOn()) {
+            return false;
+        }
+        dev.rixsclient.common.modules.ThemeModule t = theme();
+        dev.rixsclient.common.ui.Fx.animated = t == null || t.embers();
+        if (inWorld) {
+            dev.rixsclient.common.ui.Fx.overlay(McRenderer.INSTANCE, width, height);
+        } else {
+            dev.rixsclient.common.ui.Fx.background(McRenderer.INSTANCE, width, height, 1f);
+        }
+        return true;
+    }
+
+    public static void drawButton(
+            int x, int y, int w, int h, String label, boolean enabled, float hover) {
+        dev.rixsclient.common.ui.Fx.button(
+                McRenderer.INSTANCE, x, y, w, h, null, false, enabled, hover);
+    }
+
+    public static void drawButtonLabel(
+            int x, int y, int w, int h, String label, boolean enabled, float hover) {
+        dev.rixsclient.common.ui.Fx.buttonLabel(
+                McRenderer.INSTANCE, x, y, w, h, label, false, enabled, hover);
+    }
+
+    /** Fundo do Rixs dentro da área da lista e um painel translúcido por cima. */
+    public static void listBackground(int x1, int y1, int x2, int y2) {
+        if (!styledBackgroundOn()) {
+            return;
+        }
+        MinecraftClient mc = MinecraftClient.getInstance();
+        Window w = new Window(mc);
+        McRenderer r = McRenderer.INSTANCE;
+        r.scissor(x1, y1, x2 - x1, y2 - y1);
+        dev.rixsclient.common.ui.Fx.background(
+                r, (float) w.getScaledWidth(), (float) w.getScaledHeight(), 1f);
+        r.endScissor();
+        listPanel(x1, y1, x2, y2);
+    }
+
+    /** Painel translúcido no lugar da terra das listas. */
+    public static void listPanel(int x1, int y1, int x2, int y2) {
+        McRenderer.INSTANCE.fillRect(x1, y1, x2 - x1, y2 - y1, 0x66050508);
+        McRenderer.INSTANCE.fillGradient(x1, y1, x2 - x1, 6, 0x66000000, 0);
+        McRenderer.INSTANCE.fillGradient(x1, y2 - 6, x2 - x1, 6, 0, 0x66000000);
+    }
+
+    /** Tela de abertura (no lugar da logo da Mojang). */
+    public static void splash(int width, int height) {
+        dev.rixsclient.common.ui.Fx.animated = false;
+        McRenderer r = McRenderer.INSTANCE;
+        dev.rixsclient.common.ui.Fx.background(r, width, height, 1f);
+        float logo = Math.min(72, height / 4f);
+        r.drawGlow(width / 2f, height / 2f - 14, logo * 1.8f, 0x77FF2D55);
+        r.drawImage("logo", width / 2f - logo / 2, height / 2f - logo / 2 - 14, logo, logo);
+        r.push();
+        r.translate(width / 2f, height / 2f + logo / 2 + 2);
+        r.scale(1.5f);
+        float tw = r.textWidth("RIXS CLIENT");
+        r.drawText("RIXS", -tw / 2, 0, 0xFFFFFFFF, true);
+        r.drawText(" CLIENT", -tw / 2 + r.textWidth("RIXS"), 0, 0xFFFF2D55, true);
+        r.pop();
+        r.fillRoundedRect(width / 2f - 60, height / 2f + logo / 2 + 22, 120, 3, 1, 0xFF1E1E26);
+        r.fillRoundedRect(width / 2f - 60, height / 2f + logo / 2 + 22, 48, 3, 1, 0xFFFF2D55);
+        dev.rixsclient.common.ui.Fx.letterbox(r, width, height, 1, 20);
+        dev.rixsclient.common.ui.Fx.animated = true;
+    }
+
+    /** Tela de carregamento de mundo (por cima da terra do Minecraft). */
+    public static void loading(int width, int height, String title, String task, int percent) {
+        if (!styledBackgroundOn()) {
+            return;
+        }
+        McRenderer r = McRenderer.INSTANCE;
+        dev.rixsclient.common.modules.ThemeModule t = theme();
+        dev.rixsclient.common.ui.Fx.animated = t == null || t.embers();
+        dev.rixsclient.common.ui.Fx.background(r, width, height, 1f);
+        float cx = width / 2f;
+        float cy = height / 2f;
+        // Anel girando.
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 12; i++) {
+            double a = (now / 90 + i) * (Math.PI * 2 / 12);
+            float alpha = (i + 1) / 12f;
+            float px = cx + (float) Math.cos(a) * 12;
+            float py = cy - 22 + (float) Math.sin(a) * 12;
+            r.fillRoundedRect(
+                    px - 1.5f,
+                    py - 1.5f,
+                    3,
+                    3,
+                    1,
+                    dev.rixsclient.common.ui.Fx.fade(0xFFFF2D55, alpha));
+        }
+        r.drawGlow(cx, cy - 22, 30, 0x44FF2D55);
+        if (title != null && !title.isEmpty()) {
+            r.drawCenteredText(title, cx, cy + 2, 0xFFFFFFFF, true);
+        }
+        if (task != null && !task.isEmpty()) {
+            r.drawCenteredText(task, cx, cy + 14, 0xFF9A9AA5, false);
+        }
+        if (percent >= 0) {
+            r.fillRoundedRect(cx - 70, cy + 28, 140, 3, 1, 0xFF1E1E26);
+            r.fillRoundedRect(
+                    cx - 70, cy + 28, 140 * Math.min(100, percent) / 100f, 3, 1, 0xFFFF2D55);
+        }
+        dev.rixsclient.common.ui.Fx.letterbox(r, width, height, 1, 20);
+    }
 }

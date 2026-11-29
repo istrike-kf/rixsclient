@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Troca o menu principal do Minecraft pelo do Rixs Client (dá para voltar no próprio menu). */
+/**
+ * Troca o menu principal e a tela de pausa do Minecraft pelas do Rixs Client (o menu principal do
+ * Minecraft continua disponível pelo próprio menu).
+ */
 @Mixin(MinecraftClient.class)
 public abstract class TitleScreenSwapMixin {
     @ModifyVariable(
@@ -28,6 +31,9 @@ public abstract class TitleScreenSwapMixin {
             RixsClientMod.init();
         }
         RixsCore core = RixsClientMod.core();
+        if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen && core != null) {
+            return dev.rixsclient.mc189.PauseActions.screen(core);
+        }
         if (!(screen instanceof TitleScreen) || core == null || !core.customMainMenu()) {
             return screen;
         }
@@ -55,14 +61,28 @@ public abstract class TitleScreenSwapMixin {
                     }
 
                     @Override
-                    public void vanillaMenu() {
-                        core.disableCustomMainMenu();
-                        mc.setScreen(new TitleScreen());
+                    public boolean panorama(float width, float height, float mx, float my) {
+                        return dev.rixsclient.mc189.Panorama.render(
+                                (int) width, (int) height, (int) mx, (int) my);
+                    }
+
+                    @Override
+                    public String accountName() {
+                        return mc.getSession().getUsername();
+                    }
+
+                    @Override
+                    public String accountType() {
+                        String token = mc.getSession().getAccessToken();
+                        return token == null || token.length() < 8 ? "Offline" : "Microsoft";
+                    }
+
+                    @Override
+                    public String versionLine() {
+                        String of = ModVersion.optifine() ? " · OptiFine" : "";
+                        return "Rixs Client " + ModVersion.get() + of;
                     }
                 };
-        String version = ModVersion.get();
-        return new RixsScreen(
-                core,
-                new MainMenuScreen(core, actions, "Minecraft 1.8.9 · Rixs Client " + version));
+        return new RixsScreen(core, new MainMenuScreen(core, actions));
     }
 }

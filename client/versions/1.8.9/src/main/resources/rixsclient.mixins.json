@@ -7,6 +7,7 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "ButtonStyleMixin",
     "ChatHudMixin",
     "ClientPlayerEntityMixin",
     "ClientPlayerSkinMixin",
@@ -18,13 +19,19 @@
     "InteractionManagerMixin",
     "KeyBindingAccessor",
     "KeyBindingMixin",
+    "ListStyleMixin",
+    "ListWidgetInvoker",
     "LivingEntityRendererAccessor",
     "LivingEntityRendererMixin",
+    "LoadingScreenMixin",
     "MinecraftClientMixin",
     "ParticleManagerMixin",
     "PlayerEntityRendererMixin",
     "ScoreboardMixin",
+    "ScreenStyleMixin",
+    "SplashMixin",
     "SpriteAtlasTextureMixin",
+    "TitleScreenAccessor",
     "TitleScreenSwapMixin",
     "WorldRendererMixin",
     "WorldTimeMixin"

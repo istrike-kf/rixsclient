@@ -5,9 +5,13 @@ import dev.rixsclient.render.Renderer2D;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.lwjgl.opengl.GL11;
 
 /** Desenho 2D da RixsUI com as ferramentas da 1.8.9. */
 final class McRenderer implements Renderer2D {
@@ -56,6 +60,9 @@ final class McRenderer implements Renderer2D {
 
     @Override
     public float drawText(String text, float x, float y, int argb, boolean shadow) {
+        if (font() == null) {
+            return 0; // fonte ainda não carregou (tela de abertura)
+        }
         GlStateManager.enableBlend();
         font().draw(text, x, y, argb, shadow);
         return font().getStringWidth(text);
@@ -63,12 +70,12 @@ final class McRenderer implements Renderer2D {
 
     @Override
     public float textWidth(String text) {
-        return font().getStringWidth(text);
+        return font() == null ? text.length() * 6 : font().getStringWidth(text);
     }
 
     @Override
     public float fontHeight() {
-        return font().fontHeight;
+        return font() == null ? 9 : font().fontHeight;
     }
 
     @Override
@@ -109,16 +116,142 @@ final class McRenderer implements Renderer2D {
 
     @Override
     public void drawImage(String id, float x, float y, float width, float height) {
-        GlStateManager.color(1f, 1f, 1f, 1f);
-        GlStateManager.enableBlend();
+        drawImage(id, x, y, width, height, 0xFFFFFFFF);
+    }
+
+    @Override
+    public void drawImage(String id, float x, float y, float width, float height, int argb) {
         Identifier texture = Textures.get(id);
         if (texture == null) {
             return;
         }
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         MinecraftClient.getInstance().getTextureManager().bindTexture(texture);
-        int w = Math.round(width);
-        int h = Math.round(height);
-        DrawableHelper.drawTexture(Math.round(x), Math.round(y), 0, 0, w, h, w, h);
+        // Imagens da interface reduzidas ficam lisas com filtro linear.
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        texturedQuad(x, y, width, height, argb);
+    }
+
+    private static void texturedQuad(float x, float y, float w, float h, int argb) {
+        float a = ((argb >>> 24) & 0xFF) / 255f;
+        float r = ((argb >> 16) & 0xFF) / 255f;
+        float g = ((argb >> 8) & 0xFF) / 255f;
+        float b = (argb & 0xFF) / 255f;
+        GlStateManager.enableTexture();
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        buf.vertex(x, y + h, 0).texture(0, 1).color(r, g, b, a).next();
+        buf.vertex(x + w, y + h, 0).texture(1, 1).color(r, g, b, a).next();
+        buf.vertex(x + w, y, 0).texture(1, 0).color(r, g, b, a).next();
+        buf.vertex(x, y, 0).texture(0, 0).color(r, g, b, a).next();
+        tes.draw();
+    }
+
+    /** Quadrilátero com uma cor por canto (topo-esq., topo-dir., baixo-dir., baixo-esq.). */
+    private static void colorQuad(
+            float x, float y, float w, float h, int tl, int tr, int br, int bl) {
+        GlStateManager.disableTexture();
+        GlStateManager.enableBlend();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
+        vertex(buf, x, y + h, bl);
+        vertex(buf, x + w, y + h, br);
+        vertex(buf, x + w, y, tr);
+        vertex(buf, x, y, tl);
+        tes.draw();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.enableTexture();
+    }
+
+    private static void vertex(BufferBuilder buf, float x, float y, int c) {
+        buf.vertex(x, y, 0)
+                .color((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, (c >>> 24) & 0xFF)
+                .next();
+    }
+
+    @Override
+    public void fillGradient(float x, float y, float width, float height, int top, int bottom) {
+        colorQuad(x, y, width, height, top, top, bottom, bottom);
+    }
+
+    @Override
+    public void fillGradientH(float x, float y, float width, float height, int left, int right) {
+        colorQuad(x, y, width, height, left, right, right, left);
+    }
+
+    private static final int GLOW_SEGMENTS = 40;
+
+    /** Luz radial suave: anel interno (forte) e externo (some até zero), em geometria. */
+    @Override
+    public void drawGlow(float cx, float cy, float radius, int argb) {
+        int a = (argb >>> 24) & 0xFF;
+        if (a == 0 || radius <= 0) {
+            return;
+        }
+        int r = (argb >> 16) & 0xFF;
+        int g = (argb >> 8) & 0xFF;
+        int b = argb & 0xFF;
+        GlStateManager.disableTexture();
+        GlStateManager.enableBlend();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_TRIANGLES, VertexFormats.POSITION_COLOR);
+        float[] radii = {0f, radius * 0.25f, radius * 0.55f, radius};
+        int[] alphas = {a, Math.round(a * 0.6f), Math.round(a * 0.18f), 0};
+        for (int i = 0; i < GLOW_SEGMENTS; i++) {
+            double t0 = Math.PI * 2 * i / GLOW_SEGMENTS;
+            double t1 = Math.PI * 2 * (i + 1) / GLOW_SEGMENTS;
+            float c0 = (float) Math.cos(t0);
+            float s0 = (float) Math.sin(t0);
+            float c1 = (float) Math.cos(t1);
+            float s1 = (float) Math.sin(t1);
+            for (int ring = 0; ring < 3; ring++) {
+                float ri = radii[ring];
+                float ro = radii[ring + 1];
+                int ai = alphas[ring];
+                int ao = alphas[ring + 1];
+                buf.vertex(cx + c0 * ri, cy + s0 * ri, 0).color(r, g, b, ai).next();
+                buf.vertex(cx + c0 * ro, cy + s0 * ro, 0).color(r, g, b, ao).next();
+                buf.vertex(cx + c1 * ro, cy + s1 * ro, 0).color(r, g, b, ao).next();
+                buf.vertex(cx + c0 * ri, cy + s0 * ri, 0).color(r, g, b, ai).next();
+                buf.vertex(cx + c1 * ro, cy + s1 * ro, 0).color(r, g, b, ao).next();
+                buf.vertex(cx + c1 * ri, cy + s1 * ri, 0).color(r, g, b, ai).next();
+            }
+        }
+        tes.draw();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.enableTexture();
+    }
+
+    @Override
+    public void scissor(float x, float y, float width, float height) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        int sf = new net.minecraft.client.util.Window(mc).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(
+                Math.round(x * sf),
+                Math.round(mc.height - (y + height) * sf),
+                Math.max(0, Math.round(width * sf)),
+                Math.max(0, Math.round(height * sf)));
+    }
+
+    @Override
+    public void endScissor() {
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
     @Override

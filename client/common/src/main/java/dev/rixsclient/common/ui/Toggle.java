@@ -8,6 +8,8 @@ public final class Toggle extends Widget {
     private final String label;
     private final BooleanSupplier value;
     private final Runnable flip;
+    private float knob = -1;
+    private long last = Fx.now();
 
     public Toggle(String label, BooleanSupplier value, Runnable flip) {
         this.label = label;
@@ -23,8 +25,15 @@ public final class Toggle extends Widget {
         float sh = 12;
         float sx = x + w - sw;
         float sy = y + (h - sh) / 2;
-        r.fillRoundedRect(sx, sy, sw, sh, 6, on ? Theme.ACCENT_STRONG : Theme.SURFACE3);
-        r.fillRoundedRect(on ? sx + sw - sh + 2 : sx + 2, sy + 2, sh - 4, sh - 4, 4, 0xFFFFFFFF);
+        long now = Fx.now();
+        knob = knob < 0 ? (on ? 1 : 0) : Fx.approach(knob, on ? 1 : 0, now - last, 18);
+        last = now;
+        if (knob > 0.05f) {
+            r.drawGlow(sx + sw / 2, sy + sh / 2, sw, Fx.fade(0x40FF2D55, knob));
+        }
+        r.fillRoundedRect(sx, sy, sw, sh, 6, Fx.mix(Theme.SURFACE3, Theme.ACCENT_STRONG, knob));
+        float kx = sx + 2 + (sw - sh) * knob;
+        r.fillRoundedRect(kx, sy + 2, sh - 4, sh - 4, 4, 0xFFFFFFFF);
     }
 
     @Override

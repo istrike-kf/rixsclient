@@ -1,0 +1,13 @@
+{
+  "app.name": "Rixs Client",
+  "app.launcher": "Rixs Launcher",
+  "app.slogan": "Join the brawl.",
+  "common.play": "Play",
+  "common.cancel": "Cancel",
+  "common.retry": "Try again",
+  "common.loading": "Loading…",
+  "common.offline": "No internet",
+  "home.hello": "All set to get started.",
+  "account.offline.badge": "Offline",
+  "legal.notAffiliated": "Rixs Client is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft."
+}

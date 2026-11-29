@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-29",
+  "servers": [
+    {
+      "name": "Exemplo (modelo para novos servidores)",
+      "hosts": ["play.exemplo.com", "*.exemplo.com"],
+      "disabledModules": ["freelook", "minimap-entities"],
+      "source": "https://exemplo.com/regras"
+    }
+  ]
+}

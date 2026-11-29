@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Expõe os tokens de design (shared/design-tokens) como utilitários do Tailwind. */
+@theme inline {
+  --color-bg: var(--rx-bg);
+  --color-surface-1: var(--rx-surface1);
+  --color-surface-2: var(--rx-surface2);
+  --color-surface-3: var(--rx-surface3);
+  --color-border: var(--rx-border);
+  --color-fg: var(--rx-text);
+  --color-fg-muted: var(--rx-text-secondary);
+  --color-accent: var(--rx-accent);
+  --color-accent-strong: var(--rx-accent-strong);
+  --color-on-accent: var(--rx-on-accent);
+  --color-success: var(--rx-success);
+  --color-warning: var(--rx-warning);
+  --color-error: var(--rx-error);
+  --font-sans: var(--rx-font-sans);
+  --radius-sm: var(--rx-radius-sm);
+  --radius-md: var(--rx-radius-md);
+  --radius-lg: var(--rx-radius-lg);
+  --radius-xl: var(--rx-radius-xl);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--rx-bg);
+  color: var(--rx-text);
+  font-family: var(--rx-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rx-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,32 @@
+# Rust
+/target/
+**/target/
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+# Gradle / Java
+.gradle/
+**/build/
+!**/src/**/build/
+*.class
+out/
+run/
+# IDEs / SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+# Segredos (nunca commitar)
+.env
+.env.*
+*.key
+*.pem
+# Pacotes gerados
+*.zip

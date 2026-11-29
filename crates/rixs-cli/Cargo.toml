@@ -1,0 +1,17 @@
+[package]
+name = "rixs-cli"
+description = "CLI de teste do Rixs Launcher (rixs launch --version 1.8.9)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rixs"
+path = "src/main.rs"
+
+[dependencies]
+rixs-core.workspace = true
+
+[lints]
+workspace = true

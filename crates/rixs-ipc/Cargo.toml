@@ -1,0 +1,15 @@
+[package]
+name = "rixs-ipc"
+description = "Protocolo local entre o Rixs Launcher e o Rixs Client dentro do jogo."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rixs-core",
+    "crates/rixs-auth",
+    "crates/rixs-mods",
+    "crates/rixs-ipc",
+    "crates/rixs-cli",
+    "launcher/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/rixs-client/rixs-client"
+authors = ["Rixs Client contributors"]
+
+[workspace.dependencies]
+rixs-core = { path = "crates/rixs-core" }
+rixs-auth = { path = "crates/rixs-auth" }
+rixs-mods = { path = "crates/rixs-mods" }
+rixs-ipc = { path = "crates/rixs-ipc" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

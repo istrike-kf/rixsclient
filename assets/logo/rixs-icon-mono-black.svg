@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Rixs Client</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000000"/><stop offset="1" stop-color="#000000"/></linearGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/><path d="M298.94,489.16 L447.79,228.69 L413.06,208.84 L264.21,469.31 Z" fill="#000"/>
+    </mask>
+  </defs>
+  
+  <g mask="url(#m)">
+    <path fill-rule="evenodd" fill="#000000" d="M90.00,96.00 L330.00,96.00 L386.00,152.00 L386.00,226.00 L330.00,282.00 L170.00,282.00 L170.00,416.00 L90.00,416.00 Z M170.00,164.00 L296.00,164.00 L314.00,182.00 L314.00,196.00 L296.00,214.00 L170.00,214.00 Z"/>
+    <path fill="#000000" d="M236.00,282.00 L324.00,282.00 L402.00,416.00 L314.00,416.00 Z"/>
+  </g>
+  <path fill="url(#g)" d="M299.69,467.70 L429.68,240.22 L412.31,230.30 L282.32,457.78 Z"/>
+</svg>

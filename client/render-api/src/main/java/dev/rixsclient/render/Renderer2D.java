@@ -1,8 +1,8 @@
 package dev.rixsclient.render;
 
 /**
- * Desenho 2D usado pela RixsUI. Cada versão do Minecraft fornece a sua implementação; o código
- * comum só conhece esta interface.
+ * Desenho 2D usado pela RixsUI e pelo HUD. Cada versão do Minecraft fornece a sua implementação; o
+ * código comum só conhece esta interface.
  *
  * <p>Cores são inteiros ARGB ({@code 0xAARRGGBB}) e coordenadas são pixels escalados da GUI.
  */
@@ -18,4 +18,36 @@ public interface Renderer2D {
 
     /** Largura que o texto ocuparia, sem desenhar. */
     float textWidth(String text);
+
+    /** Altura de uma linha de texto. */
+    float fontHeight();
+
+    /** Guarda a transformação atual (posição e escala). */
+    void push();
+
+    /** Volta para a transformação guardada pelo último {@link #push()}. */
+    void pop();
+
+    void translate(float x, float y);
+
+    void scale(float factor);
+
+    /** Desenha o ícone de um item do jogo (16×16) a partir do objeto do jogo. */
+    void drawItem(Object itemHandle, float x, float y);
+
+    /** Desenha o ícone de um efeito de poção (18×18) pelo índice na textura do jogo. */
+    void drawEffectIcon(int iconIndex, float x, float y);
+
+    /** Contorno de 1 pixel. */
+    default void outlineRect(float x, float y, float width, float height, int argb) {
+        fillRect(x, y, width, 1, argb);
+        fillRect(x, y + height - 1, width, 1, argb);
+        fillRect(x, y + 1, 1, height - 2, argb);
+        fillRect(x + width - 1, y + 1, 1, height - 2, argb);
+    }
+
+    /** Texto centralizado em {@code centerX}. */
+    default float drawCenteredText(String text, float centerX, float y, int argb, boolean shadow) {
+        return drawText(text, centerX - textWidth(text) / 2f, y, argb, shadow);
+    }
 }

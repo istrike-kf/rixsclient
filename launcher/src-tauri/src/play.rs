@@ -181,6 +181,9 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
 
     set_phase(app, PlayPhase::Launching);
     let game_dir = state.profiles.game_dir(&profile.id);
+    if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
+        sync_rixs_mod(&state.dirs, &game_dir).map_err(|e| e.to_string())?;
+    }
     let run_id = format!("{}-{}", profile.id, std::process::id());
     let natives_dir = state.dirs.natives(&run_id);
     let assets_root = state.dirs.assets();
@@ -280,4 +283,24 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
         crash_report: exit.crash_report.map(|p| p.display().to_string()),
         error: None,
     })
+}
+
+/// Coloca o mod do Rixs Client (de `rixsclient/builds/`) na pasta `mods` do perfil.
+fn sync_rixs_mod(
+    dirs: &rixs_core::paths::DataDirs,
+    game_dir: &std::path::Path,
+) -> std::io::Result<()> {
+    let src = dirs.rixs_builds().join("rixsclient-1.8.9.jar");
+    if !src.is_file() {
+        tracing::warn!("mod do Rixs Client não encontrado em {}", src.display());
+        return Ok(());
+    }
+    let mods = game_dir.join("mods");
+    std::fs::create_dir_all(&mods)?;
+    let dest = mods.join("rixsclient.jar");
+    let same = std::fs::read(&dest).ok() == std::fs::read(&src).ok();
+    if !same {
+        std::fs::copy(&src, &dest)?;
+    }
+    Ok(())
 }

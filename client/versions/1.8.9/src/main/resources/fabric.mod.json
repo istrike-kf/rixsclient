@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rixsclient",
+  "version": "${version}",
+  "name": "Rixs Client",
+  "description": "Client de PvP para a 1.8.9: HUD editável, módulos de qualidade de vida e desempenho. Sem cheats.",
+  "authors": ["Rixs Client contributors"],
+  "contact": { "sources": "https://github.com/istrike-kf/rixsclient" },
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/rixsclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.rixsclient.mc189.RixsClientMod"]
+  },
+  "mixins": ["rixsclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.8.9"
+  }
+}

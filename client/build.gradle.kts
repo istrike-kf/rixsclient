@@ -1,10 +1,21 @@
 plugins {
-    id("com.diffplug.spotless") version "7.2.1" apply false
+    id("com.diffplug.spotless") version "7.2.1"
 }
 
-subprojects {
+// O formatador é resolvido uma vez, no projeto raiz (o projeto do mod usa repositórios próprios do Loom).
+spotless {
+    predeclareDeps()
+}
+
+configure<com.diffplug.gradle.spotless.SpotlessExtensionPredeclare> {
+    java {
+        googleJavaFormat()
+    }
+}
+
+// Os módulos puros (sem Minecraft) seguem estas regras; o mod (mc-1.8.9) tem build próprio.
+configure(subprojects.filter { !it.name.startsWith("mc-") }) {
     apply(plugin = "java-library")
-    apply(plugin = "com.diffplug.spotless")
 
     extensions.configure<JavaPluginExtension> {
         withSourcesJar()
@@ -28,6 +39,10 @@ subprojects {
         testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 
+}
+
+subprojects {
+    apply(plugin = "com.diffplug.spotless")
     extensions.configure<com.diffplug.gradle.spotless.SpotlessExtension> {
         java {
             target("src/**/*.java")

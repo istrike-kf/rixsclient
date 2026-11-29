@@ -10,9 +10,9 @@
 | Campo | Valor |
 | --- | --- |
 | Modo | Manual: uma fase por vez, a pedido do dono |
-| Fase atual | 4. Loaders e conteúdo: pronta |
-| Última tarefa concluída | Fase 4 testada no app real: Explorar → instalar AxolotlClient → JOGAR com Legacy Fabric (tag `fase-4`) |
-| Próxima tarefa | 5.1 Subprojeto `client/versions/1.8.9` com Legacy Fabric Loom |
+| Fase atual | 5. Núcleo do client: pronta. Próximas: 6, 7, 8 e 11 (competição) |
+| Última tarefa concluída | Fase 5 testada no jogo real (tag `fase-5`) |
+| Próxima tarefa | 6.1 Catálogo de módulos |
 | Bloqueios | Nenhum |
 | Esperando o usuário | Licença (ADR 0002), testes no PC (1.13 e 3.10), client ID do Azure (2.0) |
 | Atualizado em | 2026-11-29 |
@@ -98,12 +98,12 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 
 ## Fase 5. Núcleo do client
 
-- [ ] 5.1 Subprojeto `versions/1.8.9` (Legacy Fabric) com Loom
-- [ ] 5.2 Interfaces de adaptador (`IPlayer`, `IWorld`, `IRenderer`...) e bootstrap com isolamento de falhas
-- [ ] 5.3 Event bus, sistema de módulos, configurações e perfis de config
-- [ ] 5.4 RixsUI (primitivas, fontes MSDF, layout, componentes)
-- [ ] 5.5 Menu de mods (Right Shift) e editor de HUD
-- [ ] 5.6 Primeiros 10 módulos
+- [x] 5.1 Subprojeto `versions/1.8.9` (Legacy Fabric) com Loom
+- [x] 5.2 Interfaces de adaptador (`IPlayer`, `IWorld`, `IRenderer`...) e bootstrap com isolamento de falhas
+- [x] 5.3 Event bus, sistema de módulos, configurações e perfis de config
+- [x] 5.4 RixsUI (primitivas, fontes MSDF, layout, componentes)
+- [x] 5.5 Menu de mods (Right Shift) e editor de HUD
+- [x] 5.6 Primeiros 10 módulos
 - [ ] 🛑 5.7 Teste manual no PC do usuário
 
 ## Fase 6. Catálogo completo + regras + IPC
@@ -115,10 +115,10 @@ Legenda: `- [ ]` a fazer · `- [x]` feito · `- [~]` adiado (ver motivo) · 🛑
 ## Fase 8. Visual
 - [ ] 8.1 Cosméticos locais · [ ] 8.2 Armário com prévia 3D · [ ] 8.3 Skins · [ ] 8.4 Menu principal próprio · [ ] 🛑 8.5 Teste manual
 
-## Fase 9. Criadores
+## Fase 9. Criadores (fora do escopo por enquanto, a pedido do dono)
 - [ ] 9.1 Rewind (FFmpeg) · [ ] 9.2 Clipes (cortar, 16:9 e 9:16) · [ ] 9.3 Screenshots · [ ] 9.4 Modo streamer, câmera cinemática, OBS · [ ] 🛑 9.5 Teste manual
 
-## Fase 10. Acabamento
+## Fase 10. Acabamento (fora do escopo por enquanto, a pedido do dono)
 - [ ] 10.1 Analisador de crash · [ ] 10.2 Importar de outros launchers · [ ] 10.3 Acessibilidade · [ ] 10.4 i18n completo · [ ] 10.5 Estados em todas as telas
 
 ## Fase 11. Lançamento 1.0

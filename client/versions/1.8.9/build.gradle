@@ -1,0 +1,58 @@
+// Mod "rixsclient" para o Minecraft 1.8.9 (Legacy Fabric + Mixin).
+// Escrito em Groovy porque a extensão `legacy` do Legacy Looming é pensada para Groovy.
+plugins {
+    id "net.fabricmc.fabric-loom-remap" version "1.16.1"
+    id "legacy-looming" version "1.16.1" // Precisa ser a mesma versão do Loom.
+}
+
+base {
+    archivesName = "rixsclient-1.8.9"
+}
+
+repositories {
+    maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings(legacy.yarn(project.minecraft_version, project.yarn_build))
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Lógica do client (sem Minecraft) vai dentro do jar do mod.
+    implementation project(":common")
+    implementation project(":render-api")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 8
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+    // As traduções são as mesmas do launcher (shared/i18n).
+    from(rootProject.file("../shared/i18n")) {
+        include "*.json"
+        into "assets/rixsclient/lang"
+    }
+}
+
+// O mod também pode ler o Gson que a 1.8.9 já traz.
+dependencies {
+    compileOnly "com.google.code.gson:gson:2.2.4"
+}
+
+// Põe as classes do common e do render-api dentro do jar do mod.
+jar {
+    from(project(":common").sourceSets.main.output)
+    from(project(":render-api").sourceSets.main.output)
+}

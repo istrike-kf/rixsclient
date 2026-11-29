@@ -6,6 +6,7 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
         maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        maven("https://maven.legacyfabric.net/") { name = "LegacyFabric" }
     }
 }
 
@@ -18,6 +19,9 @@ dependencyResolutionManagement {
     }
 }
 
-// Módulos sem referências ao Minecraft. As pastas de versão (versions/1.8.9, versions/1.21.x...)
-// entram na Fase 5, cada uma com seu adaptador.
+// Módulos sem referências ao Minecraft.
 include("common", "render-api")
+
+// Adaptador para o Minecraft 1.8.9 (Legacy Fabric + Mixin). É o mod "rixsclient".
+include("mc-1.8.9")
+project(":mc-1.8.9").projectDir = file("versions/1.8.9")

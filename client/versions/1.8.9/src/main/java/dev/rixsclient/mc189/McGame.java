@@ -1,0 +1,245 @@
+package dev.rixsclient.mc189;
+
+import dev.rixsclient.common.game.EffectInfo;
+import dev.rixsclient.common.game.Game;
+import dev.rixsclient.common.game.ItemInfo;
+import dev.rixsclient.common.game.MovementKey;
+import dev.rixsclient.mc189.mixin.KeyBindingAccessor;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.player.ClientPlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.util.math.BlockPos;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+/** O jogo 1.8.9 visto pelo common. */
+final class McGame implements Game {
+    private static final Logger LOG = LogManager.getLogger("RixsClient");
+
+    private static MinecraftClient mc() {
+        return MinecraftClient.getInstance();
+    }
+
+    private static ClientPlayerEntity player() {
+        return mc().player;
+    }
+
+    @Override
+    public int fps() {
+        return MinecraftClient.getCurrentFps();
+    }
+
+    @Override
+    public int ping() {
+        MinecraftClient mc = mc();
+        if (mc.isInSingleplayer() || mc.getNetworkHandler() == null || player() == null) {
+            return -1;
+        }
+        PlayerListEntry entry = mc.getNetworkHandler().getPlayerListEntry(player().getUuid());
+        return entry == null ? -1 : entry.getLatency();
+    }
+
+    @Override
+    public boolean inWorld() {
+        return mc().world != null && player() != null;
+    }
+
+    @Override
+    public boolean inGui() {
+        return mc().currentScreen != null;
+    }
+
+    @Override
+    public String serverAddress() {
+        return mc().getCurrentServerEntry() == null ? null : mc().getCurrentServerEntry().address;
+    }
+
+    @Override
+    public double x() {
+        return player() == null ? 0 : player().x;
+    }
+
+    @Override
+    public double y() {
+        return player() == null ? 0 : player().y;
+    }
+
+    @Override
+    public double z() {
+        return player() == null ? 0 : player().z;
+    }
+
+    @Override
+    public float yaw() {
+        return player() == null ? 0 : player().yaw;
+    }
+
+    @Override
+    public String biome() {
+        if (!inWorld()) {
+            return "";
+        }
+        return mc().world.getBiome(new BlockPos(player())).name;
+    }
+
+    private static KeyBinding key(MovementKey k) {
+        GameOptions o = mc().options;
+        switch (k) {
+            case FORWARD:
+                return o.forwardKey;
+            case LEFT:
+                return o.leftKey;
+            case BACK:
+                return o.backKey;
+            case RIGHT:
+                return o.rightKey;
+            case JUMP:
+                return o.jumpKey;
+            case SNEAK:
+                return o.sneakKey;
+            default:
+                return o.sprintKey;
+        }
+    }
+
+    @Override
+    public boolean isMovementKeyDown(MovementKey k) {
+        return key(k).isPressed();
+    }
+
+    @Override
+    public boolean isMouseDown(int button) {
+        return Mouse.isCreated() && Mouse.isButtonDown(button);
+    }
+
+    @Override
+    public String keyName(MovementKey k) {
+        return keyLabel(key(k).getCode());
+    }
+
+    @Override
+    public void setSprintKey(boolean down) {
+        ((KeyBindingAccessor) mc().options.sprintKey).rixs$setPressed(down);
+    }
+
+    @Override
+    public boolean isSprintKeyPhysicallyDown() {
+        return isKeyDown(mc().options.sprintKey.getCode());
+    }
+
+    @Override
+    public List<ItemInfo> armorAndHeld() {
+        ClientPlayerEntity p = player();
+        if (p == null) {
+            return Collections.emptyList();
+        }
+        List<ItemInfo> out = new ArrayList<>();
+        ItemStack[] armor = p.inventory.armor;
+        for (int i = armor.length - 1; i >= 0; i--) {
+            out.add(info(armor[i]));
+        }
+        out.add(info(p.getMainHandStack()));
+        return out;
+    }
+
+    private static ItemInfo info(ItemStack s) {
+        if (s == null) {
+            return null;
+        }
+        return new ItemInfo(
+                s,
+                s.getCustomName(),
+                s.count,
+                s.isDamageable() ? s.getDamage() : 0,
+                s.isDamageable() ? s.getMaxDamage() : 0);
+    }
+
+    @Override
+    public List<EffectInfo> effects() {
+        ClientPlayerEntity p = player();
+        if (p == null) {
+            return Collections.emptyList();
+        }
+        List<EffectInfo> out = new ArrayList<>();
+        for (StatusEffectInstance e : p.getStatusEffectInstances()) {
+            StatusEffect effect = StatusEffect.STATUS_EFFECTS[e.getEffectId()];
+            int icon = effect != null && effect.hasIcon() ? effect.getIconLevel() : -1;
+            out.add(
+                    new EffectInfo(
+                            I18n.translate(e.getTranslationKey()),
+                            e.getAmplifier(),
+                            e.getDuration(),
+                            icon));
+        }
+        return out;
+    }
+
+    @Override
+    public String language() {
+        return mc().options == null ? "pt_BR" : mc().options.language;
+    }
+
+    @Override
+    public boolean isKeyDown(int key) {
+        if (key < 0) {
+            return isMouseDown(key + 100);
+        }
+        return key > 0
+                && key < Keyboard.KEYBOARD_SIZE
+                && Keyboard.isCreated()
+                && Keyboard.isKeyDown(key);
+    }
+
+    @Override
+    public String keyLabel(int key) {
+        if (key < 0) {
+            return "M" + (key + 101);
+        }
+        String name = Keyboard.getKeyName(key);
+        return name == null ? "?" : name;
+    }
+
+    @Override
+    public String clipboard() {
+        return Screen.getClipboard();
+    }
+
+    @Override
+    public void setClipboard(String text) {
+        Screen.setClipboard(text);
+    }
+
+    @Override
+    public void log(String level, String message) {
+        switch (level) {
+            case "ERROR":
+                LOG.error(message);
+                break;
+            case "WARN":
+                LOG.warn(message);
+                break;
+            default:
+                LOG.info(message);
+        }
+    }
+
+    @Override
+    public void notify(String text) {
+        if (mc().inGameHud != null) {
+            mc().inGameHud.getChatHud().addMessage(new LiteralText("§c[Rixs Client]§r " + text));
+        }
+    }
+}

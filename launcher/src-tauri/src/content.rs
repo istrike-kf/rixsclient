@@ -270,7 +270,7 @@ pub fn optifine_find() -> Vec<OptiFineJar> {
     optifine::find_in(&optifine::download_dirs())
 }
 
-/// Instala o OptiFine encontrado num perfil (o perfil vira "vanilla + OptiFine").
+/// Instala o OptiFine encontrado num perfil (no perfil Rixs, junto com o Rixs Client).
 #[tauri::command]
 pub async fn optifine_install(
     state: State<'_, AppState>,
@@ -282,9 +282,6 @@ pub async fn optifine_install(
         return Err("Arquivo do OptiFine não encontrado na pasta Downloads.".into());
     }
     let mut profile = state.profiles.get(&profile_id).map_err(err)?;
-    if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
-        return Err("O OptiFine não funciona junto com o Rixs Client na 1.8.9. Crie um perfil vanilla para usar o OptiFine.".into());
-    }
     // Garante a 1.8.9 e o Java 8 antes de preparar o OptiFine.
     let installer =
         rixs_core::install::Installer::new(state.dirs.clone(), DownloadOptions::default());
@@ -292,7 +289,10 @@ pub async fn optifine_install(
     optifine::install(&jar, &state.dirs, &base.java)
         .await
         .map_err(err)?;
-    profile.loader = "optifine".into();
+    // No perfil Rixs, o OptiFine roda junto com o mod; nos outros, o perfil vira vanilla + OptiFine.
+    if profile.kind != rixs_core::profiles::ProfileKind::Rixs {
+        profile.loader = "optifine".into();
+    }
     profile.loader_version = Some(jar.version);
     state.profiles.save(&profile).map_err(err)?;
     Ok(profile)

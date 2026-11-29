@@ -11,19 +11,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
-    @Inject(method = "tick", at = @At("HEAD"))
+    /** O jogo terminou de iniciar: liga o Rixs Client. */
+    @Inject(method = "initializeGame()V", at = @At("TAIL"))
+    private void rixs$init(CallbackInfo ci) {
+        dev.rixsclient.mc189.RixsClientMod.init();
+    }
+
+    @Inject(method = "tick()V", at = @At("HEAD"))
     private void rixs$tickStart(CallbackInfo ci) {
         Hooks.tick(true);
     }
 
-    @Inject(method = "tick", at = @At("TAIL"))
+    @Inject(method = "tick()V", at = @At("TAIL"))
     private void rixs$tickEnd(CallbackInfo ci) {
         Hooks.tick(false);
     }
 
     /** A rodinha do mouse pode ser usada por um módulo (ex.: ajustar o Zoom). */
     @Redirect(
-            method = "tick",
+            method = "tick()V",
             at =
                     @At(
                             value = "INVOKE",

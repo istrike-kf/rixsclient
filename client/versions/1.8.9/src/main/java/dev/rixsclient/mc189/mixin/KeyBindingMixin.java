@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Toda tecla e botão do mouse durante o jogo passa por aqui. Só lemos; nada é alterado. */
 @Mixin(KeyBinding.class)
 public abstract class KeyBindingMixin {
-    @Inject(method = "setKeyPressed", at = @At("HEAD"))
+    @Inject(method = "setKeyPressed(IZ)V", at = @At("HEAD"))
     private static void rixs$onKey(int code, boolean pressed, CallbackInfo ci) {
         Hooks.key(code, pressed);
     }

@@ -13,7 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Entity Culling: entidades atrás de paredes não são desenhadas. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
-    @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
+    @Inject(
+            method =
+                    "shouldRender(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/CameraView;DDD)Z",
+            at = @At("RETURN"),
+            cancellable = true)
     private void rixs$cull(
             Entity entity,
             CameraView view,

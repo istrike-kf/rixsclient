@@ -143,6 +143,21 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
         })
     };
     let version_id = match profile.effective_loader() {
+        "rixs" => {
+            let optifine = profile.loader_version.clone().ok_or(
+                "O OptiFine é obrigatório no perfil Rixs. Abra o perfil e instale o OptiFine.",
+            )?;
+            let bundled = app
+                .path()
+                .resource_dir()
+                .ok()
+                .map(|d| d.join("resources").join("rixsclient-1.8.9.jar"));
+            let mod_jar = rixs_mod_jar(&state.dirs, bundled)
+                .await
+                .ok_or("O mod do Rixs Client não foi encontrado. Reinstale o launcher.")?;
+            rixs_mods::rixs_client::ensure_installed(&state.dirs, &mod_jar, Some(&optifine))
+                .map_err(|e| e.to_string())?
+        }
         "legacy-fabric" => rixs_mods::legacy_fabric::ensure_installed(
             &rixs_core::http::client(),
             &state.dirs,
@@ -182,14 +197,8 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     set_phase(app, PlayPhase::Launching);
     let game_dir = state.profiles.game_dir(&profile.id);
     if profile.kind == rixs_core::profiles::ProfileKind::Rixs {
-        let bundled = app
-            .path()
-            .resource_dir()
-            .ok()
-            .map(|d| d.join("resources").join("rixsclient-1.8.9.jar"));
-        sync_rixs_mod(&state.dirs, &game_dir, bundled)
-            .await
-            .map_err(|e| e.to_string())?;
+        // O mod agora vai pelo LaunchWrapper; um jar antigo do Fabric na pasta mods sobraria.
+        let _ = std::fs::remove_file(game_dir.join("mods").join("rixsclient.jar"));
     }
     write_wardrobe(&state, &settings, &game_dir, session.user_type == "legacy")
         .map_err(|e| e.to_string())?;
@@ -315,20 +324,17 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
 }
 
 /// Coloca o mod do Rixs Client (de `rixsclient/builds/`) na pasta `mods` do perfil.
-async fn sync_rixs_mod(
+async fn rixs_mod_jar(
     dirs: &rixs_core::paths::DataDirs,
-    game_dir: &std::path::Path,
     bundled: Option<std::path::PathBuf>,
-) -> std::io::Result<()> {
+) -> Option<std::path::PathBuf> {
     let local = dirs.rixs_builds().join("rixsclient-1.8.9.jar");
-    let downloaded = dirs
-        .rixs_builds()
-        .join("release")
-        .join("rixsclient-1.8.9.jar");
-    // Build local (desenvolvimento) tem prioridade; senão, a última release verificada.
-    let src = if local.is_file() {
-        local
-    } else if let Some(key) = rixs_core::release::public_key() {
+    // Build local (desenvolvimento) tem prioridade.
+    if local.is_file() {
+        return Some(local);
+    }
+    if let Some(key) = rixs_core::release::public_key() {
+        let downloaded = dirs.rixs_builds().join("release").join("rixsclient-1.8.9.jar");
         match rixs_core::release::ensure_mod(
             &rixs_core::http::client(),
             rixs_core::release::LATEST_URL,
@@ -342,27 +348,12 @@ async fn sync_rixs_mod(
             // Sem internet: segue com a cópia já verificada antes, se houver.
             Err(e) => tracing::warn!("não foi possível atualizar o mod: {e}"),
         }
-        downloaded
-    } else {
-        local
-    };
-    // Sem build local e sem release verificada: o mod que veio no instalador.
-    let src = match bundled {
-        Some(b) if !src.is_file() && b.is_file() => b,
-        _ => src,
-    };
-    if !src.is_file() {
-        tracing::warn!("mod do Rixs Client não encontrado em {}", src.display());
-        return Ok(());
+        if downloaded.is_file() {
+            return Some(downloaded);
+        }
     }
-    let mods = game_dir.join("mods");
-    std::fs::create_dir_all(&mods)?;
-    let dest = mods.join("rixsclient.jar");
-    let same = std::fs::read(&dest).ok() == std::fs::read(&src).ok();
-    if !same {
-        std::fs::copy(&src, &dest)?;
-    }
-    Ok(())
+    // O mod que veio no instalador.
+    bundled.filter(|b| b.is_file())
 }
 
 /// Grava as escolhas do Armário para o mod ler (`config/rixsclient/launcher.json`).

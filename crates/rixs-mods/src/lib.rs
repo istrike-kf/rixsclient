@@ -2,6 +2,7 @@
 //!
 //! - [`legacy_fabric`]: instala o Legacy Fabric (base dos mods do Rixs Client).
 //! - [`optifine`]: fluxo guiado do OptiFine (o usuário baixa; nunca redistribuímos).
+//! - [`rixs_client`]: versão do perfil Rixs (LaunchWrapper + OptiFine + mod do Rixs Client).
 //! - [`modrinth`]: busca, versões, dependências e identificação por hash.
 //! - [`content`]: mods e resource packs de cada perfil.
 //! - [`mrpack`]: importação de modpacks do Modrinth.
@@ -11,6 +12,7 @@ pub mod legacy_fabric;
 pub mod modrinth;
 pub mod mrpack;
 pub mod optifine;
+pub mod rixs_client;
 #[cfg(test)]
 pub(crate) mod test_server;
 

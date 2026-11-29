@@ -217,7 +217,7 @@
   "loader.vanilla": "Vanilla",
   "loader.legacy-fabric": "Legacy Fabric (mods)",
   "loader.optifine": "OptiFine",
-  "loader.rixsHint": "Rixs Client always uses Legacy Fabric.",
+  "loader.rixsHint": "Rixs Client runs together with OptiFine, which is required: download it once from the official site and install it below.",
   "optifine.title": "Install OptiFine",
   "optifine.why": "OptiFine's license doesn't let us distribute the file. You download it from the official site and the launcher installs it.",
   "optifine.step1": "1. Open the site and download OptiFine 1.8.9 (HD U M5).",
@@ -527,5 +527,6 @@
   "wardrobe.hat.coroa": "Crown",
   "wardrobe.wing.none": "No wings",
   "wardrobe.wing.rixs": "Rixs",
-  "wardrobe.wing.anjo": "Angel"
+  "wardrobe.wing.anjo": "Angel",
+  "loader.rixs": "Rixs Client + OptiFine"
 }

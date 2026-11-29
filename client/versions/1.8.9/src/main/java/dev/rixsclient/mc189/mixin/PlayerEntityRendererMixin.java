@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerEntityRendererMixin {
     @Inject(
             method = "<init>(Lnet/minecraft/client/render/entity/EntityRenderDispatcher;Z)V",
-            at = @At("TAIL"))
+            at = @At("RETURN"))
     private void rixs$cosmetics(EntityRenderDispatcher dispatcher, boolean slim, CallbackInfo ci) {
         ((LivingEntityRendererAccessor) this)
                 .rixs$features()

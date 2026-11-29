@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Desligar as texturas animadas (desempenho em PC fraco). */
 @Mixin(SpriteAtlasTexture.class)
 public abstract class SpriteAtlasTextureMixin {
-    @Inject(method = "update", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "update()V", at = @At("HEAD"), cancellable = true)
     private void rixs$animations(CallbackInfo ci) {
         if (!Hooks.textureAnimations()) {
             ci.cancel();

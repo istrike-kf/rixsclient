@@ -86,7 +86,7 @@ function ProfileEditor({ initial, onClose }: { initial: Profile; onClose: () => 
       </Field>
       <Field label={t("loader.label")} hint={p.kind === "rixs" ? t("loader.rixsHint") : undefined}>
         {p.kind === "rixs" ? (
-          <input className={inputClass} value={t("loader.legacy-fabric")} disabled />
+          <input className={inputClass} value={t("loader.rixs")} disabled />
         ) : (
           <Segmented
             label={t("loader.label")}
@@ -101,7 +101,7 @@ function ProfileEditor({ initial, onClose }: { initial: Profile; onClose: () => 
           />
         )}
       </Field>
-      {p.kind !== "rixs" && p.loader === "optifine" && (
+      {(p.kind === "rixs" || p.loader === "optifine") && (
         <OptiFineFlow
           profile={p}
           onInstalled={(updated) => {

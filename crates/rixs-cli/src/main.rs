@@ -74,9 +74,12 @@ enum Command {
         /// Só mostra o comando, sem abrir o jogo.
         #[arg(long)]
         dry_run: bool,
-        /// Loader: vanilla ou legacy-fabric (só 1.8.9).
+        /// Loader: vanilla, legacy-fabric ou rixs (Rixs Client pelo LaunchWrapper; só 1.8.9).
         #[arg(long, default_value = "vanilla")]
         loader: String,
+        /// Com `--loader rixs`: versão do OptiFine já instalada (ex.: HD_U_M5).
+        #[arg(long)]
+        optifine: Option<String>,
     },
     /// Mostra os Javas encontrados no computador.
     Java,
@@ -97,6 +100,11 @@ enum Command {
     Mods {
         #[command(subcommand)]
         action: ModsAction,
+    },
+    /// Prepara um OptiFine 1.8.9 baixado do site oficial (para usar com `launch --optifine`).
+    Optifine {
+        /// Arquivo `OptiFine_1.8.9_HD_U_M5.jar`.
+        jar: PathBuf,
     },
     /// Ferramentas de release (usadas pelo CI).
     Release {
@@ -334,6 +342,26 @@ async fn run(cli: Cli) -> Result<(), String> {
             eprintln!("✔ Conectado como {} (conta Microsoft).", a.name);
         }
         Command::Release { action } => release(action)?,
+        Command::Optifine { jar } => {
+            let name = jar
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let version = rixs_mods::optifine::parse_file_name(&name)
+                .ok_or("o nome do arquivo precisa ser OptiFine_1.8.9_<versão>.jar")?;
+            let base = install(&dirs, "1.8.9", VerifyMode::Fast).await?;
+            rixs_mods::optifine::install(
+                &rixs_mods::optifine::OptiFineJar {
+                    path: jar.clone(),
+                    version: version.clone(),
+                },
+                &dirs,
+                &base.java,
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+            eprintln!("✔ OptiFine {version} pronto. Use: rixs launch --loader rixs --optifine {version}");
+        }
         Command::Mods { action } => {
             use rixs_mods::content::ContentManager;
             use rixs_mods::modrinth::{Modrinth, ProjectKind, SearchQuery, SortBy};
@@ -410,6 +438,7 @@ async fn run(cli: Cli) -> Result<(), String> {
             game_dir,
             dry_run,
             loader,
+            optifine,
         } => {
             let session = match (offline, account) {
                 (Some(nick), _) => {
@@ -442,9 +471,15 @@ async fn run(cli: Cli) -> Result<(), String> {
                     .map_err(|e| e.to_string())?
                 }
                 "legacy-fabric" => return Err("o Legacy Fabric aqui é só para a 1.8.9".into()),
+                "rixs" if version == "1.8.9" => rixs_mods::rixs_client::ensure_installed(
+                    &dirs,
+                    &dirs.rixs_builds().join("rixsclient-1.8.9.jar"),
+                    optifine.as_deref(),
+                )
+                .map_err(|e| e.to_string())?,
                 other => {
                     return Err(format!(
-                        "loader desconhecido: {other} (use vanilla ou legacy-fabric)"
+                        "loader desconhecido: {other} (use vanilla, legacy-fabric ou rixs)"
                     ));
                 }
             };

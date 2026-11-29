@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     /** Campo de visão do mundo (não da mão): o Zoom divide aqui. */
-    @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getFov(FZ)F", at = @At("RETURN"), cancellable = true)
     private void rixs$fov(float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {
         if (changingFov) {
             cir.setReturnValue(Hooks.fov(cir.getReturnValueF()));

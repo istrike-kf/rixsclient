@@ -30,7 +30,8 @@ pub struct Profile {
     pub name: String,
     pub kind: ProfileKind,
     pub minecraft_version: String,
-    /// `vanilla`, `legacy-fabric` ou `optifine`. Perfis do Rixs Client usam sempre `legacy-fabric`.
+    /// `vanilla`, `legacy-fabric` ou `optifine`. Perfis do Rixs Client usam sempre `rixs`
+    /// (LaunchWrapper + OptiFine + mod), com a versão do OptiFine em `loader_version`.
     pub loader: String,
     /// Versão do loader (Legacy Fabric) ou do OptiFine (`HD_U_M5`). `None` = a estável mais nova.
     pub loader_version: Option<String>,
@@ -60,7 +61,7 @@ impl Profile {
     #[must_use]
     pub fn effective_loader(&self) -> &str {
         if self.kind == ProfileKind::Rixs {
-            "legacy-fabric"
+            "rixs"
         } else {
             &self.loader
         }

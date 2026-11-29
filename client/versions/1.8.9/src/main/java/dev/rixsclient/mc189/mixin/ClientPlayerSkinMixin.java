@@ -24,14 +24,17 @@ public abstract class ClientPlayerSkinMixin {
         }
     }
 
-    @Inject(method = "canRenderCapeTexture", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canRenderCapeTexture()Z", at = @At("HEAD"), cancellable = true)
     private void rixs$canCape(CallbackInfoReturnable<Boolean> cir) {
         if (Hooks.cape(this) != null) {
             cir.setReturnValue(true);
         }
     }
 
-    @Inject(method = "getCapeId", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method = "getCapeId()Lnet/minecraft/util/Identifier;",
+            at = @At("HEAD"),
+            cancellable = true)
     private void rixs$skin(CallbackInfoReturnable<Identifier> cir) {
         Identifier id = Hooks.skin(this);
         if (id != null) {
@@ -39,14 +42,14 @@ public abstract class ClientPlayerSkinMixin {
         }
     }
 
-    @Inject(method = "hasSkinTexture", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "hasSkinTexture()Z", at = @At("HEAD"), cancellable = true)
     private void rixs$hasSkin(CallbackInfoReturnable<Boolean> cir) {
         if (Hooks.skin(this) != null) {
             cir.setReturnValue(true);
         }
     }
 
-    @Inject(method = "getModel", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getModel()Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     private void rixs$model(CallbackInfoReturnable<String> cir) {
         String model = Hooks.skinModel(this);
         if (model != null) {

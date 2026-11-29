@@ -1,36 +1,39 @@
 package dev.rixsclient.mc189;
 
 import dev.rixsclient.common.core.RixsCore;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
+import java.io.File;
 import net.minecraft.client.MinecraftClient;
 
-/** Ponto de entrada do Rixs Client na 1.8.9. */
-public final class RixsClientMod implements ClientModInitializer {
+/**
+ * Ponto de entrada do Rixs Client na 1.8.9. Roda pelo LaunchWrapper (junto com o OptiFine): o Mixin
+ * chama {@link #init()} quando o jogo termina de iniciar.
+ */
+public final class RixsClientMod {
     private static RixsCore core;
+
+    private RixsClientMod() {}
 
     /** Núcleo do client (nulo até o jogo terminar de iniciar). */
     public static RixsCore core() {
         return core;
     }
 
-    @Override
-    public void onInitializeClient() {
+    public static void init() {
+        if (core != null) {
+            return;
+        }
+        MinecraftClient mc = MinecraftClient.getInstance();
+        File config = new File(new File(mc.runDirectory, "config"), "rixsclient");
         McGame game = new McGame();
         core =
                 new RixsCore(
                         game,
-                        FabricLoader.getInstance().getConfigDir().resolve("rixsclient"),
+                        config.toPath(),
                         ui -> MinecraftClient.getInstance().setScreen(new RixsScreen(core, ui)));
-        String version =
-                FabricLoader.getInstance()
-                        .getModContainer("rixsclient")
-                        .map(c -> c.getMetadata().getVersion().getFriendlyString())
-                        .orElse("dev");
         core.startIpc(
                 System.getenv("RIXSCLIENT_IPC_PATH"),
                 System.getenv("RIXSCLIENT_IPC_SECRET"),
-                version,
+                ModVersion.get(),
                 "1.8.9");
     }
 }

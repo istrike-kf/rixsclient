@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class WorldTimeMixin {
     @Shadow @Final public boolean isClient;
 
-    @Inject(method = "getTimeOfDay", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getTimeOfDay()J", at = @At("HEAD"), cancellable = true)
     private void rixs$time(CallbackInfoReturnable<Long> cir) {
         if (isClient) {
             long t = Hooks.fixedTime();
@@ -24,14 +24,14 @@ public abstract class WorldTimeMixin {
         }
     }
 
-    @Inject(method = "getRainGradient", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getRainGradient(F)F", at = @At("HEAD"), cancellable = true)
     private void rixs$rain(float delta, CallbackInfoReturnable<Float> cir) {
         if (isClient && Hooks.clearWeather()) {
             cir.setReturnValue(0f);
         }
     }
 
-    @Inject(method = "getThunderGradient", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getThunderGradient(F)F", at = @At("HEAD"), cancellable = true)
     private void rixs$thunder(float delta, CallbackInfoReturnable<Float> cir) {
         if (isClient && Hooks.clearWeather()) {
             cir.setReturnValue(0f);

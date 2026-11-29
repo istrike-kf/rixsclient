@@ -75,7 +75,9 @@ pub fn version_id(version: &str) -> String {
     format!("{MC}-OptiFine_{version}")
 }
 
-fn library_name(version: &str) -> String {
+/// Coordenada Maven do jar do OptiFine já preparado.
+#[must_use]
+pub fn library_name(version: &str) -> String {
     format!("optifine:OptiFine:{MC}_{version}")
 }
 

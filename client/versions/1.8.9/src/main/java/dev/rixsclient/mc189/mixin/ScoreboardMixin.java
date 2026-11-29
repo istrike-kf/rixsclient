@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Módulo Scoreboard: esconder tudo ou só os números vermelhos. */
 @Mixin(InGameHud.class)
 public abstract class ScoreboardMixin {
-    @Inject(method = "renderScoreboardObjective", at = @At("HEAD"), cancellable = true)
+    @Inject(
+            method =
+                    "renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/util/Window;)V",
+            at = @At("HEAD"),
+            cancellable = true)
     private void rixs$hide(ScoreboardObjective objective, Window window, CallbackInfo ci) {
         if (Hooks.scoreboardHidden()) {
             ci.cancel();
@@ -23,7 +27,8 @@ public abstract class ScoreboardMixin {
 
     /** O segundo texto desenhado em cada linha é o número (à direita). */
     @Redirect(
-            method = "renderScoreboardObjective",
+            method =
+                    "renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/util/Window;)V",
             at =
                     @At(
                             value = "INVOKE",

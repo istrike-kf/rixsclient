@@ -1,4 +1,6 @@
-// Mod "rixsclient" para o Minecraft 1.8.9 (Legacy Fabric + Mixin).
+// Mod "rixsclient" para o Minecraft 1.8.9. O código usa os nomes do Yarn (via Legacy Looming), mas o
+// jar final sai com os nomes originais do jogo ("official") e roda pelo LaunchWrapper, junto com o
+// OptiFine e o Mixin 0.7 (que vai dentro do jar).
 // Escrito em Groovy porque a extensão `legacy` do Legacy Looming é pensada para Groovy.
 plugins {
     id "net.fabricmc.fabric-loom-remap" version "1.16.1"
@@ -12,6 +14,12 @@ base {
 repositories {
     maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
     mavenCentral()
+    maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
+    maven { url = "https://libraries.minecraft.net/" }
+}
+
+configurations {
+    bundled
 }
 
 dependencies {
@@ -22,7 +30,43 @@ dependencies {
     // Lógica do client (sem Minecraft) vai dentro do jar do mod.
     implementation project(":common")
     implementation project(":render-api")
+
+    // Mixin para o LaunchWrapper (a mesma usada pelos mods de 1.8.9) e o ASM que ela precisa.
+    bundled("org.spongepowered:mixin:0.7.11-SNAPSHOT") { transitive = false }
+    bundled "org.ow2.asm:asm-debug-all:5.2"
+    compileOnly("net.minecraft:launchwrapper:1.12") { transitive = false }
 }
+
+loom {
+    mixin {
+        // O tiny-remapper troca os nomes direto nas anotações dos Mixins (sem refmap).
+        useLegacyMixinAp = false
+    }
+}
+
+remapJar {
+    targetNamespace = "official"
+    archiveClassifier = "official"
+}
+
+// Jar final: o mod com nomes originais + Mixin + ASM.
+tasks.register("bundleJar", Jar) {
+    dependsOn remapJar
+    archiveFileName = "rixsclient-1.8.9-${project.version}.jar"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(zipTree(remapJar.archiveFile))
+    from({ configurations.bundled.collect { zipTree(it) } }) {
+        exclude "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/MANIFEST.MF", "module-info.class"
+    }
+    manifest {
+        attributes(
+                "TweakClass": "org.spongepowered.asm.launch.MixinTweaker",
+                "MixinConfigs": "rixsclient.mixins.json",
+                "Implementation-Version": project.version)
+    }
+}
+assemble.dependsOn bundleJar
 
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
@@ -36,7 +80,7 @@ tasks.withType(JavaCompile).configureEach {
 
 processResources {
     inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
+    filesMatching(["fabric.mod.json", "assets/rixsclient/version.txt"]) {
         expand "version": project.version
     }
     // As traduções são as mesmas do launcher (shared/i18n).

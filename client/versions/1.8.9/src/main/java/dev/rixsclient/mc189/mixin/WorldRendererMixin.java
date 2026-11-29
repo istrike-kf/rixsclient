@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(WorldRenderer.class)
 public abstract class WorldRendererMixin {
     @Redirect(
-            method = "drawBlockOutline",
+            method =
+                    "drawBlockOutline(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/hit/BlockHitResult;IF)V",
             at =
                     @At(
                             value = "INVOKE",
@@ -27,7 +28,8 @@ public abstract class WorldRendererMixin {
     }
 
     @Redirect(
-            method = "drawBlockOutline",
+            method =
+                    "drawBlockOutline(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/hit/BlockHitResult;IF)V",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glLineWidth(F)V"))
     private void rixs$width(float width) {
         GL11.glLineWidth(Hooks.outlineWidth(width));

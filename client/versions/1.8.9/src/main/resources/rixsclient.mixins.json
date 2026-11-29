@@ -1,9 +1,12 @@
 {
   "required": true,
-  "minVersion": "0.8",
+  "minVersion": "0.7.10",
   "package": "dev.rixsclient.mc189.mixin",
   "compatibilityLevel": "JAVA_8",
-  "client": [
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
     "ChatHudMixin",
     "ClientPlayerEntityMixin",
     "ClientPlayerSkinMixin",
@@ -25,8 +28,5 @@
     "TitleScreenSwapMixin",
     "WorldRendererMixin",
     "WorldTimeMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+  ]
 }

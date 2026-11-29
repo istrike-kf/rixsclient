@@ -72,7 +72,7 @@ public final class MainMenuScreen extends UiScreen {
                         .bounds(x, y + 26, BW, 22));
         float is = 22;
         float gap = 6;
-        float rowW = is * 3 + gap * 2;
+        float rowW = is * 2 + gap;
         float ix = width / 2 - rowW / 2;
         float iy = y + 56;
         widgets.add(
@@ -80,13 +80,9 @@ public final class MainMenuScreen extends UiScreen {
                         .enter(opened, base + 180)
                         .bounds(ix, iy, is, is));
         widgets.add(
-                new IconButton("mods", () -> t("mainmenu.mods"), core::openMenu)
-                        .enter(opened, base + 230)
-                        .bounds(ix + is + gap, iy, is, is));
-        widgets.add(
                 new IconButton("power", () -> t("mainmenu.quit"), actions::quit)
-                        .enter(opened, base + 280)
-                        .bounds(ix + (is + gap) * 2, iy, is, is));
+                        .enter(opened, base + 240)
+                        .bounds(ix + is + gap, iy, is, is));
     }
 
     @Override

@@ -124,7 +124,7 @@ public final class ExtraModules {
                 return new ArrayList<>();
             }
             List<String> l = new ArrayList<>();
-            l.add(game.serverAddress());
+            l.add(QolModules.Streamer.on() ? ctx.t("streamer.hidden") : game.serverAddress());
             l.add(ctx.t("module.server.players", "n", game.onlinePlayers()));
             return l;
         }

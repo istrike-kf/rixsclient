@@ -17,6 +17,9 @@ public final class Hooks {
 
     public static void tick(boolean pre) {
         post(new Events.ClientTick(pre));
+        if (pre && RixsClientMod.core() != null) {
+            syncHitboxes();
+        }
     }
 
     public static void renderHud(float partialTicks) {
@@ -174,6 +177,22 @@ public final class Hooks {
     public static boolean chatReceived(
             net.minecraft.client.gui.hud.ChatHud hud, net.minecraft.text.Text text) {
         post(new Events.ChatReceive(text.asUnformattedString()));
+        if (dev.rixsclient.common.modules.QolModules.Streamer.on()
+                && MinecraftClient.getInstance().player != null) {
+            String nick = MinecraftClient.getInstance().getSession().getUsername();
+            String formatted = text.asFormattedString();
+            String hidden =
+                    dev.rixsclient.common.modules.QolModules.Streamer.hideName(formatted, nick);
+            if (!hidden.equals(formatted)) {
+                text = new net.minecraft.text.LiteralText(hidden);
+                dev.rixsclient.common.modules.WorldModules.Chat c =
+                        module("chat", dev.rixsclient.common.modules.WorldModules.Chat.class);
+                if (c == null) {
+                    hud.addMessage(text, 0);
+                    return true;
+                }
+            }
+        }
         dev.rixsclient.common.modules.WorldModules.Chat chat =
                 module("chat", dev.rixsclient.common.modules.WorldModules.Chat.class);
         if (chat == null) {
@@ -424,5 +443,102 @@ public final class Hooks {
                     cx - 70, cy + 28, 140 * Math.min(100, percent) / 100f, 3, 1, 0xFFFF2D55);
         }
         dev.rixsclient.common.ui.Fx.letterbox(r, width, height, 1, 20);
+    }
+
+    // ------------------------------------------------------------ mais mods
+
+    public static dev.rixsclient.common.modules.QolModules.Freelook freelook() {
+        dev.rixsclient.common.modules.QolModules.Freelook f =
+                module("freelook", dev.rixsclient.common.modules.QolModules.Freelook.class);
+        return f != null && f.active() ? f : null;
+    }
+
+    /** Movimento do mouse: com o Freelook ativo, gira só a câmera. */
+    public static boolean freelookTurn(Object entity, float dYaw, float dPitch) {
+        if (entity != MinecraftClient.getInstance().player) {
+            return false;
+        }
+        dev.rixsclient.common.modules.QolModules.Freelook f = freelook();
+        if (f == null) {
+            return false;
+        }
+        f.turn(dYaw * 0.15f, -dPitch * 0.15f);
+        return true;
+    }
+
+    private static boolean lastHitboxes;
+
+    /** Liga/desliga as hitboxes do jogo conforme o módulo (só quando muda). */
+    public static void syncHitboxes() {
+        boolean want = module("hitboxes", dev.rixsclient.common.module.Module.class) != null;
+        if (want != lastHitboxes) {
+            lastHitboxes = want;
+            MinecraftClient.getInstance().getEntityRenderManager().setRenderHitboxes(want);
+        }
+    }
+
+    public static boolean hideBossBar() {
+        return module("bossbar", dev.rixsclient.common.module.Module.class) != null;
+    }
+
+    public static boolean noHurtCam() {
+        return module("nohurtcam", dev.rixsclient.common.module.Module.class) != null;
+    }
+
+    public static boolean fixedFov() {
+        return module("fixedfov", dev.rixsclient.common.module.Module.class) != null;
+    }
+
+    public static int glintColor(int vanilla) {
+        dev.rixsclient.common.modules.QolModules.GlintColor g =
+                module("glintcolor", dev.rixsclient.common.modules.QolModules.GlintColor.class);
+        return g == null ? vanilla : g.argb(System.currentTimeMillis());
+    }
+
+    /** Ping em número no Tab. Devolve false para deixar as barrinhas. */
+    public static boolean pingTab(int width, int x, int y, int latency) {
+        if (module("pingtab", dev.rixsclient.common.module.Module.class) == null) {
+            return false;
+        }
+        String text = latency + "ms";
+        float w = McRenderer.INSTANCE.textWidth(text);
+        int color = dev.rixsclient.common.modules.QolModules.PingTab.color(latency);
+        McRenderer.INSTANCE.push();
+        McRenderer.INSTANCE.translate(x + width - 1 - w * 0.75f, y + 1.5f);
+        McRenderer.INSTANCE.scale(0.75f);
+        McRenderer.INSTANCE.drawText(text, 0, 0, color, true);
+        McRenderer.INSTANCE.pop();
+        return true;
+    }
+
+    /** Durabilidade sobre o item da hotbar. */
+    public static void durability(int slot, int x, int y) {
+        dev.rixsclient.common.modules.QolModules.Durability d =
+                module("durability", dev.rixsclient.common.modules.QolModules.Durability.class);
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (d == null || mc.player == null) {
+            return;
+        }
+        net.minecraft.item.ItemStack stack = mc.player.inventory.main[slot];
+        if (stack == null || !stack.isDamageable()) {
+            return;
+        }
+        String text = d.text(stack.getDamage(), stack.getMaxDamage());
+        if (text == null) {
+            return;
+        }
+        int color =
+                dev.rixsclient.common.modules.QolModules.Durability.color(
+                        stack.getDamage(), stack.getMaxDamage());
+        float w = McRenderer.INSTANCE.textWidth(text) * 0.6f;
+        McRenderer.INSTANCE.push();
+        McRenderer.INSTANCE.translate(x + 8 - w / 2, y - 5);
+        McRenderer.INSTANCE.scale(0.6f);
+        McRenderer.INSTANCE.drawText(text, 0, 0, color, true);
+        McRenderer.INSTANCE.pop();
+    }
+
+    public static dev.rixsclient.common.modules.QolModules.Waypoints waypoints() {
+        return module("waypoints", dev.rixsclient.common.modules.QolModules.Waypoints.class);
     }
 }

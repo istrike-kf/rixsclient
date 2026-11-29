@@ -258,4 +258,22 @@ public final class FakeGame implements Game {
     public void setPerspective(int perspective) {
         perspectiveValue = perspective;
     }
+
+    public float pitchValue;
+    public boolean deadValue;
+
+    @Override
+    public float pitch() {
+        return pitchValue;
+    }
+
+    @Override
+    public String worldKey() {
+        return inWorld ? (server != null ? server : "sp:Mundo") : null;
+    }
+
+    @Override
+    public boolean dead() {
+        return deadValue;
+    }
 }

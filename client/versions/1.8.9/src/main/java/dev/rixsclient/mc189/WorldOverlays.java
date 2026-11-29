@@ -13,6 +13,82 @@ public final class WorldOverlays {
     private WorldOverlays() {}
 
     public static void render(float tickDelta) {
+        // Sem a névoa do jogo (debaixo d'água ela apagaria os marcadores); depois volta como
+        // estava.
+        boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
+        GlStateManager.disableFog();
+        renderWaypoints(tickDelta);
+        renderChunkBorders(tickDelta);
+        if (fog) {
+            GlStateManager.enableFog();
+        }
+    }
+
+    /** Feixe e etiqueta (nome e distância) de cada waypoint do mundo atual. */
+    private static void renderWaypoints(float tickDelta) {
+        dev.rixsclient.common.modules.QolModules.Waypoints wp = Hooks.waypoints();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        Entity cam = mc.getCameraEntity();
+        if (wp == null || cam == null || mc.world == null) {
+            return;
+        }
+        java.util.List<dev.rixsclient.common.modules.QolModules.Waypoints.Point> points = wp.here();
+        if (points.isEmpty()) {
+            return;
+        }
+        double camX = cam.prevTickX + (cam.x - cam.prevTickX) * tickDelta;
+        double camY = cam.prevTickY + (cam.y - cam.prevTickY) * tickDelta;
+        double camZ = cam.prevTickZ + (cam.z - cam.prevTickZ) * tickDelta;
+        int argb = wp.argb(System.currentTimeMillis());
+        float r = ((argb >> 16) & 0xFF) / 255f;
+        float g = ((argb >> 8) & 0xFF) / 255f;
+        float b = (argb & 0xFF) / 255f;
+        net.minecraft.client.render.entity.EntityRenderDispatcher erd = mc.getEntityRenderManager();
+        for (dev.rixsclient.common.modules.QolModules.Waypoints.Point p : points) {
+            double dx = p.x + 0.5 - camX;
+            double dy = p.y - camY;
+            double dz = p.z + 0.5 - camZ;
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            // Longe demais: traz para perto (mesma direção) para continuar visível.
+            double max = 48;
+            double k = dist > max ? max / dist : 1;
+            double x = dx * k;
+            double y = dy * k;
+            double z = dz * k;
+            GlStateManager.pushMatrix();
+            GlStateManager.disableTexture();
+            GlStateManager.disableLighting();
+            GlStateManager.disableDepthTest();
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GL11.glLineWidth(3.0f);
+            Tessellator tes = Tessellator.getInstance();
+            BufferBuilder buf = tes.getBuffer();
+            buf.begin(GL11.GL_LINES, VertexFormats.POSITION_COLOR);
+            buf.vertex(x, y, z).color(r, g, b, 0.9f).next();
+            buf.vertex(x, y + 40 * k, z).color(r, g, b, 0f).next();
+            tes.draw();
+            GL11.glLineWidth(1.0f);
+            GlStateManager.enableTexture();
+            // Etiqueta virada para a câmera.
+            GlStateManager.translate(x, y + 1.6 * Math.max(k, 0.4), z);
+            GlStateManager.rotate(-erd.yaw, 0f, 1f, 0f);
+            GlStateManager.rotate(erd.pitch, 1f, 0f, 0f);
+            float scale = (float) (0.025 * Math.max(1, Math.min(dist, max) / 8));
+            GlStateManager.scale(-scale, -scale, scale);
+            String label = p.name + "  " + Math.round(dist) + "m";
+            int w = mc.textRenderer.getStringWidth(label);
+            net.minecraft.client.gui.DrawableHelper.fill(-w / 2 - 3, -3, w / 2 + 3, 10, 0x99000000);
+            net.minecraft.client.gui.DrawableHelper.fill(
+                    -w / 2 - 3, 10, w / 2 + 3, 11, argb | 0xFF000000);
+            mc.textRenderer.draw(label, -w / 2, 0, 0xFFFFFFFF, false);
+            GlStateManager.enableDepthTest();
+            GlStateManager.disableBlend();
+            GlStateManager.popMatrix();
+        }
+    }
+
+    private static void renderChunkBorders(float tickDelta) {
         int argb = Hooks.chunkBorders();
         MinecraftClient mc = MinecraftClient.getInstance();
         Entity cam = mc.getCameraEntity();

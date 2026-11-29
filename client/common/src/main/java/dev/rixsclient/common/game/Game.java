@@ -125,4 +125,13 @@ public interface Game {
     int perspective();
 
     void setPerspective(int perspective);
+
+    /** Inclinação da câmera (-90 a 90). */
+    float pitch();
+
+    /** Identifica o mundo atual (servidor ou "sp:" + nome do mundo); nulo fora de um mundo. */
+    String worldKey();
+
+    /** O jogador local está morto? */
+    boolean dead();
 }

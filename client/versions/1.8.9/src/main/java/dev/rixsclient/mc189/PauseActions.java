@@ -75,6 +75,10 @@ public final class PauseActions implements PauseScreen.Actions {
     @Override
     public String place() {
         RixsCore core = RixsClientMod.core();
+        if (mc.getCurrentServerEntry() != null
+                && dev.rixsclient.common.modules.QolModules.Streamer.on()) {
+            return core.lang().t("streamer.hidden");
+        }
         if (mc.getCurrentServerEntry() != null) {
             return core.lang().t("pause.server", "name", mc.getCurrentServerEntry().address);
         }

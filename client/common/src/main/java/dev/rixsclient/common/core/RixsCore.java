@@ -73,6 +73,10 @@ public final class RixsCore {
                         ctx, MinigamePacks.bundled())) {
             modules.register(m);
         }
+        for (dev.rixsclient.common.module.Module m :
+                dev.rixsclient.common.modules.QolModules.create(ctx)) {
+            modules.register(m);
+        }
         this.theme = new dev.rixsclient.common.modules.ThemeModule();
         modules.register(theme);
         this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);

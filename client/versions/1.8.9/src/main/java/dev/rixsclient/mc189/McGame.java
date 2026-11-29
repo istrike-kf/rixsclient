@@ -380,4 +380,25 @@ final class McGame implements Game {
     public void setPerspective(int perspective) {
         mc().options.perspective = perspective;
     }
+
+    @Override
+    public float pitch() {
+        return player() == null ? 0 : player().pitch;
+    }
+
+    @Override
+    public String worldKey() {
+        if (player() == null || mc().world == null) {
+            return null;
+        }
+        if (mc().getCurrentServerEntry() != null) {
+            return mc().getCurrentServerEntry().address;
+        }
+        return "sp:" + (mc().getServer() == null ? "?" : mc().getServer().getLevelName());
+    }
+
+    @Override
+    public boolean dead() {
+        return player() != null && player().getHealth() <= 0;
+    }
 }

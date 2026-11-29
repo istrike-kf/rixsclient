@@ -33,7 +33,7 @@ public final class CoordinatesModule extends Module {
                                         "Z: -42.3",
                                         ctx.t("direction.north") + " (-Z)",
                                         "Plains"),
-                        () -> game.inWorld()));
+                        () -> game.inWorld() && !QolModules.Streamer.on()));
     }
 
     /** Direção cardeal a partir do yaw do Minecraft (0 = sul). */

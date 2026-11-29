@@ -23,7 +23,7 @@ class RixsCoreTest {
                 "{\"cape\":\"brasa\"}".getBytes(StandardCharsets.UTF_8));
         FakeGame game = new FakeGame();
         RixsCore core = new RixsCore(game, dir, s -> {});
-        assertEquals(48, core.modules().all().size());
+        assertEquals(56, core.modules().all().size());
         assertTrue(core.modules().get("performance").isEnabled());
         assertEquals("brasa", core.cosmetics().cape());
         assertTrue(core.customMainMenu());

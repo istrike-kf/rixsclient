@@ -20,8 +20,35 @@ public abstract class ScoreboardMixin {
             at = @At("HEAD"),
             cancellable = true)
     private void rixs$hide(ScoreboardObjective objective, Window window, CallbackInfo ci) {
+        rixs$pushed = false;
         if (Hooks.scoreboardHidden()) {
             ci.cancel();
+            return;
+        }
+        dev.rixsclient.common.modules.WorldModules.Scoreboard sb = Hooks.scoreboard();
+        if (sb == null) {
+            return;
+        }
+        float[] t = sb.transform();
+        float w = (float) window.getScaledWidth();
+        float h = (float) window.getScaledHeight();
+        com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
+        com.mojang.blaze3d.platform.GlStateManager.translate(w + t[1], h / 2f + t[2], 0f);
+        com.mojang.blaze3d.platform.GlStateManager.scale(t[0], t[0], 1f);
+        com.mojang.blaze3d.platform.GlStateManager.translate(-w, -h / 2f, 0f);
+        rixs$pushed = true;
+    }
+
+    @org.spongepowered.asm.mixin.Unique private boolean rixs$pushed;
+
+    @Inject(
+            method =
+                    "renderScoreboardObjective(Lnet/minecraft/scoreboard/ScoreboardObjective;Lnet/minecraft/client/util/Window;)V",
+            at = @At("RETURN"))
+    private void rixs$end(ScoreboardObjective objective, Window window, CallbackInfo ci) {
+        if (rixs$pushed) {
+            rixs$pushed = false;
+            com.mojang.blaze3d.platform.GlStateManager.popMatrix();
         }
     }
 

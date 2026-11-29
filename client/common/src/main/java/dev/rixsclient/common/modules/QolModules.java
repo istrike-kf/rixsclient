@@ -26,7 +26,15 @@ public final class QolModules {
         out.add(new PingTab());
         out.add(new BossBar());
         out.add(new NoHurtCam());
-        out.add(new FixedFov());
+        out.add(new FovChanger());
+        out.add(new HitColor());
+        out.add(new ItemPhysics());
+        out.add(new MotionBlur());
+        out.add(new MenuBlur());
+        out.add(new Particles());
+        out.add(new ShinyPots());
+        out.add(new OldAnimations());
+        out.add(new AutoText(ctx));
         out.add(new GlintColor());
         return out;
     }
@@ -315,10 +323,36 @@ public final class QolModules {
         }
     }
 
-    /** Esconde a barra de vida de chefes (Wither, Dragão e as de servidores). */
+    /** Barra de vida de chefes: esconder, mover e redimensionar. */
     public static final class BossBar extends Module {
+        private final dev.rixsclient.common.setting.BooleanSetting hide =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("hide", false));
+        private final dev.rixsclient.common.setting.NumberSetting scale =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "scale", 1, 0.5, 2, 0.05, "x"));
+        private final dev.rixsclient.common.setting.NumberSetting offsetX =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "offsetX", 0, -300, 300, 1, ""));
+        private final dev.rixsclient.common.setting.NumberSetting offsetY =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "offsetY", 0, -10, 200, 1, ""));
+
         BossBar() {
             super("bossbar", Category.HUD, "eye-off", false, false);
+        }
+
+        public boolean hidden() {
+            return isEnabled() && hide.on();
+        }
+
+        /** {escala, deslocamento X, deslocamento Y}, ou nulo para o padrão. */
+        public float[] transform() {
+            return isEnabled()
+                    ? new float[] {scale.asFloat(), offsetX.asFloat(), offsetY.asFloat()}
+                    : null;
         }
     }
 
@@ -329,10 +363,163 @@ public final class QolModules {
         }
     }
 
-    /** O FOV não muda ao correr, com velocidade ou com o arco. */
-    public static final class FixedFov extends Module {
-        FixedFov() {
-            super("fixedfov", Category.CAMERA, "eye", false, false);
+    /**
+     * Campo de visão próprio e, se quiser, sem o "zoom" ao correr, com velocidade ou com o arco.
+     */
+    public static final class FovChanger extends Module {
+        private final dev.rixsclient.common.setting.NumberSetting fov =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "fov", 90, 30, 120, 1, "°"));
+        private final dev.rixsclient.common.setting.BooleanSetting dynamic =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("dynamic", false));
+
+        FovChanger() {
+            super("fovchanger", Category.CAMERA, "eye", false, false);
+        }
+
+        public float fov() {
+            return fov.asFloat();
+        }
+
+        /** Manter o "zoom" do jogo ao correr/velocidade/arco? */
+        public boolean dynamic() {
+            return dynamic.on();
+        }
+    }
+
+    /** Cor do flash de dano nas entidades. */
+    public static final class HitColor extends Module {
+        private final ColorSetting color = setting(new ColorSetting("color", 0x4DFF2D55));
+
+        HitColor() {
+            super("hitcolor", Category.VISUAL, "flame", false, false);
+        }
+
+        public int argb(long now) {
+            return color.argb(now, 0);
+        }
+    }
+
+    /** Itens no chão deitados, sem girar nem flutuar. */
+    public static final class ItemPhysics extends Module {
+        ItemPhysics() {
+            super("itemphysics", Category.VISUAL, "package", false, false);
+        }
+    }
+
+    /** Borrão de movimento (efeito de rastro na imagem). */
+    public static final class MotionBlur extends Module {
+        MotionBlur() {
+            super("motionblur", Category.VISUAL, "sparkles", false, false);
+        }
+    }
+
+    /** Desfoca o mundo atrás dos menus e do inventário. */
+    public static final class MenuBlur extends Module {
+        MenuBlur() {
+            super("menublur", Category.VISUAL, "sparkles", false, false);
+        }
+    }
+
+    /** Multiplica as partículas de crítico e de afiação ao acertar alguém. */
+    public static final class Particles extends Module {
+        private final dev.rixsclient.common.setting.NumberSetting crit =
+                setting(new dev.rixsclient.common.setting.NumberSetting("crit", 2, 1, 10, 1, "x"));
+        private final dev.rixsclient.common.setting.BooleanSetting alwaysSharp =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("alwaysSharp", false));
+
+        Particles() {
+            super("particles", Category.PVP, "sparkles", false, false);
+        }
+
+        public int multiplier() {
+            return crit.asInt();
+        }
+
+        /** Mostrar partículas de afiação em todo golpe (mesmo sem a espada encantada). */
+        public boolean alwaysSharp() {
+            return alwaysSharp.on();
+        }
+    }
+
+    /** Poções brilhando no inventário (como itens encantados). */
+    public static final class ShinyPots extends Module {
+        ShinyPots() {
+            super("shinypots", Category.VISUAL, "sparkles", false, false);
+        }
+    }
+
+    /**
+     * Animações da 1.7: bater bloqueando com a espada, comer e usar o arco com o braço balançando.
+     */
+    public static final class OldAnimations extends Module {
+        private final dev.rixsclient.common.setting.BooleanSetting blockHit =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("blockHit", true));
+        private final dev.rixsclient.common.setting.BooleanSetting eating =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("eating", true));
+        private final dev.rixsclient.common.setting.BooleanSetting bow =
+                setting(new dev.rixsclient.common.setting.BooleanSetting("bow", true));
+
+        OldAnimations() {
+            super("oldanimations", Category.PVP, "swords", false, false);
+        }
+
+        public boolean blockHit() {
+            return isEnabled() && blockHit.on();
+        }
+
+        public boolean eating() {
+            return isEnabled() && eating.on();
+        }
+
+        public boolean bow() {
+            return isEnabled() && bow.on();
+        }
+    }
+
+    /** Mensagens prontas em teclas de atalho (com intervalo mínimo para não virar spam). */
+    public static final class AutoText extends Module {
+        private final KeybindSetting key1 = setting(new KeybindSetting("key1", 0));
+        private final TextSetting text1 = setting(new TextSetting("text1", "gg", 100));
+        private final KeybindSetting key2 = setting(new KeybindSetting("key2", 0));
+        private final TextSetting text2 = setting(new TextSetting("text2", "/l", 100));
+        private final KeybindSetting key3 = setting(new KeybindSetting("key3", 0));
+        private final TextSetting text3 = setting(new TextSetting("text3", "", 100));
+        private final ModuleContext ctx;
+        private long last = Long.MIN_VALUE / 2;
+
+        /** Intervalo mínimo entre duas mensagens automáticas. */
+        public static final long COOLDOWN_MS = 2_000;
+
+        AutoText(ModuleContext ctx) {
+            super("autotext", Category.UTILITY, "message", false, false);
+            this.ctx = ctx;
+        }
+
+        @Override
+        protected void onSubscribe() {
+            on(
+                    Events.KeyInput.class,
+                    e -> {
+                        if (!e.pressed || e.inGui || game == null || !game.inWorld()) {
+                            return;
+                        }
+                        String text = null;
+                        if (key1.isBound() && e.key == key1.get()) {
+                            text = text1.get();
+                        } else if (key2.isBound() && e.key == key2.get()) {
+                            text = text2.get();
+                        } else if (key3.isBound() && e.key == key3.get()) {
+                            text = text3.get();
+                        }
+                        long now = ctx.clock.getAsLong();
+                        if (text == null || text.trim().isEmpty() || now - last < COOLDOWN_MS) {
+                            return;
+                        }
+                        last = now;
+                        game.sendChatMessage(text.trim());
+                    });
         }
     }
 

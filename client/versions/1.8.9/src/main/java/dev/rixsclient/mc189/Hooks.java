@@ -19,6 +19,7 @@ public final class Hooks {
         post(new Events.ClientTick(pre));
         if (pre && RixsClientMod.core() != null) {
             syncHitboxes();
+            syncShader();
         }
     }
 
@@ -160,7 +161,18 @@ public final class Hooks {
     }
 
     public static float fov(float fov) {
+        dev.rixsclient.common.modules.QolModules.FovChanger f = fovChanger();
+        if (f != null) {
+            float base = MinecraftClient.getInstance().options.fov;
+            if (base > 1) {
+                fov = fov * f.fov() / base;
+            }
+        }
         return post(new Events.Fov(fov)).fov;
+    }
+
+    public static dev.rixsclient.common.modules.QolModules.FovChanger fovChanger() {
+        return module("fovchanger", dev.rixsclient.common.modules.QolModules.FovChanger.class);
     }
 
     /** Módulo ligado (por id e tipo), ou nulo. */
@@ -477,16 +489,140 @@ public final class Hooks {
         }
     }
 
-    public static boolean hideBossBar() {
-        return module("bossbar", dev.rixsclient.common.module.Module.class) != null;
+    public static dev.rixsclient.common.modules.QolModules.BossBar bossBar() {
+        return module("bossbar", dev.rixsclient.common.modules.QolModules.BossBar.class);
+    }
+
+    public static dev.rixsclient.common.modules.WorldModules.Scoreboard scoreboard() {
+        return module("scoreboard", dev.rixsclient.common.modules.WorldModules.Scoreboard.class);
     }
 
     public static boolean noHurtCam() {
         return module("nohurtcam", dev.rixsclient.common.module.Module.class) != null;
     }
 
+    /** Tirar o "zoom" do jogo ao correr, com velocidade ou com o arco? */
     public static boolean fixedFov() {
-        return module("fixedfov", dev.rixsclient.common.module.Module.class) != null;
+        dev.rixsclient.common.modules.QolModules.FovChanger f = fovChanger();
+        return f != null && !f.dynamic();
+    }
+
+    public static boolean on(String id) {
+        return module(id, dev.rixsclient.common.module.Module.class) != null;
+    }
+
+    public static dev.rixsclient.common.modules.QolModules.OldAnimations oldAnimations() {
+        return module(
+                "oldanimations", dev.rixsclient.common.modules.QolModules.OldAnimations.class);
+    }
+
+    public static dev.rixsclient.common.modules.QolModules.Particles particles() {
+        return module("particles", dev.rixsclient.common.modules.QolModules.Particles.class);
+    }
+
+    /** Cor do flash de dano (componente 0-3 = R, G, B, A), ou o valor original. */
+    public static float hitColor(int component, float vanilla) {
+        dev.rixsclient.common.modules.QolModules.HitColor h =
+                module("hitcolor", dev.rixsclient.common.modules.QolModules.HitColor.class);
+        if (h == null) {
+            return vanilla;
+        }
+        int c = h.argb(System.currentTimeMillis());
+        int shift = component == 0 ? 16 : component == 1 ? 8 : component == 2 ? 0 : 24;
+        return ((c >>> shift) & 0xFF) / 255f;
+    }
+
+    /** Caixa preenchida (contorno de bloco com preenchimento). */
+    public static void fillBox(net.minecraft.util.math.Box b) {
+        dev.rixsclient.common.modules.WorldModules.BlockOutline o =
+                module(
+                        "blockoutline",
+                        dev.rixsclient.common.modules.WorldModules.BlockOutline.class);
+        int argb = o == null ? 0 : o.fill(System.currentTimeMillis());
+        if (argb == 0) {
+            return;
+        }
+        float r = ((argb >> 16) & 0xFF) / 255f;
+        float g = ((argb >> 8) & 0xFF) / 255f;
+        float bl = (argb & 0xFF) / 255f;
+        float a = ((argb >>> 24) & 0xFF) / 255f;
+        com.mojang.blaze3d.platform.GlStateManager.disableCull();
+        net.minecraft.client.render.Tessellator tes =
+                net.minecraft.client.render.Tessellator.getInstance();
+        net.minecraft.client.render.BufferBuilder buf = tes.getBuffer();
+        buf.begin(
+                org.lwjgl.opengl.GL11.GL_QUADS,
+                net.minecraft.client.render.VertexFormats.POSITION_COLOR);
+        double[][] f = {
+            {
+                b.minX, b.minY, b.minZ, b.maxX, b.minY, b.minZ, b.maxX, b.minY, b.maxZ, b.minX,
+                b.minY, b.maxZ
+            },
+            {
+                b.minX, b.maxY, b.minZ, b.minX, b.maxY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.maxX,
+                b.maxY, b.minZ
+            },
+            {
+                b.minX, b.minY, b.minZ, b.minX, b.maxY, b.minZ, b.maxX, b.maxY, b.minZ, b.maxX,
+                b.minY, b.minZ
+            },
+            {
+                b.minX, b.minY, b.maxZ, b.maxX, b.minY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.minX,
+                b.maxY, b.maxZ
+            },
+            {
+                b.minX, b.minY, b.minZ, b.minX, b.minY, b.maxZ, b.minX, b.maxY, b.maxZ, b.minX,
+                b.maxY, b.minZ
+            },
+            {
+                b.maxX, b.minY, b.minZ, b.maxX, b.maxY, b.minZ, b.maxX, b.maxY, b.maxZ, b.maxX,
+                b.minY, b.maxZ
+            }
+        };
+        for (double[] q : f) {
+            for (int i = 0; i < 12; i += 3) {
+                buf.vertex(q[i], q[i + 1], q[i + 2]).color(r, g, bl, a).next();
+            }
+        }
+        tes.draw();
+        com.mojang.blaze3d.platform.GlStateManager.enableCull();
+    }
+
+    // Efeitos de pós-processamento (Motion Blur e Menu Blur).
+    private static String activeShader;
+
+    private static void syncShader() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.gameRenderer == null || mc.world == null) {
+            activeShader = null;
+            return;
+        }
+        String want = null;
+        boolean menu =
+                mc.currentScreen != null
+                        && !(mc.currentScreen
+                                instanceof net.minecraft.client.gui.screen.ChatScreen);
+        if (menu && on("menublur")) {
+            want = "shaders/post/blur.json";
+        } else if (!menu && on("motionblur")) {
+            want = "shaders/post/phosphor.json";
+        }
+        if (want == null ? activeShader == null : want.equals(activeShader)) {
+            return;
+        }
+        try {
+            if (want == null) {
+                if (mc.gameRenderer.getShader() != null) {
+                    mc.gameRenderer.disableShader();
+                }
+            } else {
+                ((dev.rixsclient.mc189.mixin.GameRendererInvoker) mc.gameRenderer)
+                        .rixs$loadShader(new net.minecraft.util.Identifier(want));
+            }
+            activeShader = want;
+        } catch (Throwable t) {
+            activeShader = want; // sem suporte a shaders: não tenta de novo a cada tick
+        }
     }
 
     public static int glintColor(int vanilla) {

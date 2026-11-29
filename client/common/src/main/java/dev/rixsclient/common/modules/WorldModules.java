@@ -100,8 +100,28 @@ public final class WorldModules {
         private final ModeSetting mode =
                 setting(new ModeSetting("mode", "hideNumbers", "normal", "hideNumbers", "hidden"));
 
+        private final dev.rixsclient.common.setting.NumberSetting scale =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "scale", 1, 0.5, 2, 0.05, "x"));
+        private final dev.rixsclient.common.setting.NumberSetting offsetX =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "offsetX", 0, -400, 50, 1, ""));
+        private final dev.rixsclient.common.setting.NumberSetting offsetY =
+                setting(
+                        new dev.rixsclient.common.setting.NumberSetting(
+                                "offsetY", 0, -200, 200, 1, ""));
+
         Scoreboard() {
             super("scoreboard", Category.HUD, "list", false, false);
+        }
+
+        /** {escala, deslocamento X, deslocamento Y}, ou nulo para o padrão. */
+        public float[] transform() {
+            return isEnabled()
+                    ? new float[] {scale.asFloat(), offsetX.asFloat(), offsetY.asFloat()}
+                    : null;
         }
 
         public boolean hidden() {
@@ -116,6 +136,8 @@ public final class WorldModules {
     /** Contorno do bloco mirado: cor e espessura. */
     public static final class BlockOutline extends Module {
         private final ColorSetting color = setting(new ColorSetting("color", 0xCCFF2D55));
+        private final BooleanSetting fill = setting(new BooleanSetting("fill", false));
+        private final ColorSetting fillColor = setting(new ColorSetting("fillColor", 0x26FF2D55));
         private final NumberSetting width = setting(new NumberSetting("width", 3, 1, 8, 1, " px"));
 
         BlockOutline() {
@@ -128,6 +150,11 @@ public final class WorldModules {
 
         public float width() {
             return width.asFloat();
+        }
+
+        /** Cor do preenchimento, ou 0 se desligado. */
+        public int fill(long now) {
+            return fill.on() ? fillColor.argb(now, 0) : 0;
         }
     }
 

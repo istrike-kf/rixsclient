@@ -20,10 +20,39 @@ public abstract class HudExtrasMixin {
         Hooks.durability(slot, x, y);
     }
 
+    @org.spongepowered.asm.mixin.Unique private boolean rixs$bossPushed;
+
+    /** Boss Bar: esconder, mover e redimensionar (em volta do centro do topo). */
     @Inject(method = "renderBossBar()V", at = @At("HEAD"), cancellable = true, require = 0)
     private void rixs$bossBar(CallbackInfo ci) {
-        if (Hooks.hideBossBar()) {
+        rixs$bossPushed = false;
+        dev.rixsclient.common.modules.QolModules.BossBar b = Hooks.bossBar();
+        if (b == null) {
+            return;
+        }
+        if (b.hidden()) {
             ci.cancel();
+            return;
+        }
+        float[] t = b.transform();
+        float cx =
+                (float)
+                        (new net.minecraft.client.util.Window(
+                                                net.minecraft.client.MinecraftClient.getInstance())
+                                        .getScaledWidth()
+                                / 2.0);
+        com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
+        com.mojang.blaze3d.platform.GlStateManager.translate(cx + t[1], t[2], 0f);
+        com.mojang.blaze3d.platform.GlStateManager.scale(t[0], t[0], 1f);
+        com.mojang.blaze3d.platform.GlStateManager.translate(-cx, 0f, 0f);
+        rixs$bossPushed = true;
+    }
+
+    @Inject(method = "renderBossBar()V", at = @At("RETURN"), require = 0)
+    private void rixs$bossBarEnd(CallbackInfo ci) {
+        if (rixs$bossPushed) {
+            rixs$bossPushed = false;
+            com.mojang.blaze3d.platform.GlStateManager.popMatrix();
         }
     }
 }

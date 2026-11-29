@@ -34,4 +34,18 @@ public abstract class WorldRendererMixin {
     private void rixs$width(float width) {
         GL11.glLineWidth(Hooks.outlineWidth(width));
     }
+
+    @Redirect(
+            method =
+                    "drawBlockOutline(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/util/hit/BlockHitResult;IF)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/render/WorldRenderer;drawBox(Lnet/minecraft/util/math/Box;)V"),
+            require = 0)
+    private void rixs$fill(net.minecraft.util.math.Box box) {
+        Hooks.fillBox(box);
+        WorldRenderer.drawBox(box);
+    }
 }

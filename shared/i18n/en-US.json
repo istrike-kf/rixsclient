@@ -550,5 +550,6 @@
   "module.theme.embers": "Animated embers and lights",
   "loading.title": "Loading",
   "menu.all": "All",
-  "menu.count": "{n} modules"
+  "menu.count": "{n} modules",
+  "home.needOptifine": "The Rixs profile needs OptiFine: install now"
 }

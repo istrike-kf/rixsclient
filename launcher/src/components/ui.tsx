@@ -26,7 +26,9 @@ export function Button({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-lg border border-border bg-surface-1 p-5 ${className}`}>
+    <div
+      className={`rx-glass rounded-xl p-5 shadow-[0_12px_40px_rgba(0,0,0,0.35)] transition-colors hover:border-white/10 ${className}`}
+    >
       {children}
     </div>
   );
@@ -35,7 +37,10 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="mb-6 flex items-center justify-between gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">
+        {title}
+        <span className="mt-2 block h-0.5 w-12 rounded-full bg-gradient-to-r from-accent to-transparent" />
+      </h1>
       {action}
     </div>
   );

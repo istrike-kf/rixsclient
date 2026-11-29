@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Embers } from "./components/fx/Embers";
+import { Intro } from "./components/fx/Intro";
 import { OfflineBanner } from "./components/Notices";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
@@ -18,6 +21,9 @@ import { Profiles } from "./pages/Profiles";
 import { Settings } from "./pages/Settings";
 import { useStore } from "./state/store";
 import { translate } from "./i18n";
+
+/** Nos testes automáticos, sem animações (a página aparece na hora). */
+const ANIMATE = import.meta.env.MODE !== "test";
 
 const PAGES = {
   home: Home,
@@ -109,7 +115,9 @@ export default function App() {
 
   const Page = PAGES[page];
   return (
-    <div className="flex h-full flex-col bg-bg text-fg">
+    <div className="relative flex h-full flex-col text-fg">
+      <Embers reduceMotion={settings.reduceMotion} />
+      <Intro skip={!ANIMATE || settings.reduceMotion || navigator.webdriver} />
       <Toaster />
       <TitleBar />
       <OfflineBanner />
@@ -131,8 +139,23 @@ export default function App() {
         (settings.onboardingCompleted ? (
           <div className="flex min-h-0 flex-1">
             <Sidebar />
-            <main className="min-w-0 flex-1 overflow-y-auto">
-              <Page />
+            <main className="relative min-w-0 flex-1 overflow-y-auto">
+              {ANIMATE ? (
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={page}
+                    className="h-full"
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <Page />
+                  </motion.div>
+                </AnimatePresence>
+              ) : (
+                <Page />
+              )}
             </main>
           </div>
         ) : (

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useStore, useT, type Page } from "../state/store";
 import { Icon } from "./Icon";
 import type { MessageKey } from "../i18n";
@@ -21,13 +22,16 @@ export function Sidebar() {
   return (
     <nav
       aria-label={t("nav.main")}
-      className="flex w-56 shrink-0 flex-col gap-1 border-r border-border bg-surface-1 p-3"
+      className="relative z-10 flex w-60 shrink-0 flex-col gap-1 border-r border-white/5 bg-black/35 p-3 backdrop-blur-xl"
     >
-      <div className="mb-4 flex items-center gap-3 px-2 pt-2">
-        <img src="/rixs-icon.svg" alt="" width={36} height={36} className="rounded-md" />
+      <div className="mb-5 flex items-center gap-3 px-2 pt-2">
+        <div className="relative">
+          <div className="absolute -inset-2 rounded-xl bg-accent opacity-30 blur-lg" />
+          <img src="/rixs-icon.svg" alt="" width={38} height={38} className="relative rounded-lg" />
+        </div>
         <div className="leading-tight">
-          <div className="text-lg font-extrabold tracking-tight">RIXS</div>
-          <div className="text-[10px] font-bold tracking-[0.3em] text-accent">CLIENT</div>
+          <div className="text-lg font-extrabold tracking-[0.12em]">RIXS</div>
+          <div className="text-[10px] font-bold tracking-[0.42em] text-accent">CLIENT</div>
         </div>
       </div>
       {ITEMS.map((item) => {
@@ -39,15 +43,28 @@ export function Sidebar() {
             type="button"
             aria-current={active ? "page" : undefined}
             onClick={() => setPage(item.page)}
-            className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition ${
-              active ? "bg-surface-3 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg"
+            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              active ? "text-fg" : "text-fg-muted hover:text-fg"
             }`}
           >
-            <Icon name={item.icon} size={18} className={active ? "text-accent" : ""} />
-            {t(item.key)}
+            {active && (
+              <motion.span
+                layoutId="rx-nav-active"
+                className="absolute inset-0 rounded-lg bg-white/[0.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              >
+                <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--rx-accent)]" />
+              </motion.span>
+            )}
+            <Icon
+              name={item.icon}
+              size={18}
+              className={`relative transition-transform duration-200 group-hover:scale-110 ${active ? "text-accent" : ""}`}
+            />
+            <span className="relative">{t(item.key)}</span>
             {busy && (
               <span
-                className="ml-auto h-2 w-2 animate-pulse rounded-full bg-accent"
+                className="relative ml-auto h-2 w-2 animate-pulse rounded-full bg-accent"
                 aria-hidden="true"
               />
             )}

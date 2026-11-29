@@ -550,5 +550,6 @@
   "module.theme.embers": "Brasas e luzes animadas",
   "loading.title": "Carregando",
   "menu.all": "Todos",
-  "menu.count": "{n} módulos"
+  "menu.count": "{n} módulos",
+  "home.needOptifine": "O perfil Rixs precisa do OptiFine: instalar agora"
 }

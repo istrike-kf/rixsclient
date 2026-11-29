@@ -11,7 +11,7 @@ export function TitleBar() {
   return (
     <header
       data-tauri-drag-region
-      className="flex h-9 shrink-0 select-none items-center justify-between border-b border-border bg-surface-1"
+      className="relative z-10 flex h-9 shrink-0 select-none items-center justify-between border-b border-white/5 bg-black/30 backdrop-blur-md"
     >
       <div
         data-tauri-drag-region

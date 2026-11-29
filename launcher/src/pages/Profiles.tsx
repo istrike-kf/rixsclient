@@ -219,11 +219,11 @@ export function Profiles() {
           action={<Button onClick={create}>{t("profiles.new")}</Button>}
         />
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
           {profiles.map((p) => (
             <li
               key={p.id}
-              className={`group rounded-lg border bg-surface-1 p-4 transition ${p.id === selectedId ? "border-accent" : "border-border hover:border-fg-muted"}`}
+              className={`rx-glass group rounded-xl p-4 transition duration-300 hover:-translate-y-0.5 ${p.id === selectedId ? "!border-accent/70 shadow-[0_0_30px_color-mix(in_srgb,var(--rx-accent)_25%,transparent)]" : "hover:!border-white/20"}`}
             >
               <button
                 type="button"

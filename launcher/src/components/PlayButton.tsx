@@ -26,7 +26,7 @@ export function PlayButton() {
       <button
         type="button"
         onClick={() => setPage("accounts")}
-        className="rounded-xl border border-border bg-surface-2 px-10 py-5 text-lg font-bold"
+        className="rounded-xl border border-white/10 bg-black/40 px-8 py-4 text-base font-bold transition hover:bg-black/60"
       >
         {t("play.needAccount")}
       </button>
@@ -43,7 +43,7 @@ export function PlayButton() {
         disabled={busy || !hasProfile}
         onClick={() => void play()}
         aria-live="polite"
-        className="relative min-w-80 overflow-hidden rounded-xl bg-accent-strong px-14 py-5 text-2xl font-extrabold uppercase tracking-wider text-on-accent shadow-[var(--rx-shadow-lg)] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-default disabled:hover:brightness-100"
+        className={`group relative min-w-64 overflow-hidden rounded-xl bg-gradient-to-br from-accent to-accent-strong px-12 py-4 text-xl font-black uppercase tracking-[0.2em] text-on-accent shadow-[0_10px_40px_color-mix(in_srgb,var(--rx-accent)_45%,transparent)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_60px_color-mix(in_srgb,var(--rx-accent)_65%,transparent)] active:translate-y-0 active:scale-[0.98] disabled:cursor-default disabled:hover:translate-y-0 ${busy ? "" : "rx-sheen rx-pulse"}`}
       >
         {phase === "downloading" && (
           <span

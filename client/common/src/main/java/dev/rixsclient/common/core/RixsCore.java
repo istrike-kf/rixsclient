@@ -94,6 +94,7 @@ public final class RixsCore {
                         game.notify(
                                 lang.t("notify.moduleDisabled", "name", lang.t(module.nameKey()))));
         this.config = new ConfigManager(configDir, modules);
+        this.offlineAccounts = new OfflineAccounts(configDir);
         try {
             config.load();
         } catch (IOException | RuntimeException e) {
@@ -161,6 +162,11 @@ public final class RixsCore {
 
     private final dev.rixsclient.common.module.Module mainMenu;
     private final LauncherBridge bridge;
+    private final OfflineAccounts offlineAccounts;
+
+    public OfflineAccounts offlineAccounts() {
+        return offlineAccounts;
+    }
 
     public dev.rixsclient.common.modules.CosmeticsModule cosmetics() {
         return cosmetics;

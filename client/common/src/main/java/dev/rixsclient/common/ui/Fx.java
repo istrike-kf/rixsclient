@@ -210,4 +210,58 @@ public final class Fx {
         float ty = y + (h - size) / 2f - 0.5f;
         r.drawSmoothCentered(label, x + w / 2, ty, text, size, true);
     }
+
+    // ---------------------------------------------------------------- texto espaçado
+
+    public static float spacedWidth(Renderer2D r, String text, float size, float spacing) {
+        float w = 0;
+        for (int i = 0; i < text.length(); i++) {
+            w += r.smoothWidth(String.valueOf(text.charAt(i)), size, true) + spacing;
+        }
+        return Math.max(0, w - spacing);
+    }
+
+    public static void drawSpaced(
+            Renderer2D r, String text, float x, float y, int argb, float size, float spacing) {
+        float cx = x;
+        for (int i = 0; i < text.length(); i++) {
+            String c = String.valueOf(text.charAt(i));
+            cx += r.drawSmooth(c, cx, y, argb, size, true) + spacing;
+        }
+    }
+
+    // ---------------------------------------------------------------- avisos (toasts)
+
+    private static String toastText;
+    private static long toastAt;
+
+    /** Mostra um aviso no canto de cima (telas do Rixs). */
+    public static void toast(String text) {
+        toastText = text;
+        toastAt = now();
+    }
+
+    /** Desenha o aviso atual (some sozinho em 3,5 s). */
+    public static void renderToast(Renderer2D r, float width) {
+        if (toastText == null) {
+            return;
+        }
+        long age = now() - toastAt;
+        if (age > 3800) {
+            toastText = null;
+            return;
+        }
+        float in = easeOutCubic(clamp01(age / 350f));
+        float out = age > 3400 ? 1 - clamp01((age - 3400) / 400f) : 1;
+        float a = in * out;
+        float tw = r.smoothWidth(toastText, 7.5f, false);
+        float w = tw + 34;
+        float x = width - w - 10 + (1 - in) * 30;
+        float y = 10;
+        r.fillRoundedRect(x, y, w, 22, 4, fade(0xE60E0E12, a));
+        r.outlineRect(x, y, w, 22, fade(0x30FFFFFF, a));
+        r.fillRoundedRect(x + 6, y + 5, 12, 12, 6, fade(0xFF3DDC84, a));
+        r.drawSmoothCentered("✓", x + 12, y + 7.5f, fade(0xFF0E0E12, a), 7, true);
+        r.drawSmooth(toastText, x + 24, y + 7, fade(0xFFFFFFFF, a), 7.5f, false);
+    }
 }

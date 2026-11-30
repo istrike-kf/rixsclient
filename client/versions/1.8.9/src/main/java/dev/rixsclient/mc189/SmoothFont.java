@@ -62,7 +62,18 @@ public final class SmoothFont {
         java.util.List<int[]> places = new java.util.ArrayList<>();
         for (int i = 0; i < chars.length(); i++) {
             char c = chars.charAt(i);
-            int w = Math.max(1, fm.charWidth(c)) + 4;
+            int w =
+                    Math.max(
+                                    1,
+                                    font.canDisplay(c)
+                                            ? fm.charWidth(c)
+                                            : pg.getFontMetrics(
+                                                            new Font(
+                                                                    "Dialog",
+                                                                    Font.PLAIN,
+                                                                    RENDER_SIZE))
+                                                    .charWidth(c))
+                            + 4;
             if (x + w > atlasW) {
                 x = 0;
                 y += cellH;
@@ -80,10 +91,13 @@ public final class SmoothFont {
                 RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g.setFont(font);
         g.setColor(Color.WHITE);
+        // Símbolos que a Poppins não tem (✓, ✕, ⚙...) vêm de uma fonte do sistema.
+        Font fallback = new Font("Dialog", font.getStyle(), RENDER_SIZE);
         for (int[] p : places) {
             char c = (char) p[0];
+            g.setFont(font.canDisplay(c) ? font : fallback);
             g.drawString(String.valueOf(c), p[1] + 2, p[2] + fm.getAscent());
-            glyphs.put(c, new float[] {p[1], p[2], p[3], cellH, fm.charWidth(c)});
+            glyphs.put(c, new float[] {p[1], p[2], p[3], cellH, p[3] - 4});
         }
         g.dispose();
         pg.dispose();

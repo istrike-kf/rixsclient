@@ -4,9 +4,9 @@ import dev.rixsclient.common.core.RixsCore;
 import dev.rixsclient.render.Renderer2D;
 
 /**
- * Menu principal do Rixs Client: panorama do mundo desfocado ao fundo com o tom do Rixs, logo no
- * centro, dois botões largos e uma fileira de ícones; conta e versão nos cantos. Abre com um fade
- * de cinema na primeira vez.
+ * Menu principal: panorama desfocado, logo grande no centro, dois botões largos de vidro com letras
+ * espaçadas, uma fileira de atalhos quadrados embaixo, conta no canto de cima, card de novidades e
+ * versão nos cantos. Abre com um fade de cinema na primeira vez.
  */
 public final class MainMenuScreen extends UiScreen {
     /** O que só o adaptador do jogo sabe fazer. */
@@ -27,8 +27,14 @@ public final class MainMenuScreen extends UiScreen {
         /** "Microsoft" ou "Offline". */
         String accountType();
 
-        /** Linha de versão do canto (ex.: "Rixs Client 0.3.0 · OptiFine HD_U_M5"). */
+        /** Linha de versão do canto (ex.: "Rixs Client 0.3.0 (1.8.9)"). */
         String versionLine();
+
+        /** Trocar de conta offline. */
+        AccountScreen.Actions accounts();
+
+        /** Abrir os cosméticos. */
+        void cosmetics();
     }
 
     private static boolean introPlayed;
@@ -46,7 +52,13 @@ public final class MainMenuScreen extends UiScreen {
         return core.lang().t(k);
     }
 
-    private static final float BW = 200;
+    private float logoSize() {
+        return Math.min(96, height * 0.27f);
+    }
+
+    private float buttonsTop() {
+        return height * 0.52f;
+    }
 
     @Override
     protected void layout() {
@@ -54,84 +66,134 @@ public final class MainMenuScreen extends UiScreen {
         intro = !introPlayed;
         introPlayed = true;
         long base = intro ? 700 : 0;
-        float x = width / 2 - BW / 2;
-        float y = height * 0.52f;
+        float bw = Math.min(260, width * 0.46f);
+        float bx = width / 2 - bw / 2;
+        float by = buttonsTop();
         widgets.add(
-                new Button(
-                                () -> t("mainmenu.singleplayer").toUpperCase(),
-                                false,
-                                actions::singleplayer)
+                new GlassButton(() -> t("mainmenu.singleplayer"), actions::singleplayer)
                         .enter(opened, base)
-                        .bounds(x, y, BW, 22));
+                        .bounds(bx, by, bw, 22));
         widgets.add(
-                new Button(
-                                () -> t("mainmenu.multiplayer").toUpperCase(),
-                                false,
-                                actions::multiplayer)
-                        .enter(opened, base + 80)
-                        .bounds(x, y + 26, BW, 22));
+                new GlassButton(() -> t("mainmenu.multiplayer"), actions::multiplayer)
+                        .enter(opened, base + 90)
+                        .bounds(bx, by + 28, bw, 22));
+        // Fileira de atalhos.
+        String[][] row = {
+            {"profile", "mainmenu.accounts"},
+            {"armorhud", "mainmenu.cosmetics"},
+            {"gear", "mainmenu.options"},
+            {"all", "mainmenu.mods"},
+            {"globe", "mainmenu.servers"},
+            {"power", "mainmenu.quit"}
+        };
+        Runnable[] acts = {
+            this::openAccounts,
+            actions::cosmetics,
+            actions::options,
+            core::openMenu,
+            actions::multiplayer,
+            actions::quit
+        };
         float is = 22;
-        float gap = 6;
-        float rowW = is * 2 + gap;
+        float gap = 7;
+        float rowW = row.length * is + (row.length - 1) * gap;
         float ix = width / 2 - rowW / 2;
-        float iy = y + 56;
+        float iy = height - 34;
+        for (int i = 0; i < row.length; i++) {
+            final String key = row[i][1];
+            widgets.add(
+                    new IconButton(row[i][0], () -> t(key), acts[i])
+                            .enter(opened, base + 200 + i * 50L)
+                            .bounds(ix + i * (is + gap), iy, is, is));
+        }
+        // Canto de cima: conta.
         widgets.add(
-                new IconButton("gear", () -> t("mainmenu.options"), actions::options)
-                        .enter(opened, base + 180)
-                        .bounds(ix, iy, is, is));
-        widgets.add(
-                new IconButton("power", () -> t("mainmenu.quit"), actions::quit)
-                        .enter(opened, base + 240)
-                        .bounds(ix + is + gap, iy, is, is));
+                new IconButton("profile", () -> actions.accountName(), this::openAccounts)
+                        .enter(opened, base + 500)
+                        .bounds(10, 10, 20, 20));
+    }
+
+    private void openAccounts() {
+        host.open(new AccountScreen(core, core.offlineAccounts(), actions.accounts(), this));
     }
 
     @Override
     public void render(Renderer2D r, float mx, float my) {
-        // Fundo: panorama + tom do Rixs + brasas.
+        // Fundo: panorama desfocado + tom do Rixs + brasas.
         if (!actions.panorama(width, height, mx, my)) {
             Fx.background(r, width, height, 1f);
         } else {
-            r.fillGradient(0, 0, width, height, 0x55050508, 0xC00A0408);
-            r.drawGlow(width / 2, height * 1.1f, height, 0x55FF2D55);
-            Fx.embers(r, width, height, 0.6f);
-            Fx.vignette(r, width, height, 0.7f);
+            r.fillGradient(0, 0, width, height, 0x3C050508, 0xB00A0408);
+            r.drawGlow(width / 2, height * 0.32f, height * 0.6f, 0x22FF2D55);
+            Fx.embers(r, width, height, 0.5f);
+            Fx.vignette(r, width, height, 0.75f);
         }
 
-        // Logo.
-        float logoT = intro ? Fx.easeOutCubic(Fx.progress(opened, 250, 900)) : 1;
-        float logo = Math.min(64, height / 4.5f);
+        // Logo grande.
+        float logoT = intro ? Fx.easeOutCubic(Fx.progress(opened, 200, 1000)) : 1;
+        float logo = logoSize();
         float cx = width / 2;
-        float ly = height * 0.52f - logo - 44;
-        float pulse = 0.75f + 0.25f * (float) Math.sin(Fx.now() / 1000.0);
-        r.drawGlow(cx, ly + logo / 2, logo * 1.7f, Fx.fade(0x55FF2D55, logoT * pulse));
+        float ly = buttonsTop() - logo - 38;
+        float pulse = 0.75f + 0.25f * (float) Math.sin(Fx.now() / 1100.0);
+        r.drawGlow(cx, ly + logo / 2, logo * 1.4f, Fx.fade(0x40FF2D55, logoT * pulse));
         r.push();
         r.translate(cx, ly + logo / 2);
-        r.scale(1.12f - 0.12f * logoT);
+        r.scale(1.1f - 0.1f * logoT);
         r.drawImage("logo", -logo / 2, -logo / 2, logo, logo, Fx.fade(0xFFFFFFFF, logoT));
         r.pop();
-        float wordT = intro ? Fx.easeOutCubic(Fx.progress(opened, 550, 700)) : 1;
-        float ww = r.smoothWidth("RIXS CLIENT", 15, true);
-        float wx0 = cx - ww / 2;
-        float rw = r.drawSmooth("RIXS ", wx0, ly + logo + 7, Fx.fade(0xFFFFFFFF, wordT), 15, true);
-        r.drawSmooth("CLIENT", wx0 + rw, ly + logo + 7, Fx.fade(Theme.ACCENT, wordT), 15, true);
-        r.fillGradientH(
-                cx - 60 * wordT, ly + logo + 22, 60 * wordT, 1, 0, Fx.fade(Theme.ACCENT, wordT));
-        r.fillGradientH(cx, ly + logo + 22, 60 * wordT, 1, Fx.fade(Theme.ACCENT, wordT), 0);
+        // Nome.
+        float wordT = intro ? Fx.easeOutCubic(Fx.progress(opened, 500, 800)) : 1;
+        float ts = Math.min(20, height * 0.06f);
+        float tw = Fx.spacedWidth(r, "RIXS CLIENT", ts, ts * 0.12f);
+        Fx.drawSpaced(
+                r,
+                "RIXS CLIENT",
+                cx - tw / 2,
+                ly + logo + 8,
+                Fx.fade(0xFFFFFFFF, wordT),
+                ts,
+                ts * 0.12f);
 
-        // Cantos: conta e versão.
-        float footT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1000, 600)) : 1;
-        float by = height - 26;
-        r.fillRoundedRect(8, by, 20, 20, 3, Fx.fade(0xB0121216, footT));
-        r.drawImage("icons/user", 12, by + 4, 12, 12, Fx.fade(0xFFFF2D55, footT));
-        r.drawText(actions.accountName(), 33, by + 2, Fx.fade(0xFFFFFFFF, footT), true);
-        r.drawText(actions.accountType(), 33, by + 12, Fx.fade(0xFF8A8A95, footT), false);
-        String v = actions.versionLine();
-        r.drawText(v, width - r.textWidth(v) - 8, by + 2, Fx.fade(0xFFDADAE0, footT), true);
+        // Card de novidades (canto de baixo, à direita).
+        float newsT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1100, 700)) : 1;
+        float nw = 150;
+        float nh = 46;
+        float buttonsRight = width / 2 + Math.min(260, width * 0.46f) / 2;
+        if (width - nw - 10 > buttonsRight + 8 && newsT > 0.01f) {
+            float nx = width - nw - 10 + (1 - newsT) * 20;
+            float ny = height - nh - 48;
+            r.drawNineSlice("ui/sprites/card", nx, ny, nw, nh, 24, 6, Fx.fade(0xFFFFFFFF, newsT));
+            r.fillGradientH(nx + 2, ny + 2, nw * 0.6f, nh - 4, Fx.fade(0x33FF2D55, newsT), 0);
+            Fx.drawSpaced(
+                    r, t("mainmenu.news"), nx + 9, ny + 7, Fx.fade(Theme.ACCENT, newsT), 6, 1.2f);
+            r.drawSmooth("RIXS 0.3", nx + 9, ny + 16, Fx.fade(0xFFFFFFFF, newsT), 11, true);
+            r.drawSmooth(
+                    fit(r, t("mainmenu.newsBody"), nw - 18, 6),
+                    nx + 9,
+                    ny + 32,
+                    Fx.fade(0xFFBFBFC8, newsT),
+                    6,
+                    false);
+        }
+
+        // Cantos de baixo.
+        float footT = intro ? Fx.easeOutCubic(Fx.progress(opened, 900, 600)) : 1;
+        r.drawSmooth(
+                actions.versionLine(), 10, height - 16, Fx.fade(0xB0FFFFFF, footT), 7.5f, false);
         String legal = t("mainmenu.notAffiliated");
-        r.drawText(
-                legal, width - r.textWidth(legal) - 8, by + 12, Fx.fade(0xFF6E6E78, footT), false);
+        r.drawSmooth(
+                legal,
+                width - r.smoothWidth(legal, 7.5f, false) - 10,
+                height - 16,
+                Fx.fade(0x90FFFFFF, footT),
+                7.5f,
+                false);
+        // Conta (ao lado do botão do canto de cima).
+        r.drawSmooth(actions.accountName(), 36, 11, Fx.fade(0xFFFFFFFF, footT), 8, true);
+        r.drawSmooth(actions.accountType(), 36, 21, Fx.fade(0xFF8A8A95, footT), 6, false);
 
         super.render(r, mx, my);
+        Fx.renderToast(r, width);
 
         // Abertura: sai do preto.
         if (intro) {
@@ -140,6 +202,17 @@ public final class MainMenuScreen extends UiScreen {
                 r.fillRect(0, 0, width, height, Fx.fade(0xFF000000, fade));
             }
         }
+    }
+
+    private static String fit(Renderer2D r, String s, float max, float size) {
+        if (r.smoothWidth(s, size, false) <= max) {
+            return s;
+        }
+        String out = s;
+        while (out.length() > 1 && r.smoothWidth(out + "…", size, false) > max) {
+            out = out.substring(0, out.length() - 1);
+        }
+        return out + "…";
     }
 
     @Override

@@ -39,9 +39,11 @@ public final class IconButton extends Widget {
         if (hover > 0.01f) {
             r.drawGlow(x + w / 2, y + h / 2, w * 0.9f, Fx.fade(0x40FF2D55, hover));
         }
-        r.drawImage("ui/sprites/tab", x, y, w, h, Fx.fade(0xFFFFFFFF, p));
-        r.drawImage("ui/sprites/tab_on", x, y, w, h, Fx.fade(0xFFFFFFFF, hover * p));
-        float s = h * 0.5f;
+        // Quadrado de vidro (estilo do menu principal).
+        r.fillRoundedRect(x, y, w, h, 3, Fx.fade(Fx.mix(0x66101014, 0x8C1C1620, hover), p));
+        r.fillGradient(x + 1, y + 1, w - 2, h / 2f, Fx.fade(0x14FFFFFF, p), 0);
+        r.outlineRect(x, y, w, h, Fx.fade(Fx.mix(0x40FFFFFF, Theme.ACCENT, hover), p));
+        float s = h * 0.52f;
         int tint = Fx.fade(Fx.mix(0xFFCFCFD6, 0xFFFFFFFF, hover), p);
         r.drawImage("ui/" + icon, x + (w - s) / 2, y + (h - s) / 2, s, s, tint);
         r.pop();

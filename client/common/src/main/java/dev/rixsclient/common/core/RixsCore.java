@@ -80,6 +80,14 @@ public final class RixsCore {
         dev.rixsclient.common.modules.TurboModule turbo =
                 new dev.rixsclient.common.modules.TurboModule();
         modules.register(turbo);
+        this.emotes =
+                new dev.rixsclient.common.modules.EmoteModule(
+                        ctx,
+                        () ->
+                                openScreen.accept(
+                                        new dev.rixsclient.common.ui.EmoteWheelScreen(
+                                                this, emotes())));
+        modules.register(emotes);
         this.theme = new dev.rixsclient.common.modules.ThemeModule();
         modules.register(theme);
         this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);
@@ -166,6 +174,11 @@ public final class RixsCore {
     private final dev.rixsclient.common.module.Module mainMenu;
     private final LauncherBridge bridge;
     private final OfflineAccounts offlineAccounts;
+    private final dev.rixsclient.common.modules.EmoteModule emotes;
+
+    public dev.rixsclient.common.modules.EmoteModule emotes() {
+        return emotes;
+    }
 
     public OfflineAccounts offlineAccounts() {
         return offlineAccounts;

@@ -723,5 +723,19 @@
   "module.turbo.blockEntityDistance": "Chests, signs and heads up to",
   "module.turbo.entityDistance": "Mobs up to",
   "module.turbo.noWeather": "No rain/snow",
-  "module.turbo.saved": "Saved"
+  "module.turbo.saved": "Saved",
+  "emote.acenar": "Wave",
+  "emote.dancar": "Dance",
+  "emote.dab": "Dab",
+  "emote.aplaudir": "Clap",
+  "emote.comemorar": "Cheer",
+  "emote.t_pose": "T-Pose",
+  "emote.floss": "Floss",
+  "emote.facepalm": "Facepalm",
+  "emote.title": "Emotes",
+  "module.emotes.name": "Emotes",
+  "module.emotes.description": "Emote wheel (G key): your character dances, waves and more (only you see it). Moving stops it.",
+  "module.emotes.keywords": "emote dance wheel",
+  "module.emotes.wheelKey": "Wheel key",
+  "module.emotes.camera": "Front camera"
 }

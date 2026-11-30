@@ -168,4 +168,23 @@ class CatalogTest {
         assertEquals(1, game.video.get("fancyGraphics"));
         assertEquals(0, t.blockEntityDistance());
     }
+
+    @Test
+    void emotesPlayAndStopWhenMoving() {
+        int[] opened = {0};
+        EmoteModule e = reg(new EmoteModule(ctx, () -> opened[0]++));
+        mm.bus().post(new Events.KeyInput(34, true, false));
+        assertEquals(1, opened[0], "G abre a roda");
+        e.play("dab");
+        assertEquals("dab", e.current());
+        assertEquals(2, game.perspectiveValue, "câmera de frente");
+        for (String id : EmoteModule.EMOTES) {
+            assertTrue(EmoteModule.pose(id, 1f, null) != null, id);
+        }
+        now.addAndGet(500);
+        game.movement.add(dev.rixsclient.common.game.MovementKey.FORWARD);
+        mm.bus().post(new Events.ClientTick(true));
+        assertNull(e.current(), "andar para o emote");
+        assertEquals(0, game.perspectiveValue, "câmera volta");
+    }
 }

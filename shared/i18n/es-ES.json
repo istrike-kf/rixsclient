@@ -723,5 +723,19 @@
   "module.turbo.blockEntityDistance": "Cofres, carteles y cabezas hasta",
   "module.turbo.entityDistance": "Mobs hasta",
   "module.turbo.noWeather": "Sin lluvia/nieve",
-  "module.turbo.saved": "Guardado"
+  "module.turbo.saved": "Guardado",
+  "emote.acenar": "Saludar",
+  "emote.dancar": "Bailar",
+  "emote.dab": "Dab",
+  "emote.aplaudir": "Aplaudir",
+  "emote.comemorar": "Celebrar",
+  "emote.t_pose": "T-Pose",
+  "emote.floss": "Floss",
+  "emote.facepalm": "Facepalm",
+  "emote.title": "Emotes",
+  "module.emotes.name": "Emotes",
+  "module.emotes.description": "Rueda de emotes (tecla G): tu personaje baila, saluda y más (solo tú lo ves). Moverte lo detiene.",
+  "module.emotes.keywords": "emote baile rueda",
+  "module.emotes.wheelKey": "Tecla de la rueda",
+  "module.emotes.camera": "Cámara de frente"
 }

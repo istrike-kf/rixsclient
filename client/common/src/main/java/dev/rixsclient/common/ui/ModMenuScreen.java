@@ -96,7 +96,8 @@ public final class ModMenuScreen extends UiScreen {
             {"autotext", "autotext"},
             {"theme", "smart"},
             {"cosmetics", "cosmetics"},
-            {"mainmenu", "title"}
+            {"mainmenu", "title"},
+            {"emotes", "skin"}
         };
         for (String[] e : m) {
             ICONS.put(e[0], e[1]);

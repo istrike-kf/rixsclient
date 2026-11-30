@@ -12,6 +12,7 @@
     "ChatHudMixin",
     "ClientPlayerEntityMixin",
     "ClientPlayerSkinMixin",
+    "EmotePoseMixin",
     "EntityRenderDispatcherMixin",
     "FixedFovMixin",
     "FreelookCameraMixin",

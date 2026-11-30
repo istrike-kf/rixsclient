@@ -723,5 +723,19 @@
   "module.turbo.blockEntityDistance": "Baús, placas e cabeças até",
   "module.turbo.entityDistance": "Mobs até",
   "module.turbo.noWeather": "Sem chuva/neve",
-  "module.turbo.saved": "Salvo"
+  "module.turbo.saved": "Salvo",
+  "emote.acenar": "Acenar",
+  "emote.dancar": "Dançar",
+  "emote.dab": "Dab",
+  "emote.aplaudir": "Aplaudir",
+  "emote.comemorar": "Comemorar",
+  "emote.t_pose": "T-Pose",
+  "emote.floss": "Floss",
+  "emote.facepalm": "Facepalm",
+  "emote.title": "Emotes",
+  "module.emotes.name": "Emotes",
+  "module.emotes.description": "Roda de emotes (tecla G): seu personagem dança, acena e mais (só você vê). Andar para o emote.",
+  "module.emotes.keywords": "emote danca roda",
+  "module.emotes.wheelKey": "Tecla da roda",
+  "module.emotes.camera": "Câmera de frente"
 }

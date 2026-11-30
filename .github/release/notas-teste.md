@@ -1,6 +1,14 @@
 Versão de teste do **Rixs Client** para **Minecraft 1.8.9**.
 
-**Novidades da 0.4.0:** identidade visual da Rixs em tudo: menu inicial novo (logo oficial, corte vermelho, abertura animada), cosméticos refeitos (armário com pedestal e ícones monocromáticos), módulos e configurações no estilo Smash com as cores da Rixs, pausa, contas, roda de emotes animada, launcher redesenhado e instalador do Windows com arte própria. Corrigido: Esc nas telas do menu voltava para o menu original do Minecraft.
+**Novidades da 0.4.0:**
+
+- **Identidade da Rixs em tudo:** menu inicial novo com o logo oficial e abertura animada, launcher e instalador do Windows redesenhados.
+- **Configurações próprias:** organizadas por objetivo (Desempenho, Gráficos, Tela e câmera, Som, Controles, Chat, Skin, Geral), com predefinições Máximo FPS / Equilibrado / Qualidade, explicação em cada opção, busca e FPS ao vivo.
+- **Teclas e atalhos:** teclas do jogo e da Rixs juntas, aviso de conflito, padrão por linha e captura de tecla ou mouse.
+- **Servidores:** aba "Em destaque" (Hypixel, Minemen, PvP Land, Lunar, Mush, RedeSky...) ordenada por jogadores online com ping ao vivo, e acesso pela pausa.
+- **Telas novas:** cosméticos (armário), módulos, Editar HUD, pausa (com Config. Rixs Client), contas e carregamento com dicas; telas do Minecraft e do OptiFine no padrão da Rixs.
+- **Emotes:** roda animada e o emote novo Reboladinha.
+- Corrigido: Esc nas telas do menu voltava para o menu original do Minecraft.
 
 > ⚠️ **Pré-release sem assinatura.** O Windows (SmartScreen) vai avisar na primeira vez. No Windows: "Mais informações" → "Executar assim mesmo". A atualização automática fica ligada a partir das versões assinadas.
 

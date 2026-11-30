@@ -22,6 +22,9 @@ public final class CosmeticFeature implements FeatureRenderer<AbstractClientPlay
     static final class Models extends EntityModel {
         final ModelPart cartola;
         final ModelPart coroa;
+        final ModelPart bone;
+        final ModelPart aureola;
+        final ModelPart chifres;
         final ModelPart leftWing;
         final ModelPart rightWing;
 
@@ -50,6 +53,34 @@ public final class CosmeticFeature implements FeatureRenderer<AbstractClientPlay
                 ModelPart spike = new ModelPart(this, 40, 0);
                 spike.addCuboid(s[0], -12.5f, s[1], 1, 2, 1);
                 coroa.add(spike);
+            }
+
+            bone = new ModelPart(this, 0, 0);
+            bone.addCuboid(-4.5f, -10.5f, -4.5f, 9, 3, 9);
+            ModelPart brim = new ModelPart(this, 0, 12);
+            brim.addCuboid(-4f, -8.5f, -9.5f, 8, 1, 5);
+            bone.add(brim);
+
+            // Auréola: oito pedaços em anel acima da cabeça.
+            aureola = new ModelPart(this, 0, 0);
+            for (int i = 0; i < 8; i++) {
+                ModelPart seg = new ModelPart(this, 0, 0);
+                seg.addCuboid(-1.5f, 0f, 3.6f, 3, 1, 1);
+                seg.posY = (float) (i * Math.PI / 4);
+                seg.setPivot(0f, -13f, 0f);
+                aureola.add(seg);
+            }
+
+            chifres = new ModelPart(this, 0, 0);
+            for (int side = -1; side <= 1; side += 2) {
+                ModelPart base = new ModelPart(this, 0, 0);
+                base.addCuboid(-1f, -3f, -1f, 2, 3, 2);
+                base.setPivot(side * 3f, -8f, -1f);
+                base.posZ = side * 0.35f;
+                ModelPart tip = new ModelPart(this, 0, 6);
+                tip.addCuboid(-0.5f, -5f, -0.5f, 1, 2, 1);
+                base.add(tip);
+                chifres.add(base);
             }
 
             leftWing = new ModelPart(this, 0, 0);
@@ -98,14 +129,44 @@ public final class CosmeticFeature implements FeatureRenderer<AbstractClientPlay
         if (!bind("hat/" + hat)) {
             return;
         }
-        ModelPart part = "coroa".equals(hat) ? models.coroa : models.cartola;
+        ModelPart part;
+        switch (hat) {
+            case "coroa":
+                part = models.coroa;
+                break;
+            case "bone":
+                part = models.bone;
+                break;
+            case "aureola":
+                part = models.aureola;
+                break;
+            case "chifres":
+                part = models.chifres;
+                break;
+            default:
+                part = models.cartola;
+                break;
+        }
         EntityModel.copyModelPart(renderer.getModel().head, part);
         GlStateManager.pushMatrix();
         GlStateManager.color(1f, 1f, 1f, 1f);
         if (player.isSneaking()) {
             GlStateManager.translate(0f, 0.2f, 0f);
         }
+        boolean halo = part == models.aureola;
+        if (halo) {
+            // Flutua e gira devagar, sem sombra (brilha).
+            long now = System.currentTimeMillis();
+            part.posY = (now % 12000L) / 12000f * (float) (Math.PI * 2);
+            GlStateManager.translate(0f, (float) Math.sin(now / 600.0) * 0.03f, 0f);
+            GlStateManager.disableLighting();
+            com.mojang.blaze3d.platform.GLX.gl13MultiTexCoord2f(
+                    com.mojang.blaze3d.platform.GLX.lightmapTextureUnit, 240f, 240f);
+        }
         part.render(scale);
+        if (halo) {
+            GlStateManager.enableLighting();
+        }
         GlStateManager.popMatrix();
     }
 
@@ -120,6 +181,9 @@ public final class CosmeticFeature implements FeatureRenderer<AbstractClientPlay
         }
         boolean moving = limbDistance > 0.1f;
         float speed = player.onGround ? (moving ? 0.25f : 0.1f) : 0.45f;
+        if ("dragao".equals(wings)) {
+            speed *= 0.7f;
+        }
         float flap = (float) Math.sin(age * speed) * (player.onGround ? 0.12f : 0.35f);
         GlStateManager.pushMatrix();
         GlStateManager.color(1f, 1f, 1f, 1f);

@@ -642,5 +642,19 @@
   "module.scoreboard.offsetX": "Posição X",
   "module.scoreboard.offsetY": "Posição Y",
   "module.blockoutline.fill": "Preencher",
-  "module.blockoutline.fillColor": "Cor do preenchimento"
+  "module.blockoutline.fillColor": "Cor do preenchimento",
+  "wardrobe.cape.neon": "Neon",
+  "wardrobe.cape.galaxia": "Galáxia (animada)",
+  "wardrobe.cape.fogo": "Fogo (animada)",
+  "wardrobe.hat.bone": "Boné",
+  "wardrobe.hat.aureola": "Auréola",
+  "wardrobe.hat.chifres": "Chifres",
+  "wardrobe.wing.dragao": "Dragão",
+  "mode.neon": "Neon",
+  "mode.galaxia": "Galáxia",
+  "mode.fogo": "Fogo",
+  "mode.bone": "Boné",
+  "mode.aureola": "Auréola",
+  "mode.chifres": "Chifres",
+  "mode.dragao": "Dragão"
 }

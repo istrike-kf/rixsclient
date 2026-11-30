@@ -10,14 +10,14 @@ import dev.rixsclient.common.setting.ModeSetting;
  */
 public final class CosmeticsModule extends Module {
     public static final String[] CAPES = {
-        "none", "rixs", "carbono", "brasa", "brasil", "rixs-animada"
+        "none", "rixs", "carbono", "brasa", "brasil", "neon", "rixs-animada", "galaxia", "fogo"
     };
-    public static final String[] HATS = {"none", "cartola", "coroa"};
-    public static final String[] WINGS = {"none", "rixs", "anjo"};
+    public static final String[] HATS = {"none", "cartola", "coroa", "bone", "aureola", "chifres"};
+    public static final String[] WINGS = {"none", "rixs", "anjo", "dragao"};
 
     /** Capas animadas: quantos quadros a textura tem (empilhados na vertical). */
     public static int capeFrames(String cape) {
-        return "rixs-animada".equals(cape) ? 8 : 1;
+        return "rixs-animada".equals(cape) || "galaxia".equals(cape) || "fogo".equals(cape) ? 8 : 1;
     }
 
     private final ModeSetting cape = setting(new ModeSetting("cape", "rixs", CAPES));

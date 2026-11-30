@@ -4,9 +4,19 @@ import type { SkinEntry } from "../api/types";
 import { Button, Card, PageHeader, Segmented } from "../components/ui";
 import { useStore, useT } from "../state/store";
 
-const CAPES = ["none", "rixs", "carbono", "brasa", "brasil", "rixs-animada"] as const;
-const HATS = ["none", "cartola", "coroa"] as const;
-const WINGS = ["none", "rixs", "anjo"] as const;
+const CAPES = [
+  "none",
+  "rixs",
+  "carbono",
+  "brasa",
+  "brasil",
+  "neon",
+  "rixs-animada",
+  "galaxia",
+  "fogo",
+] as const;
+const HATS = ["none", "cartola", "coroa", "bone", "aureola", "chifres"] as const;
+const WINGS = ["none", "rixs", "anjo", "dragao"] as const;
 
 /** Prévia 3D (skinview3d). Sem WebGL (testes, PCs muito antigos), a prévia some sem erro. */
 function Preview({ skin, cape, slim }: { skin: string; cape: string | null; slim: boolean }) {

@@ -114,4 +114,18 @@ public interface Renderer2D {
             int argb) {
         fillRoundedRect(x, y, width, height, corner, argb);
     }
+
+    /** Só um pedaço da imagem (u/v de 0 a 1). */
+    default void drawImageRegion(
+            String id,
+            float x,
+            float y,
+            float width,
+            float height,
+            float u0,
+            float v0,
+            float u1,
+            float v1) {
+        drawImage(id, x, y, width, height);
+    }
 }

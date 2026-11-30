@@ -722,4 +722,22 @@ public final class Hooks {
         dev.rixsclient.common.modules.TurboModule t = turbo();
         return t != null && t.noWeather();
     }
+
+    /** Prévia do seu personagem nas telas do Rixs (precisa de um mundo aberto). */
+    public static boolean drawPlayer(float x, float y, float size, float mouseX, float mouseY) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) {
+            return false;
+        }
+        int ix = Math.round(x);
+        int iy = Math.round(y);
+        net.minecraft.client.gui.screen.ingame.SurvivalInventoryScreen.renderEntity(
+                ix, iy, Math.round(size), ix - mouseX, iy - size * 1.6f - mouseY, mc.player);
+        return true;
+    }
+
+    public static String aura(Object player) {
+        RixsCore core = RixsClientMod.core();
+        return core == null || !isLocal(player) ? null : core.cosmetics().aura();
+    }
 }

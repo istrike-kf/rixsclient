@@ -115,14 +115,39 @@ public final class RixsCore {
         }
         // O que foi escolhido no Armário do launcher vale para esta sessão.
         this.bridge = LauncherBridge.read(configDir);
-        if (bridge.cape != null) {
-            cosmetics.setCape(bridge.cape);
+        // Só aplica o que mudou no Armário desde a última vez (a escolha feita dentro do jogo
+        // vale).
+        java.nio.file.Path appliedFile = configDir.resolve("launcher-applied.txt");
+        String applied = "";
+        try {
+            if (java.nio.file.Files.isRegularFile(appliedFile)) {
+                applied =
+                        new String(
+                                java.nio.file.Files.readAllBytes(appliedFile),
+                                java.nio.charset.StandardCharsets.UTF_8);
+            }
+        } catch (IOException ignored) {
+            // sem arquivo: aplica tudo
         }
-        if (bridge.hat != null) {
-            cosmetics.setHat(bridge.hat);
-        }
-        if (bridge.wings != null) {
-            cosmetics.setWings(bridge.wings);
+        String now = bridge.cape + "|" + bridge.hat + "|" + bridge.wings;
+        if (!now.equals(applied)) {
+            String[] prev = (applied + "||").split("\\|", -1);
+            if (bridge.cape != null && !bridge.cape.equals(prev[0])) {
+                cosmetics.setCape(bridge.cape);
+            }
+            if (bridge.hat != null && !bridge.hat.equals(prev[1])) {
+                cosmetics.setHat(bridge.hat);
+            }
+            if (bridge.wings != null && !bridge.wings.equals(prev[2])) {
+                cosmetics.setWings(bridge.wings);
+            }
+            try {
+                java.nio.file.Files.createDirectories(configDir);
+                java.nio.file.Files.write(
+                        appliedFile, now.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (IOException ignored) {
+                // sem disco: aplica de novo na próxima vez
+            }
         }
         // Regras por servidor e status para o launcher (Fase 6).
         modules.bus()

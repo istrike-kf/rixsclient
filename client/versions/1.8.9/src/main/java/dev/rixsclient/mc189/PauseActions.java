@@ -28,6 +28,18 @@ public final class PauseActions implements PauseScreen.Actions {
     }
 
     @Override
+    public void cosmetics() {
+        RixsCore core = RixsClientMod.core();
+        mc.setScreen(
+                new RixsScreen(
+                        core,
+                        new dev.rixsclient.common.ui.CosmeticsScreen(
+                                core,
+                                Hooks::drawPlayer,
+                                new PauseScreen(core, new PauseActions()))));
+    }
+
+    @Override
     public void options() {
         mc.setScreen(new SettingsScreen(mc.currentScreen, mc.options));
     }

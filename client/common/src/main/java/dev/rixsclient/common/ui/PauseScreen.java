@@ -30,6 +30,8 @@ public final class PauseScreen extends UiScreen {
 
         /** "Servidor: ..." ou "Mundo: ...". */
         String place();
+
+        void cosmetics();
     }
 
     private final RixsCore core;
@@ -69,7 +71,11 @@ public final class PauseScreen extends UiScreen {
         widgets.add(
                 new Button(() -> t("mainmenu.options"), false, actions::options)
                         .enter(opened, 160)
-                        .bounds(x, y + 51, w, 20));
+                        .bounds(x, y + 51, w / 2 - 2, 20));
+        widgets.add(
+                new Button(() -> t("mainmenu.cosmetics"), false, actions::cosmetics)
+                        .enter(opened, 180)
+                        .bounds(x + w / 2 + 2, y + 51, w / 2 - 2, 20));
         widgets.add(
                 new Button(() -> t("pause.achievements"), false, actions::achievements)
                         .enter(opened, 210)

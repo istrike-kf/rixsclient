@@ -19,6 +19,7 @@ public final class WorldOverlays {
         GlStateManager.disableFog();
         renderWaypoints(tickDelta);
         renderChunkBorders(tickDelta);
+        renderAura(tickDelta);
         if (fog) {
             GlStateManager.enableFog();
         }
@@ -86,6 +87,93 @@ public final class WorldOverlays {
             GlStateManager.disableBlend();
             GlStateManager.popMatrix();
         }
+    }
+
+    /** Aura: ícones girando em volta do seu personagem (visível na terceira pessoa). */
+    private static void renderAura(float tickDelta) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        Entity cam = mc.getCameraEntity();
+        if (mc.player == null || cam == null || mc.options.perspective == 0) {
+            return;
+        }
+        String aura = Hooks.aura(mc.player);
+        if (aura == null) {
+            return;
+        }
+        net.minecraft.util.Identifier tex = Textures.get("cos/aura_" + aura);
+        if (tex == null) {
+            return;
+        }
+        double camX = cam.prevTickX + (cam.x - cam.prevTickX) * tickDelta;
+        double camY = cam.prevTickY + (cam.y - cam.prevTickY) * tickDelta;
+        double camZ = cam.prevTickZ + (cam.z - cam.prevTickZ) * tickDelta;
+        Entity p = mc.player;
+        double px = p.prevTickX + (p.x - p.prevTickX) * tickDelta - camX;
+        double py = p.prevTickY + (p.y - p.prevTickY) * tickDelta - camY;
+        double pz = p.prevTickZ + (p.z - p.prevTickZ) * tickDelta - camZ;
+        net.minecraft.client.render.entity.EntityRenderDispatcher erd = mc.getEntityRenderManager();
+        long now = System.currentTimeMillis();
+        int n = "orbita".equals(aura) ? 3 : 8;
+        GlStateManager.pushMatrix();
+        GlStateManager.enableTexture();
+        GlStateManager.disableLighting();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.depthMask(false);
+        GlStateManager.disableCull();
+        GlStateManager.alphaFunc(516, 0.003921569f);
+        mc.gameRenderer.disableLightmap();
+        mc.getTextureManager().bindTexture(tex);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        for (int i = 0; i < n; i++) {
+            double t = now / 1000.0;
+            double a = t * ("espiral".equals(aura) ? 2.4 : 1.2) + i * Math.PI * 2 / n;
+            double h;
+            double rad = 0.85;
+            switch (aura) {
+                case "espiral":
+                    h = ((t * 0.6 + i / (double) n) % 1.0) * 2.1;
+                    break;
+                case "neve":
+                case "fogo":
+                    h = ((t * 0.4 + i * 0.137) % 1.0) * 2.0;
+                    rad = 0.7 + 0.2 * Math.sin(i);
+                    break;
+                case "orbita":
+                    h = 1.0 + Math.sin(a * 2) * 0.5;
+                    rad = 0.95;
+                    break;
+                default:
+                    h = 0.9 + Math.sin(t * 2 + i) * 0.35;
+                    break;
+            }
+            double x = px + Math.cos(a) * rad;
+            double z = pz + Math.sin(a) * rad;
+            double y = py + h;
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y, z);
+            GlStateManager.rotate(-erd.yaw, 0f, 1f, 0f);
+            GlStateManager.rotate(erd.pitch, 1f, 0f, 0f);
+            float s = 0.22f;
+            float alpha =
+                    "fogo".equals(aura) || "neve".equals(aura) ? (float) (1 - h / 2.0) : 0.95f;
+            Tessellator tes = Tessellator.getInstance();
+            BufferBuilder buf = tes.getBuffer();
+            buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+            buf.vertex(-s, -s, 0).texture(0, 1).color(1f, 1f, 1f, alpha).next();
+            buf.vertex(s, -s, 0).texture(1, 1).color(1f, 1f, 1f, alpha).next();
+            buf.vertex(s, s, 0).texture(1, 0).color(1f, 1f, 1f, alpha).next();
+            buf.vertex(-s, s, 0).texture(0, 0).color(1f, 1f, 1f, alpha).next();
+            tes.draw();
+            GlStateManager.popMatrix();
+        }
+        mc.gameRenderer.enableLightmap();
+        GlStateManager.alphaFunc(516, 0.1f);
+        GlStateManager.enableCull();
+        GlStateManager.depthMask(true);
+        GlStateManager.disableBlend();
+        GlStateManager.popMatrix();
     }
 
     private static void renderChunkBorders(float tickDelta) {

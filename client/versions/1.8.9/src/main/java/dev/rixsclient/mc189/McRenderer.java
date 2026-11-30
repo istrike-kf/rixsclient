@@ -369,4 +369,26 @@ final class McRenderer implements Renderer2D {
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         texturedQuad(x, y, width, height, 0xFFFFFFFF);
     }
+
+    @Override
+    public void drawImageRegion(
+            String id, float x, float y, float w, float h, float u0, float v0, float u1, float v1) {
+        Identifier texture = Textures.get(id);
+        if (texture == null) {
+            return;
+        }
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableTexture();
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        MinecraftClient.getInstance().getTextureManager().bindTexture(texture);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        buf.vertex(x, y + h, 0).texture(u0, v1).color(1f, 1f, 1f, 1f).next();
+        buf.vertex(x + w, y + h, 0).texture(u1, v1).color(1f, 1f, 1f, 1f).next();
+        buf.vertex(x + w, y, 0).texture(u1, v0).color(1f, 1f, 1f, 1f).next();
+        buf.vertex(x, y, 0).texture(u0, v0).color(1f, 1f, 1f, 1f).next();
+        tes.draw();
+    }
 }

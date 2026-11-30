@@ -80,6 +80,10 @@ public final class MenuActions implements MainMenuScreen.Actions {
 
     @Override
     public void cosmetics() {
-        core.openMenu();
+        mc.setScreen(
+                new RixsScreen(
+                        core,
+                        new dev.rixsclient.common.ui.CosmeticsScreen(
+                                core, Hooks::drawPlayer, new MainMenuScreen(core, this))));
     }
 }

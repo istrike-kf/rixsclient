@@ -158,6 +158,9 @@ public final class Fx {
 
     // ---------------------------------------------------------------- botões
 
+    static final String SPRITE_ON = "ui/sprites/switch_on";
+    static final String SPRITE_OFF = "ui/sprites/switch_off";
+
     /**
      * Botão no estilo do Rixs. {@code hover} de 0 a 1 (animado por quem chama).
      *
@@ -174,27 +177,17 @@ public final class Fx {
             boolean enabled,
             float hover) {
         float hv = enabled ? clamp01(hover) : 0;
+        float corner = Math.min(h / 2f, 8f);
+        int base = enabled ? 0xFFFFFFFF : 0x80FFFFFF;
         if (primary && enabled) {
-            r.drawGlow(x + w / 2, y + h / 2, w * 0.55f, fade(0x55FF2D55, 0.4f + 0.6f * hv));
+            r.drawGlow(x + w / 2, y + h / 2, w * 0.55f, fade(0x44FF2D55, 0.5f + 0.5f * hv));
         } else if (hv > 0.01f) {
-            r.drawGlow(x + w / 2, y + h / 2, w * 0.5f, fade(0x30FF2D55, hv));
+            r.drawGlow(x + w / 2, y + h / 2, w * 0.5f, fade(0x26FF2D55, hv));
         }
-        int base =
-                !enabled
-                        ? 0xB0141418
-                        : primary
-                                ? mix(Theme.ACCENT_STRONG, Theme.ACCENT, hv)
-                                : mix(0xC81A1A20, 0xE6282830, hv);
-        r.fillRoundedRect(x, y, w, h, 3, base);
-        // Brilho no topo (vidro).
-        r.fillGradient(x + 1, y + 1, w - 2, h / 2f, fade(0xFFFFFFFF, primary ? 0.18f : 0.06f), 0);
-        // Borda e barra de destaque que cresce do centro.
-        if (!primary) {
-            r.outlineRect(x, y, w, h, fade(0xFFFFFFFF, 0.05f + 0.06f * hv));
-            float bar = (w - 8) * hv;
-            if (bar > 0.5f) {
-                r.fillRect(x + w / 2 - bar / 2, y + h - 2, bar, 1.5f, Theme.ACCENT);
-            }
+        // Sprites (estilo Smash, com as cores do Rixs).
+        r.drawNineSlice(primary ? SPRITE_ON : SPRITE_OFF, x, y, w, h, 20, corner, base);
+        if (!primary && hv > 0.01f) {
+            r.drawNineSlice(SPRITE_ON, x, y, w, h, 22, corner, fade(0xFFFFFFFF, hv * 0.85f));
         }
         if (label != null) {
             buttonLabel(r, x, y, w, h, label, primary, enabled, hover);
@@ -212,9 +205,9 @@ public final class Fx {
             boolean primary,
             boolean enabled,
             float hover) {
-        float hv = enabled ? clamp01(hover) : 0;
-        int text = enabled ? 0xFFFFFFFF : 0xFF6B6B75;
-        float ty = y + (h - r.fontHeight()) / 2 + 1 - hv * 0.5f;
-        r.drawCenteredText(label, x + w / 2, ty, text, primary || hv > 0.5f);
+        int text = enabled ? 0xFFFFFFFF : 0xFF8A8A95;
+        float size = Math.min(8.5f, h * 0.42f);
+        float ty = y + (h - size) / 2f - 0.5f;
+        r.drawSmoothCentered(label, x + w / 2, ty, text, size, true);
     }
 }

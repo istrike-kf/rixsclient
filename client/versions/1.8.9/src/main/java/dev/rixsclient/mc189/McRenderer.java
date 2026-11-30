@@ -272,4 +272,92 @@ final class McRenderer implements Renderer2D {
                 256,
                 256);
     }
+
+    @Override
+    public float drawSmooth(String text, float x, float y, int argb, float size, boolean bold) {
+        SmoothFont f = SmoothFont.get(bold);
+        if (f == null || MinecraftClient.getInstance().getTextureManager() == null) {
+            return Renderer2D.super.drawSmooth(text, x, y, argb, size, bold);
+        }
+        return f.draw(text, x, y, argb, size, false);
+    }
+
+    @Override
+    public float smoothWidth(String text, float size, boolean bold) {
+        SmoothFont f = SmoothFont.get(bold);
+        return f == null ? Renderer2D.super.smoothWidth(text, size, bold) : f.width(text, size);
+    }
+
+    private static final java.util.Map<String, int[]> SIZES = new java.util.HashMap<>();
+
+    /** Tamanho (largura, altura) de uma textura do mod. */
+    private static int[] size(String id) {
+        int[] sz = SIZES.get(id);
+        if (sz == null) {
+            sz = new int[] {64, 64};
+            try (java.io.InputStream in =
+                    McRenderer.class.getResourceAsStream(
+                            "/assets/rixsclient/textures/" + id + ".png")) {
+                if (in != null) {
+                    java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(in);
+                    sz = new int[] {img.getWidth(), img.getHeight()};
+                }
+            } catch (Exception ignored) {
+                // tamanho padrão
+            }
+            SIZES.put(id, sz);
+        }
+        return sz;
+    }
+
+    @Override
+    public void drawNineSlice(
+            String id,
+            float x,
+            float y,
+            float width,
+            float height,
+            float srcCorner,
+            float corner,
+            int argb) {
+        Identifier texture = Textures.get(id);
+        if (texture == null) {
+            Renderer2D.super.drawNineSlice(id, x, y, width, height, srcCorner, corner, argb);
+            return;
+        }
+        int[] sz = size(id);
+        float c = Math.min(corner, Math.min(width, height) / 2f);
+        float tu = srcCorner / sz[0];
+        float tv = srcCorner / sz[1];
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.enableTexture();
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        MinecraftClient.getInstance().getTextureManager().bindTexture(texture);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        float a = ((argb >>> 24) & 0xFF) / 255f;
+        float r = ((argb >> 16) & 0xFF) / 255f;
+        float g = ((argb >> 8) & 0xFF) / 255f;
+        float b = (argb & 0xFF) / 255f;
+        float[] xs = {x, x + c, x + width - c, x + width};
+        float[] ys = {y, y + c, y + height - c, y + height};
+        float[] us = {0, tu, 1 - tu, 1};
+        float[] vs = {0, tv, 1 - tv, 1};
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                buf.vertex(xs[i], ys[j + 1], 0).texture(us[i], vs[j + 1]).color(r, g, b, a).next();
+                buf.vertex(xs[i + 1], ys[j + 1], 0)
+                        .texture(us[i + 1], vs[j + 1])
+                        .color(r, g, b, a)
+                        .next();
+                buf.vertex(xs[i + 1], ys[j], 0).texture(us[i + 1], vs[j]).color(r, g, b, a).next();
+                buf.vertex(xs[i], ys[j], 0).texture(us[i], vs[j]).color(r, g, b, a).next();
+            }
+        }
+        tes.draw();
+    }
 }

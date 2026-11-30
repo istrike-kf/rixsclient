@@ -76,4 +76,42 @@ public interface Renderer2D {
     default void scissor(float x, float y, float width, float height) {}
 
     default void endScissor() {}
+
+    /**
+     * Texto com a fonte suave da RixsUI (TTF). {@code size} é a altura das letras em px da GUI (a
+     * fonte do Minecraft tem ~7). Sem fonte suave, usa a do jogo em escala.
+     */
+    default float drawSmooth(String text, float x, float y, int argb, float size, boolean bold) {
+        push();
+        translate(x, y);
+        scale(size / 7f);
+        float w = drawText(text, 0, 0, argb, false);
+        pop();
+        return w * size / 7f;
+    }
+
+    default float smoothWidth(String text, float size, boolean bold) {
+        return textWidth(text) * size / 7f;
+    }
+
+    default float drawSmoothCentered(
+            String text, float centerX, float y, int argb, float size, boolean bold) {
+        return drawSmooth(text, centerX - smoothWidth(text, size, bold) / 2f, y, argb, size, bold);
+    }
+
+    /**
+     * Sprite em 9 partes: os cantos ({@code srcCorner} px da textura) ficam com {@code corner} px
+     * da GUI e o meio estica. Bom para cards, painéis e botões de qualquer tamanho.
+     */
+    default void drawNineSlice(
+            String id,
+            float x,
+            float y,
+            float width,
+            float height,
+            float srcCorner,
+            float corner,
+            int argb) {
+        fillRoundedRect(x, y, width, height, corner, argb);
+    }
 }

@@ -19,10 +19,10 @@ public final class Toggle extends Widget {
 
     @Override
     public void render(Renderer2D r, float mx, float my) {
-        r.drawText(label, x, y + (h - r.fontHeight()) / 2 + 1, Theme.TEXT, false);
+        r.drawSmooth(label, x, y + (h - 7.5f) / 2f - 0.5f, Theme.TEXT, 7.5f, false);
         boolean on = value.getAsBoolean();
-        float sw = 22;
-        float sh = 12;
+        float sw = 24;
+        float sh = 11;
         float sx = x + w - sw;
         float sy = y + (h - sh) / 2;
         long now = Fx.now();
@@ -31,9 +31,8 @@ public final class Toggle extends Widget {
         if (knob > 0.05f) {
             r.drawGlow(sx + sw / 2, sy + sh / 2, sw, Fx.fade(0x40FF2D55, knob));
         }
-        r.fillRoundedRect(sx, sy, sw, sh, 6, Fx.mix(Theme.SURFACE3, Theme.ACCENT_STRONG, knob));
-        float kx = sx + 2 + (sw - sh) * knob;
-        r.fillRoundedRect(kx, sy + 2, sh - 4, sh - 4, 4, 0xFFFFFFFF);
+        r.drawImage("ui/sprites/bl_switch_off", sx, sy, sw, sh, Fx.fade(0xFFFFFFFF, 1 - knob));
+        r.drawImage("ui/sprites/bl_switch_on", sx, sy, sw, sh, Fx.fade(0xFFFFFFFF, knob));
     }
 
     @Override

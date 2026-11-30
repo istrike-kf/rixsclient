@@ -110,8 +110,10 @@ public final class MainMenuScreen extends UiScreen {
         r.drawImage("logo", -logo / 2, -logo / 2, logo, logo, Fx.fade(0xFFFFFFFF, logoT));
         r.pop();
         float wordT = intro ? Fx.easeOutCubic(Fx.progress(opened, 550, 700)) : 1;
-        String word = "R I X S   C L I E N T";
-        r.drawCenteredText(word, cx, ly + logo + 10, Fx.fade(0xFFFFFFFF, wordT), true);
+        float ww = r.smoothWidth("RIXS CLIENT", 15, true);
+        float wx0 = cx - ww / 2;
+        float rw = r.drawSmooth("RIXS ", wx0, ly + logo + 7, Fx.fade(0xFFFFFFFF, wordT), 15, true);
+        r.drawSmooth("CLIENT", wx0 + rw, ly + logo + 7, Fx.fade(Theme.ACCENT, wordT), 15, true);
         r.fillGradientH(
                 cx - 60 * wordT, ly + logo + 22, 60 * wordT, 1, 0, Fx.fade(Theme.ACCENT, wordT));
         r.fillGradientH(cx, ly + logo + 22, 60 * wordT, 1, Fx.fade(Theme.ACCENT, wordT), 0);

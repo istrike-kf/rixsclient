@@ -107,15 +107,17 @@ public final class PauseScreen extends UiScreen {
         r.push();
         r.translate(-(1 - p) * pw, 0);
         r.fillGradientH(0, 0, pw, height, 0xFC0A0A0E, 0xF4101016);
-        r.fillRect(pw - 1, 0, 1, height, Fx.fade(Theme.ACCENT, 0.6f));
+        r.fillGradient(
+                pw - 1, 0, 1, height, Fx.fade(Theme.ACCENT, 0.1f), Fx.fade(0xFFFF8A3D, 0.7f));
         r.drawGlow(0, height / 2f, pw, 0x22FF2D55);
         r.drawImage("logo", 18, 18, 20, 20);
-        r.drawText("RIXS", 44, 20, 0xFFFFFFFF, true);
-        r.drawText("CLIENT", 44 + r.textWidth("RIXS "), 20, Theme.ACCENT, true);
-        r.drawText(t("pause.title"), 44, 30, Theme.MUTED, false);
-        r.drawText(actions.place(), 18, height - 30, Theme.MUTED, false);
+        float rw = r.drawSmooth("RIXS ", 44, 18, 0xFFFFFFFF, 10, true);
+        r.drawSmooth("CLIENT", 44 + rw, 18, Theme.ACCENT, 10, true);
+        r.drawSmooth(t("pause.title"), 44, 30, Theme.MUTED, 7, false);
+        r.drawImage("ui/sprites/glow_line", 18, 44, pw - 36, 2);
+        r.drawSmooth(actions.place(), 18, height - 30, Theme.MUTED, 7, false);
         String fps = core.game().fps() + " FPS";
-        r.drawText(fps, 18, height - 18, 0xFFDADAE0, false);
+        r.drawSmooth(fps, 18, height - 19, 0xFFDADAE0, 7, true);
         r.pop();
         super.render(r, mx, my);
     }

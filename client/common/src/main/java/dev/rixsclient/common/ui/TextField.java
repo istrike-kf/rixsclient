@@ -38,21 +38,29 @@ public final class TextField extends Widget {
 
     @Override
     public void render(Renderer2D r, float mx, float my) {
-        r.fillRoundedRect(x, y, w, h, 4, Theme.SURFACE2);
-        if (focused) {
-            r.outlineRect(x, y, w, h, Theme.ACCENT);
-        }
-        float ty = y + (h - r.fontHeight()) / 2 + 1;
+        r.drawNineSlice(
+                focused ? "ui/sprites/textbox_focus" : "ui/sprites/textbox",
+                x,
+                y,
+                w,
+                h,
+                18,
+                6,
+                0xFFFFFFFF);
+        float size = Math.min(7.5f, h * 0.45f);
+        float ty = y + (h - size) / 2f - 0.5f;
+        float tx = x + 7;
         if (text.isEmpty() && !focused) {
-            r.drawText(placeholder, x + 6, ty, Theme.MUTED, false);
+            r.drawImage("ui/search", tx, y + (h - 8) / 2f, 8, 8, Theme.MUTED);
+            r.drawSmooth(placeholder, tx + 11, ty, Theme.MUTED, size, false);
         } else {
             String shown = text;
-            while (r.textWidth(shown) > w - 14 && shown.length() > 0) {
+            while (r.smoothWidth(shown, size, false) > w - 16 && shown.length() > 0) {
                 shown = shown.substring(1);
             }
-            float end = r.drawText(shown, x + 6, ty, Theme.TEXT, false);
+            float end = r.drawSmooth(shown, tx, ty, Theme.TEXT, size, false);
             if (focused && (System.currentTimeMillis() / 500) % 2 == 0) {
-                r.fillRect(x + 6 + end, ty - 1, 1, r.fontHeight(), Theme.TEXT);
+                r.fillRect(tx + end + 0.5f, ty, 0.75f, size + 1, Theme.TEXT);
             }
         }
     }

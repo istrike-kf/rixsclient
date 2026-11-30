@@ -25,3 +25,8 @@ A lista completa das dependências (com versões) está nos arquivos `Cargo.lock
 Minecraft é marca da Mojang Synergies AB. O Rixs Client **não** distribui arquivos do jogo: o launcher baixa tudo dos servidores oficiais da Mojang, e é preciso ter uma conta que possua o jogo para jogar online. O OptiFine também não é redistribuído (o launcher só instala o arquivo que você baixou do site oficial).
 
 Não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.
+
+## Recursos visuais
+
+- Ícones de módulos e de cosméticos, e os sprites de interface (cards, painel, abas, interruptores, chips, caixa de texto), vêm do **Smash Client** (MIT), do mesmo autor deste projeto. Os sprites foram recoloridos para as cores do Rixs por `scripts/gen-ui-sprites.py`.
+- Fonte **Poppins** (SIL Open Font License 1.1): `licenses/POPPINS-OFL.txt`.

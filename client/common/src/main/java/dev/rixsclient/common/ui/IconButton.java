@@ -39,19 +39,19 @@ public final class IconButton extends Widget {
         if (hover > 0.01f) {
             r.drawGlow(x + w / 2, y + h / 2, w * 0.9f, Fx.fade(0x40FF2D55, hover));
         }
-        r.fillRoundedRect(x, y, w, h, 3, Fx.fade(Fx.mix(0x8C0E0E12, 0xC8202028, hover), p));
-        r.outlineRect(x, y, w, h, Fx.fade(0xFFFFFFFF, (0.06f + 0.08f * hover) * p));
+        r.drawImage("ui/sprites/tab", x, y, w, h, Fx.fade(0xFFFFFFFF, p));
+        r.drawImage("ui/sprites/tab_on", x, y, w, h, Fx.fade(0xFFFFFFFF, hover * p));
         float s = h * 0.5f;
         int tint = Fx.fade(Fx.mix(0xFFCFCFD6, 0xFFFFFFFF, hover), p);
-        r.drawImage("icons/" + icon, x + (w - s) / 2, y + (h - s) / 2, s, s, tint);
+        r.drawImage("ui/" + icon, x + (w - s) / 2, y + (h - s) / 2, s, s, tint);
         r.pop();
         if (hover > 0.5f) {
             String t = tooltip.get();
-            float tw = r.textWidth(t) + 8;
+            float tw = r.smoothWidth(t, 7, true) + 12;
             float tx = x + w / 2 - tw / 2;
-            float ty = y + h + 4;
-            r.fillRoundedRect(tx, ty, tw, 12, 2, Fx.fade(0xE6101014, hover));
-            r.drawText(t, tx + 4, ty + 2, Fx.fade(0xFFFFFFFF, hover), false);
+            float ty = y + h + 5;
+            r.drawNineSlice("ui/sprites/chip", tx, ty, tw, 14, 20, 7, Fx.fade(0xFFFFFFFF, hover));
+            r.drawSmooth(t, tx + 6, ty + 3, Fx.fade(0xFFFFFFFF, hover), 7, true);
         }
     }
 

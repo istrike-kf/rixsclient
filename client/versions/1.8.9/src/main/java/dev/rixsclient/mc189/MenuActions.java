@@ -3,7 +3,6 @@ package dev.rixsclient.mc189;
 import dev.rixsclient.common.core.RixsCore;
 import dev.rixsclient.common.ui.MainMenuScreen;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.SettingsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 
@@ -33,7 +32,7 @@ public final class MenuActions implements MainMenuScreen.Actions {
 
     @Override
     public void options() {
-        mc.setScreen(new SettingsScreen(mc.currentScreen, mc.options));
+        mc.setScreen(GameSettingsSource.screen(core, () -> mc.setScreen(MenuActions.screen(core))));
     }
 
     @Override

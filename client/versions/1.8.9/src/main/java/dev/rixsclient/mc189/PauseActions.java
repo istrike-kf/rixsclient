@@ -5,7 +5,6 @@ import dev.rixsclient.common.ui.PauseScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.AchievementsScreen;
 import net.minecraft.client.gui.screen.OpenToLanScreen;
-import net.minecraft.client.gui.screen.SettingsScreen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -41,7 +40,9 @@ public final class PauseActions implements PauseScreen.Actions {
 
     @Override
     public void options() {
-        mc.setScreen(new SettingsScreen(mc.currentScreen, mc.options));
+        RixsCore core = RixsClientMod.core();
+        mc.setScreen(
+                GameSettingsSource.screen(core, () -> mc.setScreen(PauseActions.screen(core))));
     }
 
     @Override

@@ -46,12 +46,12 @@ public final class AccountScreen extends UiScreen {
     @Override
     protected void layout() {
         opened = Fx.now();
-        nick = new TextField(t("accounts.nickPlaceholder"), 16, s -> error = null);
+        nick = new TextField(t("gameaccounts.nickPlaceholder"), 16, s -> error = null);
         nick.bounds(px() + 12, py() + 36, 140, 18);
         nick.focus(true);
         widgets.add(nick);
         widgets.add(
-                new Button(() -> t("accounts.add"), true, this::addCurrent)
+                new Button(() -> t("gameaccounts.add"), true, this::addCurrent)
                         .bounds(px() + 158, py() + 36, 50, 18));
         widgets.add(
                 new Button(() -> t("menu.back"), false, () -> host.open(parent))
@@ -61,7 +61,7 @@ public final class AccountScreen extends UiScreen {
     private void addCurrent() {
         String n = nick.text().trim();
         if (!accounts.add(n)) {
-            error = t("accounts.invalid");
+            error = t("gameaccounts.invalid");
             return;
         }
         use(n);
@@ -70,7 +70,7 @@ public final class AccountScreen extends UiScreen {
     private void use(String n) {
         accounts.add(n);
         actions.switchTo(n);
-        Fx.toast(core.lang().t("accounts.switched", "name", n));
+        Fx.toast(core.lang().t("gameaccounts.switched", "name", n));
         host.open(parent);
     }
 
@@ -89,9 +89,9 @@ public final class AccountScreen extends UiScreen {
         r.drawGlow(x + 110, y + 105, 160, Fx.fade(0x22FF2D55, p));
         r.drawNineSlice("ui/sprites/panel", x, y, 220, 214, 30, 10, Fx.fade(0xFFFFFFFF, p));
         r.drawImage("ui/profile", x + 12, y + 11, 12, 12, Theme.ACCENT);
-        r.drawSmooth(t("accounts.title"), x + 30, y + 10, 0xFFFFFFFF, 11, true);
+        r.drawSmooth(t("gameaccounts.title"), x + 30, y + 10, 0xFFFFFFFF, 11, true);
         r.drawSmooth(
-                core.lang().t("accounts.current", "name", actions.current()),
+                core.lang().t("gameaccounts.current", "name", actions.current()),
                 x + 12,
                 y + 24,
                 0xFF8A8A95,
@@ -116,13 +116,14 @@ public final class AccountScreen extends UiScreen {
             r.drawImage("ui/profile", x + 17, ry + 4, 10, 10, cur ? Theme.ACCENT : 0xFFBFBFC8);
             r.drawSmooth(n, x + 32, ry + 5, 0xFFFFFFFF, 7.5f, cur);
             if (cur) {
-                r.drawSmooth(t("accounts.inUse"), x + 150, ry + 5.5f, Theme.SUCCESS, 6.5f, true);
+                r.drawSmooth(
+                        t("gameaccounts.inUse"), x + 150, ry + 5.5f, Theme.SUCCESS, 6.5f, true);
             } else {
                 r.drawImage("ui/trash", x + 194, ry + 5, 8, 8, hov ? 0xFFFF6B6E : 0xFF6E6E78);
             }
         }
         if (list.isEmpty()) {
-            r.drawSmoothCentered(t("accounts.empty"), x + 110, y + 100, 0xFF8A8A95, 7, false);
+            r.drawSmoothCentered(t("gameaccounts.empty"), x + 110, y + 100, 0xFF8A8A95, 7, false);
         }
         if (error != null) {
             r.drawSmooth(error, x + 12, y + 56, Theme.ERROR, 6.5f, false);

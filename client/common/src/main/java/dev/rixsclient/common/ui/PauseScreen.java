@@ -61,40 +61,47 @@ public final class PauseScreen extends UiScreen {
         float x = 18;
         float w = pw - 36;
         // Centraliza os botões entre o cabeçalho (50) e o rodapé (36).
-        float total = actions.canLan() ? 151 : 127;
+        float total = 151;
         float y = Math.max(50, 50 + ((height - 86) - total) / 2);
+        float half = w / 2 - 2;
+        float x2 = x + w / 2 + 2;
         widgets.add(
                 new Button(() -> t("pause.resume"), true, actions::resume)
                         .enter(opened, 60)
                         .bounds(x, y, w, 22));
         widgets.add(
-                new Button(() -> t("mainmenu.modsShort"), false, core::openMenu)
-                        .enter(opened, 110)
-                        .bounds(x, y + 27, w / 2 - 2, 20));
+                new Button(() -> t("pause.rixsConfig"), false, core::openMenu)
+                        .enter(opened, 100)
+                        .bounds(x, y + 27, w, 20));
         widgets.add(
                 new Button(() -> t("mainmenu.servers"), false, actions::servers)
-                        .enter(opened, 130)
-                        .bounds(x + w / 2 + 2, y + 27, w / 2 - 2, 20));
-        widgets.add(
-                new Button(() -> t("mainmenu.options"), false, actions::options)
-                        .enter(opened, 160)
-                        .bounds(x, y + 51, w / 2 - 2, 20));
+                        .enter(opened, 140)
+                        .bounds(x, y + 51, half, 20));
         widgets.add(
                 new Button(() -> t("mainmenu.cosmetics"), false, actions::cosmetics)
-                        .enter(opened, 180)
-                        .bounds(x + w / 2 + 2, y + 51, w / 2 - 2, 20));
+                        .enter(opened, 160)
+                        .bounds(x2, y + 51, half, 20));
+        widgets.add(
+                new Button(() -> t("mainmenu.options"), false, actions::options)
+                        .enter(opened, 190)
+                        .bounds(x, y + 75, half, 20));
         widgets.add(
                 new Button(() -> t("pause.achievements"), false, actions::achievements)
                         .enter(opened, 210)
-                        .bounds(x, y + 75, w / 2 - 2, 20));
-        widgets.add(
-                new Button(() -> t("pause.stats"), false, actions::stats)
-                        .enter(opened, 240)
-                        .bounds(x + w / 2 + 2, y + 75, w / 2 - 2, 20));
+                        .bounds(x2, y + 75, half, 20));
         if (actions.canLan()) {
             widgets.add(
+                    new Button(() -> t("pause.stats"), false, actions::stats)
+                            .enter(opened, 240)
+                            .bounds(x, y + 99, half, 20));
+            widgets.add(
                     new Button(() -> t("pause.lan"), false, actions::lan)
-                            .enter(opened, 270)
+                            .enter(opened, 260)
+                            .bounds(x2, y + 99, half, 20));
+        } else {
+            widgets.add(
+                    new Button(() -> t("pause.stats"), false, actions::stats)
+                            .enter(opened, 240)
                             .bounds(x, y + 99, w, 20));
         }
         widgets.add(
@@ -107,7 +114,7 @@ public final class PauseScreen extends UiScreen {
                                 false,
                                 actions::disconnect)
                         .enter(opened, 320)
-                        .bounds(x, y + (actions.canLan() ? 129 : 105), w, 20));
+                        .bounds(x, y + 129, w, 20));
     }
 
     @Override

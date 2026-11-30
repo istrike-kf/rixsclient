@@ -8,6 +8,7 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -15,6 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Emotes: depois do jogo posicionar o modelo, aplica a pose do emote (só no seu personagem). */
 @Mixin(PlayerEntityModel.class)
 public abstract class EmotePoseMixin {
+    /** Pontos de giro de antes do emote (para voltar quando ele acabar). */
+    @Unique private float[] rixs$base;
+
+    @Unique private boolean rixs$moved;
+
     @Inject(
             method = "setAngles(FFFFFFLnet/minecraft/entity/Entity;)V",
             at = @At("TAIL"),
@@ -24,16 +30,47 @@ public abstract class EmotePoseMixin {
         if (entity != MinecraftClient.getInstance().player || RixsClientMod.core() == null) {
             return;
         }
+        PlayerEntityModel m = (PlayerEntityModel) (Object) this;
+        ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
         EmoteModule em = RixsClientMod.core().emotes();
-        if (em == null || em.current() == null) {
-            return;
+        float[] p =
+                em == null || em.current() == null
+                        ? null
+                        : EmoteModule.pose(em.current(), em.time(), null);
+        float[] off = p == null ? null : EmoteModule.offsets(em.current(), em.time());
+        if (off == null) {
+            // Sem deslocamento: devolve os pontos de giro e guarda os atuais como base.
+            if (rixs$moved && rixs$base != null) {
+                for (int i = 0; i < parts.length; i++) {
+                    if (i != 2 && i != 3) {
+                        parts[i].pivotX = rixs$base[i * 3];
+                        parts[i].pivotZ = rixs$base[i * 3 + 2];
+                    }
+                    if (i == 1) {
+                        parts[i].pivotY = rixs$base[i * 3 + 1];
+                    }
+                }
+                rixs$moved = false;
+            }
+            if (rixs$base == null) {
+                rixs$base = new float[18];
+            }
+            for (int i = 0; i < parts.length; i++) {
+                rixs$base[i * 3] = parts[i].pivotX;
+                rixs$base[i * 3 + 1] = parts[i].pivotY;
+                rixs$base[i * 3 + 2] = parts[i].pivotZ;
+            }
+        } else if (rixs$base != null) {
+            for (int i = 0; i < parts.length; i++) {
+                parts[i].pivotX = rixs$base[i * 3] + off[i * 3];
+                parts[i].pivotY = rixs$base[i * 3 + 1] + off[i * 3 + 1];
+                parts[i].pivotZ = rixs$base[i * 3 + 2] + off[i * 3 + 2];
+            }
+            rixs$moved = true;
         }
-        float[] p = EmoteModule.pose(em.current(), em.time(), null);
         if (p == null) {
             return;
         }
-        PlayerEntityModel m = (PlayerEntityModel) (Object) this;
-        ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
         for (int i = 0; i < parts.length; i++) {
             parts[i].posX = p[i * 3];
             parts[i].posY = p[i * 3 + 1];

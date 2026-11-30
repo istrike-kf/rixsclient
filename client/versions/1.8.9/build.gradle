@@ -90,6 +90,9 @@ processResources {
     from(rootProject.file("../shared/minigame-packs/minigame-packs.json")) {
         into "assets/rixsclient"
     }
+    from(rootProject.file("../shared/servers/featured-servers.json")) {
+        into "assets/rixsclient"
+    }
     from(rootProject.file("../shared/i18n")) {
         include "*.json"
         into "assets/rixsclient/lang"

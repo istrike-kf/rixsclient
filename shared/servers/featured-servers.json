@@ -1,0 +1,15 @@
+{
+  "_comment": "Servidores em destaque na tela de servidores do jogo. Só nome, endereço, modos e região; jogadores e ping vêm do ping ao vivo.",
+  "servers": [
+    { "name": "Hypixel", "address": "mc.hypixel.net", "modes": ["BedWars", "SkyBlock", "Duels"], "region": "NA" },
+    { "name": "Minemen Club", "address": "minemen.club", "modes": ["Practice", "PvP"], "region": "NA/EU" },
+    { "name": "PvP Land", "address": "pvp.land", "modes": ["Practice", "PvP"], "region": "EU/NA" },
+    { "name": "Lunar Network", "address": "lunar.gg", "modes": ["Practice", "BedWars"], "region": "NA" },
+    { "name": "BedWars Practice", "address": "bedwarspractice.club", "modes": ["BedWars", "Treino"], "region": "NA" },
+    { "name": "Pika Network", "address": "play.pika-network.net", "modes": ["BedWars", "SkyWars"], "region": "EU" },
+    { "name": "Jartex Network", "address": "jartexnetwork.com", "modes": ["BedWars", "Factions"], "region": "EU" },
+    { "name": "CubeCraft", "address": "play.cubecraft.net", "modes": ["EggWars", "SkyWars"], "region": "EU" },
+    { "name": "Mush", "address": "jogar.mush.com.br", "modes": ["BedWars", "SkyWars"], "region": "BR" },
+    { "name": "RedeSky", "address": "redesky.com", "modes": ["BedWars", "SkyWars"], "region": "BR" }
+  ]
+}

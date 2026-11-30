@@ -62,7 +62,34 @@ public final class GameSettingsSource implements GameSettingsScreen.Source {
             return "";
         }
         int i = msg.indexOf(": ");
-        return (i >= 0 ? msg.substring(i + 2) : msg).replaceAll("§.", "");
+        String v = (i >= 0 ? msg.substring(i + 2) : msg).replaceAll("§.", "").trim();
+        // O OptiFine em português chama o VSync de "SV".
+        return v.equals("SV") ? "VSync" : v;
+    }
+
+    /** Opções do OptiFine que são só ligado/desligado (viram interruptor). */
+    private static final java.util.Set<String> OF_SWITCHES =
+            new java.util.HashSet<>(
+                    java.util.Arrays.asList(
+                            "DYNAMIC_FOV",
+                            "FAST_RENDER",
+                            "FAST_MATH",
+                            "SMOOTH_FPS",
+                            "RENDER_REGIONS",
+                            "LAZY_CHUNK_LOADING",
+                            "SKY",
+                            "STARS",
+                            "SUN_MOON",
+                            "CLEAR_WATER",
+                            "SMOOTH_BIOMES",
+                            "CUSTOM_SKY",
+                            "NATURAL_TEXTURES",
+                            "SWAMP_COLORS",
+                            "BETTER_SNOW"));
+
+    private boolean isOn(Option op) {
+        String v = value(op).toLowerCase(java.util.Locale.ROOT);
+        return !(v.equals("off") || v.equals("desligado") || v.equals("não") || v.equals("nao"));
     }
 
     /** Linha certa para a opção: slider, interruptor ou seletor. */
@@ -82,6 +109,9 @@ public final class GameSettingsSource implements GameSettingsScreen.Source {
                         mc.setScreen(mc.currentScreen);
                     }
                 };
+        if (OF_SWITCHES.contains(op.name())) {
+            return new Toggle(() -> label, () -> isOn(op), next);
+        }
         if (op.isBooleanToggle()) {
             return new Toggle(() -> label, () -> o().getIntVideoOptions(op), next);
         }

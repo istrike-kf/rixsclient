@@ -18,6 +18,10 @@ public abstract class ScreenStyleMixin {
 
     @Inject(method = "renderBackground(I)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void rixs$background(int alpha, CallbackInfo ci) {
+        if (rixs$loading()) {
+            ci.cancel();
+            return;
+        }
         if (Hooks.styledBackground(client != null && client.world != null, width, height)) {
             ci.cancel();
         }
@@ -25,8 +29,22 @@ public abstract class ScreenStyleMixin {
 
     @Inject(method = "renderDirtBackground(I)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void rixs$dirt(int alpha, CallbackInfo ci) {
+        if (rixs$loading()) {
+            ci.cancel();
+            return;
+        }
         if (Hooks.styledBackground(false, width, height)) {
             ci.cancel();
         }
+    }
+
+    /** Conexão, terreno e progresso: desenha a tela de carregamento da Rixs. */
+    @org.spongepowered.asm.mixin.Unique
+    private boolean rixs$loading() {
+        if (!Hooks.isLoadingScreen(this) || !Hooks.styledBackgroundOn()) {
+            return false;
+        }
+        Hooks.loading(width, height, Hooks.loadingText, "", -1);
+        return true;
     }
 }

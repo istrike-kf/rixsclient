@@ -31,7 +31,7 @@ public final class Slider extends Widget {
         r.fillRect(x, ty + 1, w, 2, 0xFF26272F);
         float fw = (float) (w * setting.fraction());
         r.fillGradientH(x, ty + 1, fw, 2, Rx.RED_DEEP, Rx.RED);
-        Rx.slanted(r, x + fw - 3, ty - 3, 6, 10, 0xFFFFFFFF);
+        Rx.slanted(r, x + fw - 4.5f, ty - 3, 9, 10, 0xFFFFFFFF);
     }
 
     private void update(float mx) {

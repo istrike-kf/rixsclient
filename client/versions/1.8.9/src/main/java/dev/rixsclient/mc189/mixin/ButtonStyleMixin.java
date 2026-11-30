@@ -49,7 +49,12 @@ public abstract class ButtonStyleMixin {
         rixs$hover += ((hovered ? 1 : 0) - rixs$hover) * k;
         Hooks.drawButton(x, y, width, height, message, active, rixs$hover);
         // Sliders (opções) desenham o marcador aqui, antes do texto.
-        mouseDragged(client, mouseX, mouseY);
+        Hooks.sliderBox = new int[] {x, y, width, height, 0};
+        try {
+            mouseDragged(client, mouseX, mouseY);
+        } finally {
+            Hooks.sliderBox = null;
+        }
         Hooks.drawButtonLabel(x, y, width, height, message, active, rixs$hover);
     }
 }

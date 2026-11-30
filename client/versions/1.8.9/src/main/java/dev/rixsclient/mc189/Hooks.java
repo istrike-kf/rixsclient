@@ -399,24 +399,34 @@ public final class Hooks {
     public static void splash(int width, int height) {
         dev.rixsclient.common.ui.Fx.animated = false;
         McRenderer r = McRenderer.INSTANCE;
-        dev.rixsclient.common.ui.Fx.background(r, width, height, 1f);
-        float logo = Math.min(72, height / 4f);
-        r.drawGlow(width / 2f, height / 2f - 14, logo * 1.8f, 0x77FF2D55);
-        r.drawImage("logo", width / 2f - logo / 2, height / 2f - logo / 2 - 14, logo, logo);
-        r.push();
-        r.translate(width / 2f, height / 2f + logo / 2 + 2);
-        r.scale(1.5f);
-        float tw = r.textWidth("RIXS CLIENT");
-        r.drawText("RIXS", -tw / 2, 0, 0xFFFFFFFF, true);
-        r.drawText(" CLIENT", -tw / 2 + r.textWidth("RIXS"), 0, 0xFFFF2D55, true);
-        r.pop();
-        r.fillRoundedRect(width / 2f - 60, height / 2f + logo / 2 + 22, 120, 3, 1, 0xFF1E1E26);
-        r.fillRoundedRect(width / 2f - 60, height / 2f + logo / 2 + 22, 48, 3, 1, 0xFFFF2D55);
-        dev.rixsclient.common.ui.Fx.letterbox(r, width, height, 1, 20);
+        r.fillRect(0, 0, width, height, 0xFF0B0C10);
+        dev.rixsclient.common.ui.Rx.stripes(r, 0, 0, width, height, 9, 1, 0x05FFFFFF);
+        float lh = Math.min(48, height / 6f);
+        float lw = lh * 828f / 272f;
+        r.drawGlow(width / 2f, height / 2f, lh * 2.2f, 0x33FF2E4D);
+        r.drawImage("brand/wordmark", width / 2f - lw / 2, height / 2f - lh / 2 - 8, lw, lh);
+        float by = height / 2f + lh / 2 + 6;
+        r.fillRect(width / 2f - 70, by, 140, 1, 0xFF26272F);
+        dev.rixsclient.common.ui.Rx.slanted(r, width / 2f - 70, by - 1, 52, 3, 0xFFFF2E4D);
         dev.rixsclient.common.ui.Fx.animated = true;
     }
 
-    /** Tela de carregamento de mundo (por cima da terra do Minecraft). */
+    private static final String[] TIPS = {
+        "loading.tip1",
+        "loading.tip2",
+        "loading.tip3",
+        "loading.tip4",
+        "loading.tip5",
+        "loading.tip6"
+    };
+    private static int tip = -1;
+    private static long tipAt;
+
+    /**
+     * Tela de carregamento da Rixs (mundo, conexão, terreno): o "R/" com um brilho que varre na
+     * diagonal, título em caixa alta, a tarefa atual, barra inclinada com a porcentagem e uma dica
+     * embaixo.
+     */
     public static void loading(int width, int height, String title, String task, int percent) {
         if (!styledBackgroundOn()) {
             return;
@@ -426,35 +436,106 @@ public final class Hooks {
         dev.rixsclient.common.ui.Fx.animated = t == null || t.embers();
         dev.rixsclient.common.ui.Fx.background(r, width, height, 1f);
         float cx = width / 2f;
-        float cy = height / 2f;
-        // Anel girando.
+        float cy = height / 2f - 10;
         long now = System.currentTimeMillis();
-        for (int i = 0; i < 12; i++) {
-            double a = (now / 90 + i) * (Math.PI * 2 / 12);
-            float alpha = (i + 1) / 12f;
-            float px = cx + (float) Math.cos(a) * 12;
-            float py = cy - 22 + (float) Math.sin(a) * 12;
-            r.fillRoundedRect(
-                    px - 1.5f,
-                    py - 1.5f,
-                    3,
-                    3,
-                    1,
-                    dev.rixsclient.common.ui.Fx.fade(0xFFFF2D55, alpha));
+        // Símbolo apagado + parte acesa que varre na diagonal.
+        float s = Math.min(44, height / 6f);
+        float sw = s * 233f / 256f;
+        float sx = cx - sw / 2;
+        float sy = cy - s - 6;
+        r.drawImage("brand/symbol", sx, sy, sw, s, 0x40FFFFFF);
+        float phase = (now % 1400L) / 1400f;
+        float band = sx - s + (sw + 2 * s) * phase;
+        r.scissor(band, sy, s * 0.6f, s);
+        r.drawImage("brand/symbol", sx, sy, sw, s, 0xFFFFFFFF);
+        r.endScissor();
+        r.drawGlow(cx, sy + s / 2, s * 1.4f, 0x2AFF2E4D);
+        // Textos.
+        String head = title == null || title.isEmpty() ? "" : strip(title);
+        String sub = task == null ? "" : strip(task);
+        if (!head.isEmpty()) {
+            String up = head.toUpperCase(java.util.Locale.ROOT);
+            float tw = dev.rixsclient.common.ui.Fx.spacedWidth(r, up, 8, 2);
+            dev.rixsclient.common.ui.Fx.drawSpaced(r, up, cx - tw / 2, cy + 4, 0xFFF4F5F8, 8, 2);
         }
-        r.drawGlow(cx, cy - 22, 30, 0x44FF2D55);
-        if (title != null && !title.isEmpty()) {
-            r.drawCenteredText(title, cx, cy + 2, 0xFFFFFFFF, true);
+        if (!sub.isEmpty()) {
+            r.drawSmoothCentered(sub, cx, cy + 17, 0xFF8A8B96, 6.5f, false);
         }
-        if (task != null && !task.isEmpty()) {
-            r.drawCenteredText(task, cx, cy + 14, 0xFF9A9AA5, false);
-        }
+        // Barra.
+        float bw = Math.min(180, width * 0.5f);
+        float by = cy + 30;
+        r.fillRect(cx - bw / 2, by + 1, bw, 1, 0xFF26272F);
         if (percent >= 0) {
-            r.fillRoundedRect(cx - 70, cy + 28, 140, 3, 1, 0xFF1E1E26);
-            r.fillRoundedRect(
-                    cx - 70, cy + 28, 140 * Math.min(100, percent) / 100f, 3, 1, 0xFFFF2D55);
+            float fw = bw * Math.min(100, percent) / 100f;
+            dev.rixsclient.common.ui.Rx.slantedH(r, cx - bw / 2, by, fw, 3, 0xFFC4103A, 0xFFFF2E4D);
+            String pc = Math.min(100, percent) + "%";
+            r.drawSmooth(pc, cx + bw / 2 + 6, by - 2, 0xFFF4F5F8, 6, true);
+        } else {
+            // Sem porcentagem: um pedaço que corre de um lado pro outro.
+            float seg = bw * 0.25f;
+            float px = cx - bw / 2 + (bw - seg) * (0.5f + 0.5f * (float) Math.sin(now / 380.0));
+            dev.rixsclient.common.ui.Rx.slantedH(r, px, by, seg, 3, 0x00FF2E4D, 0xFFFF2E4D);
         }
-        dev.rixsclient.common.ui.Fx.letterbox(r, width, height, 1, 20);
+        // Dica (troca a cada 4 s) e marca no rodapé.
+        if (tip < 0 || now - tipAt > 4000) {
+            tip = (tip + 1) % TIPS.length;
+            tipAt = now;
+        }
+        RixsCore core = RixsClientMod.core();
+        if (core != null) {
+            String label = core.lang().t("loading.tipLabel").toUpperCase(java.util.Locale.ROOT);
+            String text = core.lang().t(TIPS[tip]);
+            float lw = dev.rixsclient.common.ui.Fx.spacedWidth(r, label, 5.5f, 1.4f);
+            float tw = r.smoothWidth(text, 6.5f, false);
+            float total = lw + 8 + tw;
+            float tx = cx - total / 2;
+            float ty = height - 30;
+            dev.rixsclient.common.ui.Rx.slash(r, tx - 6, ty + 3, 7, 1.5f, 0xFFFF2E4D);
+            dev.rixsclient.common.ui.Fx.drawSpaced(r, label, tx, ty, 0xFFFF2E4D, 5.5f, 1.4f);
+            r.drawSmooth(text, tx + lw + 8, ty - 0.5f, 0xFFB4B5BE, 6.5f, false);
+        }
+        r.drawImage("brand/wordtext", 12, height - 20, 10 * 527f / 272f * 1.0f, 10, 0x99FFFFFF);
+        dev.rixsclient.common.ui.Fx.animated = true;
+    }
+
+    private static String strip(String s) {
+        return s.replaceAll("§.", "");
+    }
+
+    // ------------------------------------------------------------ títulos e sliders das telas
+
+    /** Texto da tela de conexão/terreno (desenhado na tela de carregamento). */
+    public static String loadingText;
+
+    /** Telas que viram a tela de carregamento da Rixs. */
+    public static boolean isLoadingScreen(Object screen) {
+        return screen instanceof net.minecraft.client.gui.screen.ConnectScreen
+                || screen instanceof net.minecraft.client.gui.screen.DownloadingTerrainScreen
+                || screen instanceof net.minecraft.client.gui.screen.ProgressScreen;
+    }
+
+    /** Título de tela do Minecraft/OptiFine na fonte da Rixs, com o corte embaixo. */
+    public static void screenTitle(String text, int cx, int y) {
+        McRenderer r = McRenderer.INSTANCE;
+        String up = strip(text).toUpperCase(java.util.Locale.ROOT);
+        float tw = dev.rixsclient.common.ui.Fx.spacedWidth(r, up, 8.5f, 2);
+        dev.rixsclient.common.ui.Fx.drawSpaced(r, up, cx - tw / 2, y - 1, 0xFFF4F5F8, 8.5f, 2);
+        dev.rixsclient.common.ui.Rx.slanted(r, cx - 14, y + 10, 28, 2, 0xFFFF2E4D);
+    }
+
+    /** Slider sendo desenhado agora (para trocar o marcador do Minecraft pelo da Rixs). */
+    public static int[] sliderBox;
+
+    /** Marcador do slider: preenchimento vermelho até ele e um bloco inclinado branco. */
+    public static void sliderKnob(int knobX) {
+        int[] b = sliderBox;
+        McRenderer r = McRenderer.INSTANCE;
+        float fill = knobX + 4 - b[0];
+        r.fillGradientH(
+                b[0] + 2, b[1] + b[3] - 3, Math.max(0, fill - 2), 1.5f, 0xFFC4103A, 0xFFFF2E4D);
+        float kh = b[3] - 6;
+        float kw = kh * dev.rixsclient.common.ui.Rx.SLANT + 4;
+        dev.rixsclient.common.ui.Rx.slanted(r, knobX + 4 - kw / 2, b[1] + 3, kw, kh, 0xE6F4F5F8);
     }
 
     // ------------------------------------------------------------ mais mods

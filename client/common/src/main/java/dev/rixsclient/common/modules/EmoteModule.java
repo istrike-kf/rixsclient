@@ -197,69 +197,75 @@ public final class EmoteModule extends Module {
         return x * x * (3 - 2 * x);
     }
 
+    /** Gira o ponto (x, y, z) como o ModelPart gira: X por dentro, depois Z. */
+    private static float[] rotXZ(float x, float y, float z, float pitch, float roll) {
+        float cp = (float) Math.cos(pitch);
+        float sp = (float) Math.sin(pitch);
+        float y1 = y * cp - z * sp;
+        float z1 = y * sp + z * cp;
+        float cr = (float) Math.cos(roll);
+        float sr = (float) Math.sin(roll);
+        return new float[] {x * cr - y1 * sr, x * sr + y1 * cr, z1};
+    }
+
     /**
-     * Reboladinha: o quadril desenha um "8" no ritmo (o corpo gira pelo pescoço, então a cintura
-     * vai de um lado pro outro), os pés ficam plantados no chão, o corpo desce no tempo forte, a
-     * cabeça compensa com malemolência e os braços se revezam: um sobe solto, o outro fica na
-     * cintura.
+     * Reboladinha (agachadinho rebolando): pernas abertas e dobradas com os pés plantados, quadril
+     * empinado indo de um lado pro outro no ritmo e quicando no tempo forte, braços soltos
+     * balançando atrasados e a cabeça no embalo.
      */
     static float[][] reboladinha(float t) {
         float[] a = new float[18];
         float[] o = new float[18];
-        float period = 1.2f; // um vai-e-vem do quadril (~100 BPM)
+        float period = 0.8f; // um vai-e-vem do quadril
         float ph = t / period * 2 * PI;
-        // Entra devagar no primeiro meio segundo.
-        float in = smooth(t / 0.5f);
-        float roll = 0.2f * (float) Math.sin(ph) * in;
-        float twist = 0.32f * (float) Math.sin(2 * ph + 0.6f) * in;
-        float dip = 0.9f * (0.5f - 0.5f * (float) Math.cos(2 * ph)) * in;
-        float lean = -0.06f * in;
-        // Corpo (gira em volta do pescoço).
-        a[3] = lean;
-        a[4] = twist;
+        float in = smooth(t / 0.45f);
+        float sway = (float) Math.sin(ph);
+        float bounce = (float) Math.abs(Math.sin(ph));
+        // Corpo: inclinado pra frente (quadril empinado), rebolando de lado e girando um pouco.
+        float pitch = 0.38f * in;
+        float roll = 0.26f * sway * in;
+        float yaw = 0.18f * (float) Math.sin(ph + 0.4f) * in;
+        float dip = (5.2f + 1.3f * bounce) * in;
+        a[3] = pitch;
+        a[4] = yaw;
         a[5] = roll;
         o[4] = dip;
-        // Cabeça: compensa o corpo e balança no tempo.
-        a[0] = 0.1f * (float) Math.sin(2 * ph + 1.2f) * in;
-        a[1] = -0.45f * twist;
-        a[2] = -0.75f * roll + 0.06f * (float) Math.sin(ph + 1.5f) * in;
+        // Cabeça: fica reta (compensa o corpo) e balança no tempo.
+        a[0] = -pitch * 0.7f + 0.12f * (float) Math.sin(2 * ph + 0.9f) * in;
+        a[1] = -0.5f * yaw;
+        a[2] = -0.7f * roll;
         o[1] = dip;
-        // Ombros acompanham o giro do corpo.
-        float cr = (float) Math.cos(roll);
-        float sr = (float) Math.sin(roll);
+        // Ombros e quadril acompanham o giro do corpo (em volta do pescoço).
         float[] shoulderX = {-5, 5};
         float[] hipX = {-1.9f, 1.9f};
+        float[] footX = {-4.2f, 4.2f};
         for (int side = 0; side < 2; side++) {
-            float sx = shoulderX[side];
-            float sy = 2;
-            o[6 + side * 3] = sx * cr - sy * sr - sx;
-            o[7 + side * 3] = sx * sr + sy * cr - sy + dip;
-            // Quadril: a cintura sai para o lado; a perna inclina para o pé ficar onde estava.
-            float hx = hipX[side];
-            float hy = 12;
-            float dx = hx * cr - hy * sr - hx;
-            float dy = hx * sr + hy * cr - hy;
-            o[12 + side * 3] = dx;
-            o[13 + side * 3] = dy + dip * 0.35f;
-            a[14 + side * 3] = (float) Math.asin(Math.max(-1, Math.min(1, dx / 12f)));
+            float sign = side == 0 ? 1 : -1;
+            float[] sh = rotXZ(shoulderX[side], 2, 0, pitch, roll);
+            o[6 + side * 3] = sh[0] - shoulderX[side];
+            o[7 + side * 3] = sh[1] - 2 + dip;
+            o[8 + side * 3] = sh[2];
+            // Braços soltos: abertos e balançando atrasados em relação ao quadril.
+            float swing = 0.42f * (float) Math.sin(ph - 0.9f) * sign;
+            a[6 + side * 3] = (pitch * 0.6f + swing) * in;
+            a[8 + side * 3] = sign * (0.32f + 0.14f * bounce) * in;
+            a[7 + side * 3] = 0;
+            // Pernas: o quadril vai com o corpo; a perna se inclina e dobra para o pé ficar parado.
+            float[] hip = rotXZ(hipX[side], 12, 0, pitch, roll);
+            float px = hip[0];
+            float py = hip[1] + dip;
+            o[12 + side * 3] = (px - hipX[side]) * in;
+            o[13 + side * 3] = py - 12;
+            o[14 + side * 3] = hip[2];
+            float fx = hipX[side] + (footX[side] - hipX[side]) * in;
+            float dx = px - fx;
+            float dy = 24 - py;
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            float legRoll = (float) Math.atan2(dx, dy);
+            float legPitch = -(float) Math.acos(Math.min(1, len / 12f));
+            a[12 + side * 3] = legPitch;
+            a[14 + side * 3] = legRoll;
         }
-        // Joelhos: a perna do lado para onde o quadril vai dobra um pouco para frente.
-        a[12] = -0.22f * Math.max(0, (float) Math.sin(ph)) * in;
-        a[15] = -0.22f * Math.max(0, -(float) Math.sin(ph)) * in;
-        // Braços se revezam a cada 4 tempos: um no alto, solto; o outro na cintura.
-        float cycle = (t % (period * 4)) / (period * 4);
-        float right = smooth((float) Math.sin(cycle * 2 * PI) * 2 + 0.5f);
-        float lag = (float) Math.sin(ph - 0.7f);
-        float up = -2.55f + 0.22f * lag;
-        float upRoll = 0.25f * (float) Math.sin(ph * 0.5f);
-        float hipArm = 0.2f + 0.1f * lag;
-        float hipRoll = 0.45f;
-        a[6] = (right * up + (1 - right) * hipArm) * in;
-        a[8] = (right * -upRoll + (1 - right) * hipRoll) * in;
-        a[7] = 0.15f * lag * in;
-        a[9] = ((1 - right) * up + right * hipArm) * in;
-        a[11] = ((1 - right) * upRoll + right * -hipRoll) * in;
-        a[10] = -0.15f * lag * in;
         return new float[][] {a, o};
     }
 }

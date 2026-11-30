@@ -279,7 +279,7 @@ public final class ModuleSettingsScreen extends UiScreen {
             r.fillRect(x, ty + 1.5f, tw, 2, 0xFF26272F);
             float fw = (float) (tw * s.fraction());
             r.fillGradientH(x, ty + 1.5f, fw, 2, Rx.RED_DEEP, Rx.RED);
-            Rx.slanted(r, x + fw - 3, y + h / 2f - 5, 6, 10, 0xFFFFFFFF);
+            Rx.slanted(r, x + fw - 4.5f, y + h / 2f - 5, 9, 10, 0xFFFFFFFF);
             r.drawSmooth(v, x + w - vw, y + h / 2f - 4, 0xFFFFFFFF, 6.5f, true);
         }
 

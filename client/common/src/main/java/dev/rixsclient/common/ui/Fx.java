@@ -73,8 +73,6 @@ public final class Fx {
 
     // ---------------------------------------------------------------- fundo
 
-    private static final int BG_TOP = 0xFF0B0A10;
-    private static final int BG_BOTTOM = 0xFF140609;
     private static final int EMBERS = 70;
 
     /** Brasas, feixe e luzes animadas (dá para desligar no módulo Visual Rixs). */
@@ -93,22 +91,24 @@ public final class Fx {
      */
     public static void background(Renderer2D r, float w, float h, float intensity) {
         long t = now();
-        r.fillGradient(0, 0, w, h, BG_TOP, BG_BOTTOM);
-        if (!animated) {
-            r.drawGlow(w * 0.5f, h * 1.05f, h * 0.9f, fade(0x55FF2D55, intensity));
-            vignette(r, w, h, 0.85f);
-            return;
-        }
-        float breathe = 0.75f + 0.25f * (float) Math.sin(t / 2400.0);
-        // Luzes grandes e suaves.
-        r.drawGlow(w * 0.5f, h * 1.1f, h * 1.1f, fade(0x88FF2D55, breathe * intensity));
-        r.drawGlow(w * 0.12f, h * 0.15f, h * 0.55f, fade(0x22FF6A3D, intensity));
-        r.drawGlow(w * 0.9f, h * 0.3f, h * 0.5f, fade(0x1A8A2BE2, intensity));
-        // Feixe de luz atravessando a tela a cada ~9 s.
-        float sweep = ((t % 9000L) / 9000f) * 1.6f - 0.3f;
-        r.drawGlow(w * sweep, h * 0.45f, h * 0.5f, fade(0x22FFD0D8, intensity));
-        embers(r, w, h, intensity);
-        vignette(r, w, h, 0.85f);
+        r.fillGradient(0, 0, w, h, 0xFF0B0C10, 0xFF0E0F14);
+        Rx.stripes(r, 0, 0, w, h, 9, 1, fade(0x05FFFFFF, intensity));
+        // O corte do logo atravessando a tela, com um brilho que respira.
+        float breathe = animated ? 0.75f + 0.25f * (float) Math.sin(t / 2600.0) : 1;
+        float k = (h + 20) * Rx.SLANT;
+        float bx = w * 0.58f + (animated ? (float) Math.sin(t / 4200.0) * 6 : 0);
+        Rx.slantedH(
+                r,
+                bx,
+                -10,
+                w * 0.1f + k,
+                h + 20,
+                fade(0x22FF2E4D, breathe * intensity),
+                fade(0x03FF2E4D, intensity));
+        Rx.slanted(r, bx + w * 0.12f, -10, 1.5f + k, h + 20, fade(0x55FF2E4D, intensity));
+        r.drawGlow(w * 0.5f, h * 1.1f, h * 0.9f, fade(0x44FF2E4D, breathe * intensity));
+        embers(r, w, h, intensity * 0.7f);
+        vignette(r, w, h, 0.8f);
     }
 
     /** Brasas subindo (partículas de luz). */
@@ -124,7 +124,7 @@ public final class Fx {
             float x = hash(i, 3) * w + (float) Math.sin(t / 1300.0 + i) * (6 + hash(i, 4) * 10);
             float life = 1 - (h - y) / travel;
             float size = 0.8f + hash(i, 5) * 1.6f;
-            int color = hash(i, 6) > 0.7f ? 0xFFFFB347 : 0xFFFF2D55;
+            int color = hash(i, 6) > 0.8f ? 0xFFFFFFFF : 0xFFFF2E4D;
             float a = life * (0.35f + 0.65f * hash(i, 7)) * intensity;
             r.drawGlow(x, y, size * 5, fade(color, a * 0.5f));
             r.fillRect(x - size / 2, y - size / 2, size, size, fade(color, a));
@@ -152,7 +152,9 @@ public final class Fx {
 
     /** Fundo para menus com o mundo aberto atrás (pausa, inventário...). */
     public static void overlay(Renderer2D r, float w, float h) {
-        r.fillGradient(0, 0, w, h, 0x99070709, 0xCC12060A);
+        r.fillGradient(0, 0, w, h, 0xB80B0C10, 0xD80B0C10);
+        Rx.stripes(r, 0, 0, w, h, 9, 1, 0x05FFFFFF);
+        r.drawGlow(w * 0.5f, h * 1.1f, h * 0.8f, 0x22FF2E4D);
         vignette(r, w, h, 0.5f);
     }
 
@@ -228,6 +230,7 @@ public final class Fx {
                 enabled ? (primary ? 0xFFFFFFFF : mix(0xFFD8D9E0, 0xFFFFFFFF, hover)) : 0xFF6A6B75;
         float size = Math.min(8f, h * 0.42f);
         float ty = y + (h - size) / 2f - 0.5f;
+        label = label.replaceAll("§.", "");
         String up = label.toUpperCase(java.util.Locale.ROOT);
         float sp = size * 0.18f;
         float sw = spacedWidth(r, up, size, sp);

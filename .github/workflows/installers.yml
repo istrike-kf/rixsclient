@@ -87,7 +87,7 @@ jobs:
           mkdir out
           find art -name '*-setup.exe' -exec cp {} "out/RixsLauncher-$V-windows-setup.exe" \;
           find art -name '*.msi' -exec cp {} "out/RixsLauncher-$V-windows.msi" \;
-          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*.jar out/rixsclient-1.8.9.jar
+          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*[0-9].jar out/rixsclient-1.8.9.jar
           (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
       - name: Criar a pré-release
         env:

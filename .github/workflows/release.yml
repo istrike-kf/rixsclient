@@ -33,7 +33,7 @@ jobs:
           test -n "$RIXS_MANIFEST_KEY" || { echo "::error::Falta o secret RIXS_MANIFEST_KEY (docs/lancamento.md)"; exit 1; }
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p out
-          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*.jar out/rixsclient-1.8.9.jar
+          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*[0-9].jar out/rixsclient-1.8.9.jar
           cargo run -q -p rixs-cli --bin rixs -- release manifest \
             --version "$VERSION" --mod 1.8.9=out/rixsclient-1.8.9.jar --out out
           (cd out && sha256sum * > SHA256SUMS.txt)
@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           (cd client && ./gradlew :mc-1.8.9:build --console=plain -q)
-          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*.jar launcher/src-tauri/resources/rixsclient-1.8.9.jar
+          cp client/versions/1.8.9/build/libs/rixsclient-1.8.9-*[0-9].jar launcher/src-tauri/resources/rixsclient-1.8.9.jar
       - run: pnpm install --frozen-lockfile
         working-directory: launcher
       - name: Conferir chaves

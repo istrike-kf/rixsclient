@@ -2,11 +2,12 @@ package dev.rixsclient.common.ui;
 
 import dev.rixsclient.common.core.RixsCore;
 import dev.rixsclient.render.Renderer2D;
+import java.util.Locale;
 
 /**
- * Menu principal: panorama desfocado, logo grande no centro, dois botões largos de vidro com letras
- * espaçadas, uma fileira de atalhos quadrados embaixo, conta no canto de cima, card de novidades e
- * versão nos cantos. Abre com um fade de cinema na primeira vez.
+ * Menu principal na identidade da Rixs: logo oficial à esquerda, menu em lista com o corte do "R/"
+ * no hover, panorama escurecido com um corte vermelho gigante atravessando a tela, conta no canto
+ * de cima e novidades num painel chanfrado. Abre com uma varredura vermelha na primeira vez.
  */
 public final class MainMenuScreen extends UiScreen {
     /** O que só o adaptador do jogo sabe fazer. */
@@ -42,6 +43,8 @@ public final class MainMenuScreen extends UiScreen {
     private final Actions actions;
     private long opened;
     private boolean intro;
+    private float accHover;
+    private long lastFrame = Fx.now();
 
     public MainMenuScreen(RixsCore core, Actions actions) {
         this.core = core;
@@ -52,12 +55,24 @@ public final class MainMenuScreen extends UiScreen {
         return core.lang().t(k);
     }
 
-    private float logoSize() {
-        return Math.min(96, height * 0.27f);
+    private float pad() {
+        return Math.max(16, width * 0.075f);
     }
 
-    private float buttonsTop() {
-        return height * 0.52f;
+    private float logoH() {
+        return Math.max(26, Math.min(60, height * 0.15f));
+    }
+
+    private float rowH() {
+        return Math.max(14, Math.min(18, height * 0.058f));
+    }
+
+    private float menuTop() {
+        return height * 0.47f;
+    }
+
+    private float logoY() {
+        return menuTop() - logoH() - 26;
     }
 
     @Override
@@ -65,154 +80,223 @@ public final class MainMenuScreen extends UiScreen {
         opened = Fx.now();
         intro = !introPlayed;
         introPlayed = true;
-        long base = intro ? 700 : 0;
-        float bw = Math.min(260, width * 0.46f);
-        float bx = width / 2 - bw / 2;
-        float by = buttonsTop();
-        widgets.add(
-                new GlassButton(() -> t("mainmenu.singleplayer"), actions::singleplayer)
-                        .enter(opened, base)
-                        .bounds(bx, by, bw, 22));
-        widgets.add(
-                new GlassButton(() -> t("mainmenu.multiplayer"), actions::multiplayer)
-                        .enter(opened, base + 90)
-                        .bounds(bx, by + 28, bw, 22));
-        // Fileira de atalhos.
-        String[][] row = {
-            {"profile", "mainmenu.accounts"},
-            {"armorhud", "mainmenu.cosmetics"},
-            {"gear", "mainmenu.options"},
-            {"all", "mainmenu.mods"},
-            {"globe", "mainmenu.servers"},
-            {"power", "mainmenu.quit"}
+        long base = intro ? 900 : 0;
+        float bw = Math.min(190, width * 0.42f);
+        float bh = rowH();
+        float gap = bh + 3;
+        float bx = pad() - bh * Rx.SLANT - 2;
+        float by = menuTop();
+        String[] keys = {
+            "mainmenu.singleplayer",
+            "mainmenu.multiplayer",
+            "mainmenu.modsShort",
+            "mainmenu.cosmetics",
+            "mainmenu.options",
+            "mainmenu.quit"
         };
         Runnable[] acts = {
-            this::openAccounts,
+            actions::singleplayer,
+            actions::multiplayer,
+            core::openMenu,
             actions::cosmetics,
             actions::options,
-            core::openMenu,
-            actions::multiplayer,
             actions::quit
         };
-        float is = 22;
-        float gap = 7;
-        float rowW = row.length * is + (row.length - 1) * gap;
-        float ix = width / 2 - rowW / 2;
-        float iy = height - 34;
-        for (int i = 0; i < row.length; i++) {
-            final String key = row[i][1];
-            widgets.add(
-                    new IconButton(row[i][0], () -> t(key), acts[i])
-                            .enter(opened, base + 200 + i * 50L)
-                            .bounds(ix + i * (is + gap), iy, is, is));
+        for (int i = 0; i < keys.length; i++) {
+            final String key = keys[i];
+            SlashButton b =
+                    new SlashButton(
+                                    String.format(Locale.ROOT, "%02d", i + 1),
+                                    () -> t(key),
+                                    acts[i])
+                            .enter(opened, base + 120 + i * 60L);
+            if (i == 0) {
+                b.primary();
+            }
+            // Um respiro antes de "Sair".
+            float extra = i == keys.length - 1 ? 5 : 0;
+            widgets.add(b.bounds(bx, by + i * gap + extra, bw, bh));
         }
-        // Canto de cima: conta.
-        widgets.add(
-                new IconButton("profile", () -> actions.accountName(), this::openAccounts)
-                        .enter(opened, base + 500)
-                        .bounds(10, 10, 20, 20));
     }
 
     private void openAccounts() {
         host.open(new AccountScreen(core, core.offlineAccounts(), actions.accounts(), this));
     }
 
+    // Caixa da conta (canto de cima, à direita).
+    private float[] accountBox(Renderer2D r) {
+        float w =
+                Math.max(
+                                r.smoothWidth(actions.accountName(), 8, true),
+                                r.smoothWidth(actions.accountType(), 5.5f, true) + 4)
+                        + 36;
+        return new float[] {width - w - 12, 10, w, 24};
+    }
+
     @Override
     public void render(Renderer2D r, float mx, float my) {
-        // Fundo: panorama desfocado + tom do Rixs + brasas.
+        long now = Fx.now();
+        float dt = now - lastFrame;
+        lastFrame = now;
+        float in = intro ? Fx.easeOutCubic(Fx.progress(opened, 650, 700)) : 1;
+
+        // Fundo: panorama, escurecido mais à esquerda (onde fica o menu).
         if (!actions.panorama(width, height, mx, my)) {
-            Fx.background(r, width, height, 1f);
-        } else {
-            r.fillGradient(0, 0, width, height, 0x3C050508, 0xB00A0408);
-            r.drawGlow(width / 2, height * 0.32f, height * 0.6f, 0x22FF2D55);
-            Fx.embers(r, width, height, 0.5f);
-            Fx.vignette(r, width, height, 0.75f);
+            r.fillRect(0, 0, width, height, Rx.BG);
         }
-
-        // Logo grande.
-        float logoT = intro ? Fx.easeOutCubic(Fx.progress(opened, 200, 1000)) : 1;
-        float logo = logoSize();
-        float cx = width / 2;
-        float ly = buttonsTop() - logo - 38;
-        float pulse = 0.75f + 0.25f * (float) Math.sin(Fx.now() / 1100.0);
-        r.drawGlow(cx, ly + logo / 2, logo * 1.4f, Fx.fade(0x40FF2D55, logoT * pulse));
-        r.push();
-        r.translate(cx, ly + logo / 2);
-        r.scale(1.1f - 0.1f * logoT);
-        r.drawImage("logo", -logo / 2, -logo / 2, logo, logo, Fx.fade(0xFFFFFFFF, logoT));
-        r.pop();
-        // Nome.
-        float wordT = intro ? Fx.easeOutCubic(Fx.progress(opened, 500, 800)) : 1;
-        float ts = Math.min(20, height * 0.06f);
-        float tw = Fx.spacedWidth(r, "RIXS CLIENT", ts, ts * 0.12f);
-        Fx.drawSpaced(
+        r.fillGradientH(0, 0, width * 0.62f, height, 0xF00B0C10, 0x780B0C10);
+        r.fillGradientH(width * 0.62f, 0, width * 0.38f + 1, height, 0x780B0C10, 0x580B0C10);
+        r.fillGradient(0, height * 0.55f, width, height * 0.45f + 1, 0, 0xC00B0C10);
+        // Corte gigante atravessando a tela (o "/" do logo), bem leve.
+        float drift = (float) Math.sin(now / 4200.0) * 6;
+        float bandX = width * 0.6f + drift;
+        float k = (height + 20) * Rx.SLANT;
+        Rx.slantedH(
                 r,
-                "RIXS CLIENT",
-                cx - tw / 2,
-                ly + logo + 8,
-                Fx.fade(0xFFFFFFFF, wordT),
-                ts,
-                ts * 0.12f);
+                bandX,
+                -10,
+                width * 0.1f + k,
+                height + 20,
+                Fx.fade(0x1CFF2E4D, in),
+                Fx.fade(0x04FF2E4D, in));
+        Rx.slanted(r, bandX + width * 0.12f, -10, 1.5f + k, height + 20, Fx.fade(0x50FF2E4D, in));
+        Rx.stripes(r, 0, 0, width, height, 9, 1, Fx.fade(0x03FFFFFF, in));
+        Fx.embers(r, width, height, 0.45f);
+        Fx.vignette(r, width, height, 0.7f);
 
-        // Card de novidades (canto de baixo, à direita).
-        float newsT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1100, 700)) : 1;
-        float nw = 150;
-        float nh = 46;
-        float buttonsRight = width / 2 + Math.min(260, width * 0.46f) / 2;
-        if (width - nw - 10 > buttonsRight + 8 && newsT > 0.01f) {
-            float nx = width - nw - 10 + (1 - newsT) * 20;
-            float ny = height - nh - 48;
-            r.drawNineSlice("ui/sprites/card", nx, ny, nw, nh, 24, 6, Fx.fade(0xFFFFFFFF, newsT));
-            r.fillGradientH(nx + 2, ny + 2, nw * 0.6f, nh - 4, Fx.fade(0x33FF2D55, newsT), 0);
-            Fx.drawSpaced(
-                    r, t("mainmenu.news"), nx + 9, ny + 7, Fx.fade(Theme.ACCENT, newsT), 6, 1.2f);
-            r.drawSmooth("RIXS 0.3", nx + 9, ny + 16, Fx.fade(0xFFFFFFFF, newsT), 11, true);
+        // Logo oficial, revelado por um corte que passa da esquerda para a direita.
+        float px = pad();
+        float lh = logoH();
+        float lw = lh * 828f / 272f;
+        float ly = logoY();
+        float reveal = intro ? Fx.easeInOutCubic(Fx.progress(opened, 750, 650)) : 1;
+        if (reveal > 0.001f) {
+            r.drawGlow(px + lw * 0.15f, ly + lh * 0.55f, lh * 1.6f, Fx.fade(0x22FF2E4D, reveal));
+            r.scissor(px - 4, ly - 4, (lw + 8) * reveal, lh + 8);
+            r.drawImage("brand/wordmark", px, ly, lw, lh, 0xFFFFFFFF);
+            r.endScissor();
+            if (reveal < 0.999f) {
+                Rx.slash(r, px - 4 + (lw + 8) * reveal, ly + lh / 2, lh * 1.5f, 3, Rx.RED);
+            }
+        }
+        // Frase da marca.
+        float tagT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1250, 600)) : 1;
+        String tag = t("mainmenu.tagline").toUpperCase(Locale.ROOT);
+        float tagY = ly + lh + 8;
+        Fx.drawSpaced(r, tag, px + (1 - tagT) * 10, tagY, Fx.fade(Rx.MUTED, tagT), 6f, 2.2f);
+        float tagW = Fx.spacedWidth(r, tag, 6f, 2.2f);
+        r.fillRect(px + tagW + 8, tagY + 3, 24 * tagT, 1, Fx.fade(Rx.RED, tagT));
+
+        // Conta.
+        float accT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1300, 600)) : 1;
+        float[] ab = accountBox(r);
+        boolean accHov = mx >= ab[0] && mx < ab[0] + ab[2] && my >= ab[1] && my < ab[1] + ab[3];
+        accHover = Fx.approach(accHover, accHov ? 1 : 0, dt, 14);
+        float ax = ab[0] + (1 - accT) * 16;
+        float ay = ab[1];
+        Rx.chamfer(
+                r,
+                ax,
+                ay,
+                ab[2],
+                ab[3],
+                6,
+                Rx.TL | Rx.BR,
+                Fx.fade(Fx.mix(0xCC101116, 0xEE1A1B22, accHover), accT));
+        Rx.chamferStroke(
+                r,
+                ax,
+                ay,
+                ab[2],
+                ab[3],
+                6,
+                Rx.TL | Rx.BR,
+                Fx.fade(Fx.mix(Rx.LINE, Rx.RED, accHover), accT));
+        Rx.chamfer(r, ax + 4, ay + 4, 16, 16, 4, Rx.TL | Rx.BR, Fx.fade(Rx.RED_DEEP, accT));
+        r.drawImage("ui/profile", ax + 7, ay + 7, 10, 10, Fx.fade(0xFFFFFFFF, accT));
+        r.drawSmooth(actions.accountName(), ax + 25, ay + 4, Fx.fade(Rx.WHITE, accT), 8, true);
+        r.drawSmooth(
+                actions.accountType().toUpperCase(Locale.ROOT),
+                ax + 25,
+                ay + 14,
+                Fx.fade(Fx.mix(Rx.MUTED, Rx.RED, accHover), accT),
+                5.5f,
+                true);
+
+        // Novidades (direita, se couber).
+        float newsT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1450, 700)) : 1;
+        float nw = Math.min(150, width * 0.3f);
+        float nh = 60;
+        float menuRight = pad() + Math.min(190, width * 0.42f);
+        if (width - nw - 14 > menuRight + 16 && newsT > 0.01f) {
+            float nx = width - nw - 14 + (1 - newsT) * 24;
+            float ny = height - nh - 28;
+            Rx.panel(r, nx, ny, nw, nh, newsT);
+            Rx.label(r, t("mainmenu.news"), nx + 10, ny + 8, 5.5f, Fx.fade(Rx.RED, newsT));
             r.drawSmooth(
-                    fit(r, t("mainmenu.newsBody"), nw - 18, 6),
-                    nx + 9,
-                    ny + 32,
-                    Fx.fade(0xFFBFBFC8, newsT),
-                    6,
-                    false);
+                    t("mainmenu.newsTitle"), nx + 10, ny + 17, Fx.fade(Rx.WHITE, newsT), 11, true);
+            float ly2 = ny + 33;
+            for (String line : Rx.wrap(r, t("mainmenu.newsBody2"), nw - 20, 6, false)) {
+                r.drawSmooth(line, nx + 10, ly2, Fx.fade(0xFFB4B5BE, newsT), 6, false);
+                ly2 += 8;
+            }
         }
 
-        // Cantos de baixo.
-        float footT = intro ? Fx.easeOutCubic(Fx.progress(opened, 900, 600)) : 1;
+        // Rodapé: linha fina e os textos dos cantos.
+        float footT = intro ? Fx.easeOutCubic(Fx.progress(opened, 1100, 600)) : 1;
+        float fy = height - 18;
+        r.fillGradientH(0, fy, width * 0.5f, 1, 0, Fx.fade(0x22FFFFFF, footT));
+        r.fillGradientH(width * 0.5f, fy, width * 0.5f, 1, Fx.fade(0x22FFFFFF, footT), 0);
         r.drawSmooth(
-                actions.versionLine(), 10, height - 16, Fx.fade(0xB0FFFFFF, footT), 7.5f, false);
+                actions.versionLine(), px, height - 12, Fx.fade(0x99FFFFFF, footT), 6.5f, false);
         String legal = t("mainmenu.notAffiliated");
         r.drawSmooth(
                 legal,
-                width - r.smoothWidth(legal, 7.5f, false) - 10,
-                height - 16,
-                Fx.fade(0x90FFFFFF, footT),
-                7.5f,
+                width - r.smoothWidth(legal, 6.5f, false) - 14,
+                height - 12,
+                Fx.fade(0x70FFFFFF, footT),
+                6.5f,
                 false);
-        // Conta (ao lado do botão do canto de cima).
-        r.drawSmooth(actions.accountName(), 36, 11, Fx.fade(0xFFFFFFFF, footT), 8, true);
-        r.drawSmooth(actions.accountType(), 36, 21, Fx.fade(0xFF8A8A95, footT), 6, false);
 
         super.render(r, mx, my);
         Fx.renderToast(r, width);
 
-        // Abertura: sai do preto.
+        // Abertura: o "R/" aparece no preto e uma faixa vermelha inclinada varre a tela.
         if (intro) {
-            float fade = 1 - Fx.easeInOutCubic(Fx.progress(opened, 0, 900));
-            if (fade > 0.001f) {
-                r.fillRect(0, 0, width, height, Fx.fade(0xFF000000, fade));
+            float sweep = Fx.easeInOutCubic(Fx.progress(opened, 450, 800));
+            if (sweep < 1) {
+                float kk = height * Rx.SLANT;
+                float edge = -kk + (width + 2 * kk) * sweep;
+                r.fillPoly(
+                        new float[] {edge + kk, 0, width + kk, 0, width + kk, height, edge, height},
+                        0xFF07070A);
+                Rx.slantedH(r, edge - 40, 0, 40 + kk, height, 0x00FF2E4D, 0xFFFF2E4D);
+                Rx.slanted(r, edge - 1, 0, 3 + kk, height, 0xFFFFFFFF);
+                float pre = Fx.easeOutCubic(Fx.progress(opened, 0, 350));
+                float s = Math.min(48, height * 0.2f);
+                float sw = s * 233f / 256f;
+                float sx = width / 2 - sw / 2;
+                // O símbolo só aparece do lado ainda preto.
+                r.scissor(Math.max(0, edge + kk * 0.5f), 0, width, height);
+                r.drawImage(
+                        "brand/symbol",
+                        sx,
+                        height / 2 - s / 2 + (1 - pre) * 6,
+                        sw,
+                        s,
+                        Fx.fade(0xFFFFFFFF, pre));
+                r.endScissor();
             }
         }
     }
 
-    private static String fit(Renderer2D r, String s, float max, float size) {
-        if (r.smoothWidth(s, size, false) <= max) {
-            return s;
+    @Override
+    public void mouseClicked(float mx, float my, int button) {
+        if (button == 0 && accHover > 0.5f) {
+            openAccounts();
+            return;
         }
-        String out = s;
-        while (out.length() > 1 && r.smoothWidth(out + "…", size, false) > max) {
-            out = out.substring(0, out.length() - 1);
-        }
-        return out + "…";
+        super.mouseClicked(mx, my, button);
     }
 
     @Override

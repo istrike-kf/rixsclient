@@ -27,12 +27,12 @@ export function Accounts() {
       {accounts.accounts.length === 0 ? (
         <EmptyState icon="accounts" text={t("accounts.empty")} />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-1">
+        <ul className="rx-panel rx-cut divide-y divide-line">
           {accounts.accounts.map((a) => {
             const inUse = accounts.selected === a.id;
             return (
               <li key={a.id} className="flex items-center gap-3 p-4">
-                <span className="grid h-10 w-10 place-items-center rounded-md bg-surface-3 text-accent">
+                <span className="rx-cut rx-cut-sm grid h-10 w-10 place-items-center border border-line bg-ink text-accent">
                   <Icon name={a.kind === "microsoft" ? "microsoft" : "user"} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -66,12 +66,12 @@ export function Accounts() {
       )}
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <h2 className="mb-1 font-bold">{t("accounts.microsoftTitle")}</h2>
+          <h2 className="rx-display mb-2 text-[13px]">{t("accounts.microsoftTitle")}</h2>
           <p className="mb-4 text-sm text-fg-muted">{t("accounts.microsoftHelp")}</p>
           <MicrosoftLogin />
         </Card>
         <Card>
-          <h2 className="mb-1 font-bold">{t("accounts.offlineTitle")}</h2>
+          <h2 className="rx-display mb-2 text-[13px]">{t("accounts.offlineTitle")}</h2>
           <p className="mb-4 text-sm text-fg-muted">{t("accounts.offlineHelp")}</p>
           <OfflineAccountForm />
         </Card>

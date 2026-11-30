@@ -60,7 +60,7 @@ export function Console() {
         <div
           role="log"
           aria-live="off"
-          className="flex-1 overflow-auto rounded-lg border border-border bg-bg p-3 font-mono text-xs leading-relaxed"
+          className="rx-cut flex-1 overflow-auto border border-line bg-ink/90 p-3 font-mono text-xs leading-relaxed"
         >
           {shown.map((l, i) => (
             <div key={i} className={`whitespace-pre-wrap break-all ${COLORS[l.level]}`}>

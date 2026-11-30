@@ -29,4 +29,4 @@ Não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojan
 ## Recursos visuais
 
 - Ícones de módulos e de cosméticos, e os sprites de interface (cards, painel, abas, interruptores, chips, caixa de texto), vêm do **Smash Client** (MIT), do mesmo autor deste projeto. Os sprites foram recoloridos para as cores do Rixs por `scripts/gen-ui-sprites.py`.
-- Fonte **Poppins** (SIL Open Font License 1.1): `licenses/POPPINS-OFL.txt`.
+- Fonte **Poppins** (SIL Open Font License 1.1), no jogo e nos títulos do launcher: `licenses/POPPINS-OFL.txt`.

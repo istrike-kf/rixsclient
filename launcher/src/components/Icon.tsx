@@ -32,6 +32,8 @@ const PATHS: Record<string, string> = {
   refresh: "M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   package: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
+  arrowRight: "M4 12h15M13 6l6 6-6 6",
+  arrowLeft: "M20 12H5M11 6l-6 6 6 6",
 };
 
 export function Icon({
@@ -51,8 +53,8 @@ export function Icon({
       fill="none"
       stroke="currentColor"
       strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       aria-hidden="true"
       className={className}
     >

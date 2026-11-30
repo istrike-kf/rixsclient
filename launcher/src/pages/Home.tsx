@@ -2,13 +2,21 @@ import { motion } from "framer-motion";
 import { PlayButton } from "../components/PlayButton";
 import { ExitNotice } from "../components/Notices";
 import { Icon } from "../components/Icon";
+import { RixsMark } from "../components/Brand";
 import { useStore, useT } from "../state/store";
 
-const rise = (delay: number) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] as const },
-});
+/** Nos testes automáticos, sem animações. */
+const ANIMATE = import.meta.env.MODE !== "test";
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
+const rise = (delay: number) =>
+  ANIMATE
+    ? {
+        initial: { opacity: 0, x: -18 },
+        animate: { opacity: 1, x: 0 },
+        transition: { duration: 0.35, delay, ease: EASE },
+      }
+    : {};
 
 export function Home() {
   const t = useT();
@@ -25,53 +33,74 @@ export function Home() {
   const busy = phase !== "idle";
   const needsOptifine = profile?.kind === "rixs" && !profile.loaderVersion;
 
+  const label = "text-[10px] font-semibold uppercase tracking-[0.24em] text-fg-muted";
+  const control =
+    "h-11 w-full rounded-sm border border-line bg-ink/70 px-3 text-sm text-fg transition-colors duration-150 hover:border-line-strong focus:border-accent focus:outline-none";
+
   return (
-    <div className="relative flex h-full min-h-[34rem] flex-col">
-      {/* Hero */}
-      <div className="relative flex flex-1 flex-col items-center justify-center px-8 pt-8">
-        <motion.div {...rise(0.05)} className="relative">
-          <motion.div
-            className="absolute -inset-10 rounded-full bg-accent blur-3xl"
-            animate={{ opacity: [0.18, 0.32, 0.18] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute -inset-5 rounded-[2rem] border border-accent/30"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-            style={{ borderStyle: "dashed" }}
-          />
+    <div className="relative flex h-full min-h-[34rem] flex-col overflow-clip">
+      {/* "R/" gigante: o corte atravessa o herói. */}
+      <motion.div
+        className="pointer-events-none absolute -right-20 top-[-9%] h-[88%]"
+        aria-hidden="true"
+        {...(ANIMATE
+          ? {
+              initial: { opacity: 0, x: 60 },
+              animate: { opacity: 1, x: 0 },
+              transition: { duration: 0.6, ease: EASE },
+            }
+          : {})}
+      >
+        <RixsMark
+          id="rx-home-mark"
+          size="100%"
+          glyph="color-mix(in srgb, var(--rx-text) 4%, transparent)"
+          slash="var(--rx-accent)"
+          className="h-full w-auto"
+          slashClassName="drop-shadow-[0_0_24px_var(--rx-accent)]"
+        />
+      </motion.div>
+
+      {/* Herói */}
+      <div className="relative z-[1] flex flex-1 flex-col justify-center px-12 pt-6">
+        <motion.p {...rise(0.05)} className={`${label} flex items-center gap-3`}>
+          <span className="rx-slash-mark h-4" aria-hidden="true" />
+          Minecraft Java {profile?.minecraftVersion ?? "1.8.9"}
+        </motion.p>
+        <motion.h1 {...rise(0.1)} className="mt-5">
           <img
-            src="/rixs-icon.svg"
-            alt=""
-            width={112}
-            height={112}
-            className="relative rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
+            src="/rixs-logo.svg"
+            alt="Rixs Client"
+            width={440}
+            height={167}
+            draggable={false}
+            className="-ml-7 drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
           />
-        </motion.div>
-        <motion.h1
-          {...rise(0.15)}
-          className="rx-text-glow mt-8 text-5xl font-black tracking-[0.18em]"
-        >
-          RIXS <span className="text-accent">CLIENT</span>
         </motion.h1>
-        <motion.p {...rise(0.25)} className="mt-2 text-sm uppercase tracking-[0.4em] text-fg-muted">
+        <motion.p
+          {...rise(0.18)}
+          className="rx-display mt-4 flex items-center gap-3 text-sm tracking-[0.5em] text-fg"
+        >
+          <span className="h-[2px] w-10 bg-accent" aria-hidden="true" />
           {t("app.slogan")}
         </motion.p>
       </div>
 
-      {/* Barra de jogo */}
-      <motion.div {...rise(0.35)} className="relative mx-auto mb-6 w-full max-w-4xl px-8">
-        <div className="rx-glass flex flex-wrap items-end gap-4 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-          <label className="flex min-w-56 flex-1 flex-col gap-1 text-left">
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-fg-muted">
-              {t("home.profile")}
-            </span>
+      {/* Painel de jogo */}
+      <motion.div {...rise(0.24)} className="relative z-[1] mb-5 w-full px-10">
+        <div className="rx-panel rx-cut rx-cut-lg flex flex-wrap items-center gap-x-6 gap-y-4 !bg-ink/85 py-5 pl-6 pr-5">
+          <span
+            className="absolute bottom-0 left-0 h-[3px] w-24 bg-accent"
+            style={{ clipPath: "polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%)" }}
+            aria-hidden="true"
+          />
+          <label className="flex min-w-56 flex-1 flex-col gap-2 text-left">
+            <span className={label}>{t("home.profile")}</span>
             <select
               value={selectedId ?? ""}
               disabled={busy}
               onChange={(e) => select(e.target.value)}
-              className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-sm transition hover:border-white/20"
+              className={control}
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -80,19 +109,21 @@ export function Home() {
               ))}
             </select>
           </label>
-          <div className="flex min-w-48 flex-col gap-1 text-left">
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-fg-muted">
-              {t("home.account")}
-            </span>
+          <div className="flex min-w-48 flex-col gap-2 text-left">
+            <span className={label}>{t("home.account")}</span>
             <button
               type="button"
               onClick={() => setPage("accounts")}
-              className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-sm transition hover:border-white/20 hover:bg-black/60"
+              className={`${control} flex items-center gap-2`}
             >
-              <Icon name={account?.kind === "microsoft" ? "microsoft" : "user"} size={16} />
+              <Icon
+                name={account?.kind === "microsoft" ? "microsoft" : "user"}
+                size={16}
+                className="text-accent"
+              />
               {account ? account.name : t("home.noAccount")}
               {account && (
-                <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] font-bold uppercase text-fg-muted">
+                <span className="ml-auto border border-line px-1.5 py-px text-[9px] font-bold uppercase tracking-[0.14em] text-fg-muted">
                   {account.kind === "microsoft"
                     ? t("account.microsoft.badge")
                     : t("account.offline.badge")}
@@ -100,7 +131,7 @@ export function Home() {
               )}
             </button>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto self-end">
             <PlayButton />
           </div>
         </div>
@@ -116,7 +147,7 @@ export function Home() {
           </span>
           {phase === "playing" && gameStatus && (
             <span role="status" className="flex items-center gap-2 font-medium text-success">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
+              <span className="h-2 w-2 animate-pulse bg-success" />
               {gameStatus.state === "server"
                 ? t("play.statusServer", { server: gameStatus.server ?? "" })
                 : gameStatus.state === "singleplayer"
@@ -136,7 +167,7 @@ export function Home() {
         </div>
         <ExitNotice />
       </motion.div>
-      <footer className="relative pb-3 text-center text-[11px] text-fg-muted/70">
+      <footer className="relative z-[1] pb-3 text-center text-[11px] text-fg-muted/70">
         {t("legal.notAffiliated")}
       </footer>
     </div>

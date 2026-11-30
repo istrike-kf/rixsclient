@@ -205,7 +205,7 @@ export function Explore() {
               {hits.map((h) => (
                 <li
                   key={h.project_id}
-                  className="flex min-w-0 items-center gap-4 rounded-lg border border-border bg-surface-1 p-4 hover:border-fg-muted"
+                  className="rx-panel rx-cut flex min-w-0 items-center gap-4 p-4 hover:!border-line-strong"
                 >
                   {h.icon_url ? (
                     <img

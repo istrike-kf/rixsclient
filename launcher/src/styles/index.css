@@ -16,11 +16,52 @@
   --color-success: var(--rx-success);
   --color-warning: var(--rx-warning);
   --color-error: var(--rx-error);
+  --color-ink: var(--rx-ink);
+  --color-line: var(--rx-line);
+  --color-line-strong: var(--rx-line-strong);
   --font-sans: var(--rx-font-sans);
-  --radius-sm: var(--rx-radius-sm);
-  --radius-md: var(--rx-radius-md);
-  --radius-lg: var(--rx-radius-lg);
-  --radius-xl: var(--rx-radius-xl);
+  --font-display: "Rixs Display", var(--rx-font-sans);
+  /* Identidade Rixs: cantos quase retos (o "arredondado" da marca é o chanfro, ver .rx-cut). */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+}
+
+/* Poppins (OFL, licenses/POPPINS-OFL.txt): títulos em caixa alta com letras espaçadas. */
+@font-face {
+  font-family: "Rixs Display";
+  src: url("../assets/fonts/poppins-semibold.ttf") format("truetype");
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rixs Display";
+  src: url("../assets/fonts/poppins-medium.ttf") format("truetype");
+  font-weight: 100 500;
+  font-display: swap;
+}
+
+/* Cores próprias do launcher (o fundo da marca é quase preto). */
+:root {
+  --rx-ink: #0b0b0e;
+  --rx-line: #26262d;
+  --rx-line-strong: #383842;
+  --rx-slant: 12px;
+}
+:root[data-theme="light"] {
+  --rx-ink: var(--rx-bg);
+  --rx-line: var(--rx-border);
+  --rx-line-strong: #b9bfcc;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --rx-ink: var(--rx-bg);
+    --rx-line: var(--rx-border);
+    --rx-line-strong: #b9bfcc;
+  }
 }
 
 html,
@@ -31,7 +72,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--rx-bg);
+  background: var(--rx-ink);
   color: var(--rx-text);
   font-family: var(--rx-font-sans);
   -webkit-font-smoothing: antialiased;
@@ -49,75 +90,159 @@ body {
   transition-duration: 0ms !important;
 }
 
-/* ------------------------------------------------------------------ identidade cinematográfica */
+/* ------------------------------------------------------------------ identidade Rixs: o corte */
 
-/* Granulado de filme (ruído SVG). */
-.rx-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: overlay;
-  animation: rx-grain 1.2s steps(6) infinite;
+/* Títulos: caixa alta, pesados, com letras espaçadas. */
+.rx-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
 
-@keyframes rx-grain {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-2%, 1%);
-  }
-  50% {
-    transform: translate(1%, -2%);
-  }
-  75% {
-    transform: translate(-1%, 2%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
+/* Chanfro: um canto cortado a 45° (em cima à direita), com o filete da borda desenhado no corte. */
+.rx-cut {
+  --cut: 14px;
+  --cut-line: var(--rx-line);
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
 }
-
-/* Vidro: superfícies translúcidas com desfoque do fundo. */
-.rx-glass {
-  background: color-mix(in srgb, var(--rx-surface1) 62%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid color-mix(in srgb, white 7%, transparent);
-}
-
-/* Brilho que atravessa o botão JOGAR. */
-@keyframes rx-sheen {
-  0% {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  60%,
-  100% {
-    transform: translateX(220%) skewX(-20deg);
-  }
-}
-.rx-sheen::after {
+.rx-cut::after {
   content: "";
   position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  animation: rx-sheen 3.6s ease-in-out infinite;
+  pointer-events: none;
+  top: -1px;
+  left: calc(100% - var(--cut) + 1px);
+  width: calc(var(--cut) * 1.4143 + 2px);
+  height: 1.5px;
+  background: var(--cut-line);
+  transform-origin: 0 0;
+  transform: rotate(45deg);
+}
+.rx-cut-sm {
+  --cut: 8px;
+}
+.rx-cut-lg {
+  --cut: 22px;
 }
 
-@keyframes rx-pulse-ring {
+/* Superfície padrão: sólida, borda fina, sem vidro. */
+.rx-panel {
+  background: color-mix(in srgb, var(--rx-surface1) 94%, transparent);
+  border: 1px solid var(--rx-line);
+}
+.rx-panel.rx-cut:hover {
+  --cut-line: var(--rx-line-strong);
+}
+
+/* Botão inclinado (paralelogramo), como o corte do "R/". */
+.rx-slant {
+  clip-path: polygon(var(--rx-slant) 0, 100% 0, calc(100% - var(--rx-slant)) 100%, 0 100%);
+  padding-left: calc(var(--rx-slant) + 1rem);
+  padding-right: calc(var(--rx-slant) + 1rem);
+}
+
+/* Listras finas no ângulo do corte do logo. */
+.rx-stripes {
+  background-image: repeating-linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--rx-text) 5%, transparent) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+/* Marcador de "ativo": um traço carmim inclinado. */
+.rx-slash-mark {
+  display: inline-block;
+  width: 3px;
+  background: var(--rx-accent);
+  transform: rotate(20deg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rx-accent) 60%, transparent);
+}
+
+/* Faixa de luz que corta o botão JOGAR de tempos em tempos. */
+@keyframes rx-cut-sweep {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--rx-accent) 55%, transparent);
+    transform: translateX(-160%) skewX(-20deg);
   }
-  70% {
-    box-shadow: 0 0 0 18px transparent;
-  }
+  35%,
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    transform: translateX(360%) skewX(-20deg);
   }
 }
-.rx-pulse {
-  animation: rx-pulse-ring 2.4s ease-out infinite;
+.rx-sweep::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 9%;
+  background: rgba(255, 255, 255, 0.28);
+  animation: rx-cut-sweep 4.2s cubic-bezier(0.2, 0.7, 0.2, 1) 1.2s infinite;
 }
 
-.rx-text-glow {
-  text-shadow: 0 0 24px color-mix(in srgb, var(--rx-accent) 55%, transparent);
+/* Risco carmim atravessando o fundo, de vez em quando. */
+@keyframes rx-streak {
+  0% {
+    transform: translate(-40vw, 60vh) rotate(-60deg);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    transform: translate(120vw, -80vh) rotate(-60deg);
+    opacity: 0;
+  }
+}
+.rx-streak {
+  animation: rx-streak 9s cubic-bezier(0.3, 0.6, 0.2, 1) 3s infinite;
+}
+
+/* Controles nativos no estilo da marca. */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%238A8A95' stroke-width='1.6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem !important;
+}
+select option {
+  background: var(--rx-surface1);
+  color: var(--rx-text);
+}
+input[type="range"] {
+  appearance: none;
+  height: 18px;
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  background: var(--rx-line-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 18px;
+  margin-top: -7.5px;
+  background: var(--rx-accent);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  cursor: pointer;
+}
+::selection {
+  background: color-mix(in srgb, var(--rx-accent) 45%, transparent);
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rx-line-strong);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rx-accent-strong);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
 }

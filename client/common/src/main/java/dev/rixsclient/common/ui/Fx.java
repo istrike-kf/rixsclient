@@ -177,17 +177,36 @@ public final class Fx {
             boolean enabled,
             float hover) {
         float hv = enabled ? clamp01(hover) : 0;
-        float corner = Math.min(h / 2f, 8f);
-        int base = enabled ? 0xFFFFFFFF : 0x80FFFFFF;
+        float c = Math.min(h * 0.38f, 6f);
+        int corners = Rx.TL | Rx.BR;
         if (primary && enabled) {
-            r.drawGlow(x + w / 2, y + h / 2, w * 0.55f, fade(0x44FF2D55, 0.5f + 0.5f * hv));
-        } else if (hv > 0.01f) {
-            r.drawGlow(x + w / 2, y + h / 2, w * 0.5f, fade(0x26FF2D55, hv));
-        }
-        // Sprites (estilo Smash, com as cores do Rixs).
-        r.drawNineSlice(primary ? SPRITE_ON : SPRITE_OFF, x, y, w, h, 20, corner, base);
-        if (!primary && hv > 0.01f) {
-            r.drawNineSlice(SPRITE_ON, x, y, w, h, 22, corner, fade(0xFFFFFFFF, hv * 0.85f));
+            Rx.chamferV(
+                    r,
+                    x,
+                    y,
+                    w,
+                    h,
+                    c,
+                    corners,
+                    mix(Rx.RED, 0xFFFF5A72, hv),
+                    mix(Rx.RED_DEEP, Rx.RED, hv));
+            r.fillRect(x + c, y, w - c, 1, fade(0x40FFFFFF, 1));
+        } else {
+            Rx.chamfer(
+                    r,
+                    x,
+                    y,
+                    w,
+                    h,
+                    c,
+                    corners,
+                    enabled ? mix(0xE6131419, 0xF21D1E26, hv) : 0xB0101115);
+            Rx.chamferStroke(
+                    r, x, y, w, h, c, corners, enabled ? mix(Rx.LINE, 0xFF55565F, hv) : 0x80202128);
+            if (hv > 0.01f) {
+                // Fio vermelho inclinado que cresce no canto.
+                Rx.slanted(r, x + 2, y + h - 2, (w - 4) * easeOutCubic(hv), 1.2f, Rx.RED);
+            }
         }
         if (label != null) {
             buttonLabel(r, x, y, w, h, label, primary, enabled, hover);
@@ -205,10 +224,20 @@ public final class Fx {
             boolean primary,
             boolean enabled,
             float hover) {
-        int text = enabled ? 0xFFFFFFFF : 0xFF8A8A95;
-        float size = Math.min(8.5f, h * 0.42f);
+        int text =
+                enabled ? (primary ? 0xFFFFFFFF : mix(0xFFD8D9E0, 0xFFFFFFFF, hover)) : 0xFF6A6B75;
+        float size = Math.min(8f, h * 0.42f);
         float ty = y + (h - size) / 2f - 0.5f;
-        r.drawSmoothCentered(label, x + w / 2, ty, text, size, true);
+        String up = label.toUpperCase(java.util.Locale.ROOT);
+        float sp = size * 0.18f;
+        float sw = spacedWidth(r, up, size, sp);
+        if (sw <= w - 10) {
+            drawSpaced(r, up, x + w / 2 - sw / 2, ty, text, size, sp);
+        } else if (r.smoothWidth(up, size, true) <= w - 8) {
+            r.drawSmoothCentered(up, x + w / 2, ty, text, size, true);
+        } else {
+            r.drawSmoothCentered(label, x + w / 2, ty, text, size, true);
+        }
     }
 
     // ---------------------------------------------------------------- texto espaçado

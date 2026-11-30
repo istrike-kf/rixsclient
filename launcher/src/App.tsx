@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Embers } from "./components/fx/Embers";
+import { Backdrop } from "./components/fx/Backdrop";
 import { Intro } from "./components/fx/Intro";
 import { OfflineBanner } from "./components/Notices";
 import { Sidebar } from "./components/Sidebar";
@@ -24,6 +24,10 @@ import { translate } from "./i18n";
 
 /** Nos testes automáticos, sem animações (a página aparece na hora). */
 const ANIMATE = import.meta.env.MODE !== "test";
+
+/** Troca de página com um corte diagonal (mesmo número de pontos para interpolar). */
+const WIPE_FROM = "polygon(0% 0%, 0% 0%, -25% 100%, -25% 100%)";
+const WIPE_TO = "polygon(0% 0%, 125% 0%, 100% 100%, -25% 100%)";
 
 const PAGES = {
   home: Home,
@@ -116,7 +120,7 @@ export default function App() {
   const Page = PAGES[page];
   return (
     <div className="relative flex h-full flex-col text-fg">
-      <Embers reduceMotion={settings.reduceMotion} />
+      <Backdrop reduceMotion={settings.reduceMotion} />
       <Intro skip={!ANIMATE || settings.reduceMotion || navigator.webdriver} />
       <Toaster />
       <TitleBar />
@@ -139,16 +143,21 @@ export default function App() {
         (settings.onboardingCompleted ? (
           <div className="flex min-h-0 flex-1">
             <Sidebar />
-            <main className="relative min-w-0 flex-1 overflow-y-auto">
+            <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
               {ANIMATE ? (
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={page}
                     className="h-full"
-                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    initial={{ clipPath: WIPE_FROM, x: -12 }}
+                    animate={{
+                      clipPath: WIPE_TO,
+                      x: 0,
+                      // Sem recorte depois de entrar: o clip-path cortaria modais e menus.
+                      transitionEnd: { clipPath: "none" },
+                    }}
+                    exit={{ opacity: 0, x: 12, transition: { duration: 0.12, ease: "easeIn" } }}
+                    transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
                   >
                     <Page />
                   </motion.div>

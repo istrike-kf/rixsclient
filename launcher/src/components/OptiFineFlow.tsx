@@ -18,7 +18,7 @@ export function OptiFineFlow({
   const [busy, setBusy] = useState(false);
   const installed = profile.loader === "optifine" && profile.loaderVersion;
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-surface-2 p-4 text-sm">
+    <div className="rx-cut space-y-3 border border-line bg-surface-2 p-4 text-sm">
       <p className="font-semibold">{t("optifine.title")}</p>
       <p className="text-fg-muted">{t("optifine.why")}</p>
       {installed && (

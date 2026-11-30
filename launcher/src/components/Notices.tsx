@@ -9,7 +9,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 border-b border-border bg-surface-2 px-4 py-2 text-sm text-warning"
+      className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-sm text-warning"
     >
       <Icon name="wifiOff" size={16} />
       {t("state.offlineBanner")}
@@ -34,7 +34,7 @@ export function ExitNotice() {
   return (
     <div
       role="alert"
-      className="mx-auto mt-6 flex w-full max-w-2xl items-start gap-3 rounded-lg border border-error/40 bg-surface-1 p-4"
+      className="rx-cut mx-auto mt-6 flex w-full max-w-2xl items-start gap-3 border border-l-[3px] border-error/40 !border-l-error bg-surface-1 p-4"
     >
       <Icon name="alert" className="mt-0.5 shrink-0 text-error" />
       <div className="min-w-0 flex-1">

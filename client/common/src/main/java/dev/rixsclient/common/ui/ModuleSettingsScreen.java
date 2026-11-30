@@ -191,15 +191,11 @@ public final class ModuleSettingsScreen extends UiScreen {
         @Override
         public void render(Renderer2D r, float mx, float my) {
             boolean hov = hovered(mx, my);
-            r.drawNineSlice(
-                    hov ? "ui/sprites/card_hover" : "ui/sprites/card",
-                    x,
-                    y,
-                    w,
-                    h,
-                    24,
-                    6,
-                    0xFFFFFFFF);
+            Rx.chamfer(r, x, y, w, h, 5, Rx.TL | Rx.BR, hov ? Rx.CELL_HOVER : Rx.CELL);
+            Rx.chamferStroke(r, x, y, w, h, 5, Rx.TL | Rx.BR, hov ? 0xFF3A3B44 : 0xFF202128);
+            if (hov) {
+                Rx.slanted(r, x + 1, y + 3, 2, h - 6, Rx.RED);
+            }
             r.drawSmooth(label, x + 9, y + (h - 7.5f) / 2f - 0.5f, 0xFFE6E6EC, 7.5f, false);
             control.render(r, mx, my);
         }
@@ -244,8 +240,7 @@ public final class ModuleSettingsScreen extends UiScreen {
             boolean on = value.getAsBoolean();
             k = k < 0 ? (on ? 1 : 0) : Fx.approach(k, on ? 1 : 0, now - last, 18);
             last = now;
-            r.drawImage("ui/sprites/bl_switch_off", x, y, w, h, Fx.fade(0xFFFFFFFF, 1 - k));
-            r.drawImage("ui/sprites/bl_switch_on", x, y, w, h, Fx.fade(0xFFFFFFFF, k));
+            Rx.toggle(r, x, y + 1, w, h - 2, Fx.easeOutCubic(k), 1);
         }
 
         @Override
@@ -281,13 +276,10 @@ public final class ModuleSettingsScreen extends UiScreen {
             float vw = r.smoothWidth(v, 6.5f, true);
             float tw = w - vw - 6;
             float ty = y + h / 2f - 2.5f;
-            r.drawNineSlice("ui/sprites/track", x, ty, tw, 5, 12, 2.5f, 0xFFFFFFFF);
+            r.fillRect(x, ty + 1.5f, tw, 2, 0xFF26272F);
             float fw = (float) (tw * s.fraction());
-            if (fw > 1) {
-                r.drawNineSlice(
-                        "ui/sprites/track_fill", x, ty, Math.max(5, fw), 5, 12, 2.5f, 0xFFFFFFFF);
-            }
-            r.drawImage("ui/sprites/knob", x + fw - 4.5f, y + h / 2f - 5, 9, 10);
+            r.fillGradientH(x, ty + 1.5f, fw, 2, Rx.RED_DEEP, Rx.RED);
+            Rx.slanted(r, x + fw - 3, y + h / 2f - 5, 6, 10, 0xFFFFFFFF);
             r.drawSmooth(v, x + w - vw, y + h / 2f - 4, 0xFFFFFFFF, 6.5f, true);
         }
 
@@ -330,20 +322,15 @@ public final class ModuleSettingsScreen extends UiScreen {
         @Override
         public void render(Renderer2D r, float mx, float my) {
             boolean hov = hovered(mx, my);
-            r.drawNineSlice(
-                    hov ? "ui/sprites/chip_hover" : "ui/sprites/chip",
-                    x,
-                    y - 1,
-                    w,
-                    h + 2,
-                    22,
-                    6,
-                    0xFFFFFFFF);
-            r.drawImage("ui/sprites/arrow_left", x + 2, y + 1.5f, 9, 9, 0xFFBFBFC8);
-            r.drawImage("ui/sprites/arrow_right", x + w - 11, y + 1.5f, 9, 9, 0xFFBFBFC8);
+            Rx.chamfer(r, x, y - 1, w, h + 2, 4, Rx.TL | Rx.BR, hov ? 0xFF24252D : 0xFF1A1B21);
+            Rx.chamferStroke(r, x, y - 1, w, h + 2, 4, Rx.TL | Rx.BR, hov ? Rx.RED : Rx.LINE);
+            int ac = hov ? Rx.RED : Rx.MUTED;
+            float my2 = y + h / 2f;
+            r.fillPoly(new float[] {x + 4, my2, x + 8, my2 - 3, x + 8, my2 + 3}, ac);
+            r.fillPoly(new float[] {x + w - 4, my2, x + w - 8, my2 + 3, x + w - 8, my2 - 3}, ac);
             String v = t("mode." + m.get());
             String shown = v;
-            while (r.smoothWidth(shown, 6.5f, true) > w - 24 && shown.length() > 2) {
+            while (r.smoothWidth(shown, 6.5f, true) > w - 18 && shown.length() > 2) {
                 shown = shown.substring(0, shown.length() - 1);
             }
             r.drawSmoothCentered(shown, x + w / 2, y + 2.5f, 0xFFFFFFFF, 6.5f, true);
@@ -416,15 +403,9 @@ public final class ModuleSettingsScreen extends UiScreen {
                     waiting
                             ? t("menu.pressKey")
                             : k.isBound() ? core.game().keyLabel(k.get()) : t("menu.noKey");
-            r.drawNineSlice(
-                    waiting || hovered(mx, my) ? "ui/sprites/chip_hover" : "ui/sprites/chip",
-                    x,
-                    y - 1,
-                    w,
-                    h + 2,
-                    22,
-                    6,
-                    0xFFFFFFFF);
+            boolean hl = waiting || hovered(mx, my);
+            Rx.chamfer(r, x, y - 1, w, h + 2, 4, Rx.TL | Rx.BR, hl ? 0xFF24252D : 0xFF1A1B21);
+            Rx.chamferStroke(r, x, y - 1, w, h + 2, 4, Rx.TL | Rx.BR, hl ? Rx.RED : Rx.LINE);
             r.drawSmoothCentered(
                     label, x + w / 2, y + 2.5f, waiting ? Theme.ACCENT : 0xFFFFFFFF, 6.5f, true);
         }
@@ -457,12 +438,18 @@ public final class ModuleSettingsScreen extends UiScreen {
         r.fillRect(0, 0, width, height, Fx.fade(0x77000000, p));
         r.push();
         r.translate(0, (1 - p) * 8);
-        r.drawGlow(px + pw / 2, py + ph / 2, pw * 0.7f, Fx.fade(0x22FF2D55, p));
-        r.drawNineSlice("ui/sprites/panel", px, py, pw, ph, 30, 12, Fx.fade(0xFFFFFFFF, p));
+        Rx.panel(r, px, py, pw, ph, p);
         // Cabeçalho.
-        r.drawImage("ui/sprites/tab_on", px + 12, py + 10, 22, 22);
+        Rx.chamfer(r, px + 12, py + 10, 22, 22, 6, Rx.TL | Rx.BR, Rx.RED_DEEP);
         r.drawImage(ModMenuScreen.icon(module.id()), px + 17, py + 15, 12, 12, 0xFFFFFFFF);
-        r.drawSmooth(t(module.nameKey()), px + 40, py + 10, 0xFFFFFFFF, 12, true);
+        Fx.drawSpaced(
+                r,
+                t(module.nameKey()).toUpperCase(java.util.Locale.ROOT),
+                px + 40,
+                py + 10,
+                Rx.WHITE,
+                10,
+                1.6f);
         String desc = t(module.descriptionKey());
         String line = desc;
         while (r.smoothWidth(line, 6.5f, false) > pw - 52 && line.length() > 3) {
@@ -472,7 +459,8 @@ public final class ModuleSettingsScreen extends UiScreen {
             line = line + "…";
         }
         r.drawSmooth(line, px + 40, py + 25, 0xFF8A8A95, 6.5f, false);
-        r.drawImage("ui/sprites/glow_line", px + 12, py + 40, pw - 24, 2);
+        r.fillRect(px + 12, py + 40, pw - 24, 1, Rx.LINE);
+        Rx.slanted(r, px + 12, py + 39.5f, 40, 2, Rx.RED);
         // Linhas.
         r.scissor(px + 6, listTop() - 2, pw - 12, listBottom() - listTop() + 4);
         for (Widget wd : rows) {
@@ -485,7 +473,7 @@ public final class ModuleSettingsScreen extends UiScreen {
             float track = listBottom() - listTop();
             float bar = Math.max(20, track * track / (track + max));
             float by = listTop() + (track - bar) * (scroll / max);
-            r.fillRoundedRect(px + pw - 6, by, 2, bar, 1, 0x40FFFFFF);
+            r.fillRect(px + pw - 6.5f, by, 2, bar, Rx.RED);
         }
         for (Widget wd : footer) {
             wd.render(r, mx, my);

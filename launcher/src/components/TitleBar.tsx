@@ -11,13 +11,13 @@ export function TitleBar() {
   return (
     <header
       data-tauri-drag-region
-      className="relative z-10 flex h-9 shrink-0 select-none items-center justify-between border-b border-white/5 bg-black/30 backdrop-blur-md"
+      className="relative z-10 flex h-9 shrink-0 select-none items-center justify-between border-b border-line bg-ink"
     >
       <div
         data-tauri-drag-region
-        className="flex items-center gap-2 pl-3 text-xs font-semibold tracking-wide text-fg-muted"
+        className="flex items-center gap-2.5 pl-3 font-display text-[10px] font-semibold uppercase tracking-[0.24em] text-fg-muted"
       >
-        <img src="/rixs-icon.svg" alt="" width={16} height={16} className="rounded" />
+        <img src="/rixs-symbol.svg" alt="" width={16} height={16} />
         {t("app.launcher")}
       </div>
       {win && (

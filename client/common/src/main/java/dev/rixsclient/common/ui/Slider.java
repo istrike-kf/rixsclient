@@ -28,10 +28,10 @@ public final class Slider extends Widget {
         String v = valueText();
         r.drawText(v, x + w - r.textWidth(v), y, Theme.MUTED, false);
         float ty = y + r.fontHeight() + 4;
-        r.fillRoundedRect(x, ty, w, 4, 2, Theme.SURFACE3);
+        r.fillRect(x, ty + 1, w, 2, 0xFF26272F);
         float fw = (float) (w * setting.fraction());
-        r.fillRoundedRect(x, ty, Math.max(4, fw), 4, 2, Theme.ACCENT_STRONG);
-        r.fillRoundedRect(x + fw - 4, ty - 3, 8, 10, 3, 0xFFFFFFFF);
+        r.fillGradientH(x, ty + 1, fw, 2, Rx.RED_DEEP, Rx.RED);
+        Rx.slanted(r, x + fw - 3, ty - 3, 6, 10, 0xFFFFFFFF);
     }
 
     private void update(float mx) {

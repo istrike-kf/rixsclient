@@ -1,6 +1,6 @@
 Versão de teste do **Rixs Client** para **Minecraft 1.8.9**.
 
-**Novidades da 0.3.0:** OptiFine integrado (obrigatório), visual novo no jogo e no launcher (menu no estilo Lunar, sprites e fonte Poppins, telas de pausa, servidores, módulos, configurações e cosméticos), 58 mods (inclui Modo Turbo, Freelook, Waypoints, Animações 1.7, Item Physics, Motion/Menu Blur, AutoText...), emotes com roda (G), auras, troca de conta offline dentro do jogo, analisador de crash e importar do Minecraft.
+**Novidades da 0.4.0:** identidade visual da Rixs em tudo: menu inicial novo (logo oficial, corte vermelho, abertura animada), cosméticos refeitos (armário com pedestal e ícones monocromáticos), módulos e configurações no estilo Smash com as cores da Rixs, pausa, contas, roda de emotes animada, launcher redesenhado e instalador do Windows com arte própria. Corrigido: Esc nas telas do menu voltava para o menu original do Minecraft.
 
 > ⚠️ **Pré-release sem assinatura.** O Windows (SmartScreen) vai avisar na primeira vez. No Windows: "Mais informações" → "Executar assim mesmo". A atualização automática fica ligada a partir das versões assinadas.
 

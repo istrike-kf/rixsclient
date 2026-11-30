@@ -226,20 +226,25 @@ export function Profiles() {
           {profiles.map((p) => (
             <li
               key={p.id}
-              className={`rx-glass group rounded-xl p-4 transition duration-300 hover:-translate-y-0.5 ${p.id === selectedId ? "!border-accent/70 shadow-[0_0_30px_color-mix(in_srgb,var(--rx-accent)_25%,transparent)]" : "hover:!border-white/20"}`}
+              className={`rx-panel rx-cut rx-cut-lg group p-4 transition-colors duration-150 ${p.id === selectedId ? "!border-accent/60 bg-gradient-to-br from-accent/10 to-transparent [--cut-line:var(--rx-accent)]" : "hover:!border-line-strong"}`}
             >
+              {p.id === selectedId && (
+                <span className="absolute left-0 top-4 h-10 w-[3px] bg-accent" aria-hidden="true" />
+              )}
               <button
                 type="button"
                 className="flex w-full items-center gap-3 text-left"
                 onClick={() => select(p.id)}
                 aria-pressed={p.id === selectedId}
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-surface-3 text-accent">
+                <span className="rx-cut rx-cut-sm grid h-11 w-11 shrink-0 place-items-center border border-line bg-ink text-accent">
                   <Icon name={p.icon} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{p.name}</span>
-                  <span className="block text-xs text-fg-muted">
+                  <span className="block truncate font-display text-[15px] font-semibold tracking-[0.02em]">
+                    {p.name}
+                  </span>
+                  <span className="block text-[11px] uppercase tracking-[0.12em] text-fg-muted">
                     {p.kind === "rixs" ? t("profiles.kind.rixs") : "Vanilla"} · {p.minecraftVersion}{" "}
                     · {p.ramMaxMb} MB
                   </span>
@@ -248,7 +253,7 @@ export function Profiles() {
                   <Icon name="pin" size={14} className="ml-auto shrink-0 text-fg-muted" />
                 )}
               </button>
-              <div className="mt-3 flex gap-1">
+              <div className="mt-4 flex gap-1 border-t border-line pt-3">
                 <Button variant="ghost" className="!px-2" onClick={() => setContent(p)}>
                   <Icon name="package" size={14} />
                   {t("content.open")}
@@ -314,7 +319,7 @@ function ImportFromMinecraft({ profileId }: { profileId: string }) {
     }
   };
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-3 text-sm">
+    <div className="rx-cut rx-cut-sm flex items-center justify-between gap-3 border border-line bg-ink/60 p-3 text-sm">
       <span className="text-fg-muted">{t("import.hint")}</span>
       <Button onClick={() => void run()} disabled={busy}>
         {t("import.button")}

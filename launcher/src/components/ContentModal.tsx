@@ -169,7 +169,7 @@ export function ContentModal({ profile, onClose }: { profile: Profile; onClose: 
         <p className="text-xs text-fg-muted">{t("content.packsHint")}</p>
       )}
       {entries && entries.length > 0 && (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="divide-y divide-line rounded-lg border border-line">
           {entries.map((e) => {
             const icon = e.packIcon ?? e.iconUrl;
             const pos = enabledOrder.indexOf(e.fileName);

@@ -22,55 +22,57 @@ export function Sidebar() {
   return (
     <nav
       aria-label={t("nav.main")}
-      className="relative z-10 flex w-60 shrink-0 flex-col gap-1 border-r border-white/5 bg-black/35 p-3 backdrop-blur-xl"
+      className="relative z-10 flex w-60 shrink-0 flex-col border-r border-line bg-ink/80"
     >
-      <div className="mb-5 flex items-center gap-3 px-2 pt-2">
-        <div className="relative">
-          <div className="absolute -inset-2 rounded-xl bg-accent opacity-30 blur-lg" />
-          <img src="/rixs-icon.svg" alt="" width={38} height={38} className="relative rounded-lg" />
-        </div>
-        <div className="leading-tight">
-          <div className="text-lg font-extrabold tracking-[0.12em]">RIXS</div>
-          <div className="text-[10px] font-bold tracking-[0.42em] text-accent">CLIENT</div>
-        </div>
+      <div className="px-5 pb-6 pt-5">
+        <img src="/rixs-logo.svg" alt="Rixs Client" width={138} height={52} draggable={false} />
       </div>
-      {ITEMS.map((item) => {
-        const active = page === item.page;
-        const busy = item.page === "downloads" && phase !== "idle" && phase !== "playing";
-        return (
-          <button
-            key={item.page}
-            type="button"
-            aria-current={active ? "page" : undefined}
-            onClick={() => setPage(item.page)}
-            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-              active ? "text-fg" : "text-fg-muted hover:text-fg"
-            }`}
-          >
-            {active && (
-              <motion.span
-                layoutId="rx-nav-active"
-                className="absolute inset-0 rounded-lg bg-white/[0.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
-                transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              >
-                <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-accent shadow-[0_0_12px_var(--rx-accent)]" />
-              </motion.span>
-            )}
-            <Icon
-              name={item.icon}
-              size={18}
-              className={`relative transition-transform duration-200 group-hover:scale-110 ${active ? "text-accent" : ""}`}
-            />
-            <span className="relative">{t(item.key)}</span>
-            {busy && (
-              <span
-                className="relative ml-auto h-2 w-2 animate-pulse rounded-full bg-accent"
-                aria-hidden="true"
+      <div className="flex flex-col gap-0.5 px-3">
+        {ITEMS.map((item) => {
+          const active = page === item.page;
+          const busy = item.page === "downloads" && phase !== "idle" && phase !== "playing";
+          return (
+            <button
+              key={item.page}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => setPage(item.page)}
+              className={`group relative flex items-center gap-3 px-4 py-2.5 font-display text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors duration-150 ${
+                active ? "text-fg" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="rx-nav-active"
+                  className="absolute inset-0 bg-gradient-to-r from-accent/15 via-accent/5 to-transparent"
+                  transition={{ type: "tween", duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                >
+                  <span className="rx-slash-mark absolute left-1 top-1/2 h-6 -translate-y-1/2" />
+                </motion.span>
+              )}
+              <Icon
+                name={item.icon}
+                size={17}
+                className={`relative transition-colors duration-150 ${active ? "text-accent" : "group-hover:text-fg"}`}
               />
-            )}
-          </button>
-        );
-      })}
+              <span className="relative">{t(item.key)}</span>
+              {busy && (
+                <span
+                  className="relative ml-auto h-2 w-2 animate-pulse bg-accent"
+                  style={{ clipPath: "polygon(30% 0, 100% 0, 70% 100%, 0 100%)" }}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div className="rx-stripes relative mt-auto overflow-hidden border-t border-line px-5 py-4">
+        <p className="rx-display flex items-center gap-2 text-[10px] tracking-[0.3em] text-fg-muted">
+          <span className="h-0.5 w-4 bg-accent" aria-hidden="true" />
+          {t("app.slogan")}
+        </p>
+      </div>
     </nav>
   );
 }

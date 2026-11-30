@@ -23,7 +23,7 @@ export function Downloads() {
             {phase === "verifying" ? t("play.verifying") : t("play.downloading", { pct })}
           </p>
           <div
-            className="h-2 overflow-hidden rounded-full bg-surface-3"
+            className="h-2 overflow-hidden bg-line"
             role="progressbar"
             aria-valuenow={pct}
             aria-valuemin={0}

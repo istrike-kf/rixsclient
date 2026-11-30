@@ -108,7 +108,7 @@ export function Wardrobe() {
         </div>
         <div className="min-w-80 flex-1 space-y-6">
           <Card>
-            <h2 className="font-bold">{t("wardrobe.capes")}</h2>
+            <h2 className="rx-display text-[13px]">{t("wardrobe.capes")}</h2>
             <p className="mb-4 text-sm text-fg-muted">{t("wardrobe.capesHint")}</p>
             <div className="flex flex-wrap gap-3">
               {CAPES.map((c) => (
@@ -117,7 +117,7 @@ export function Wardrobe() {
                   type="button"
                   aria-pressed={settings.cape === c}
                   onClick={() => void update({ cape: c })}
-                  className={`flex w-24 flex-col items-center gap-2 rounded-lg border p-3 text-sm ${settings.cape === c ? "border-accent bg-surface-2" : "border-border hover:bg-surface-2"}`}
+                  className={`rx-cut rx-cut-sm flex w-24 flex-col items-center gap-2 border p-3 text-sm ${settings.cape === c ? "border-accent bg-accent/10 [--cut-line:var(--rx-accent)]" : "border-line hover:bg-surface-2"}`}
                 >
                   <span className="relative block h-20 w-[50px] overflow-hidden rounded bg-surface-3">
                     {c !== "none" && (
@@ -135,7 +135,7 @@ export function Wardrobe() {
             </div>
           </Card>
           <Card>
-            <h2 className="font-bold">{t("wardrobe.hats")}</h2>
+            <h2 className="rx-display text-[13px]">{t("wardrobe.hats")}</h2>
             <p className="mb-4 text-sm text-fg-muted">{t("wardrobe.extrasHint")}</p>
             <ItemGrid
               items={HATS}
@@ -144,7 +144,7 @@ export function Wardrobe() {
               label={(h) => t(`wardrobe.hat.${h}`)}
               onPick={(hat) => void update({ hat })}
             />
-            <h2 className="mt-6 font-bold">{t("wardrobe.wings")}</h2>
+            <h2 className="rx-display mt-6 text-[13px]">{t("wardrobe.wings")}</h2>
             <ItemGrid
               items={WINGS}
               selected={settings.wings}
@@ -154,10 +154,10 @@ export function Wardrobe() {
             />
           </Card>
           <Card>
-            <h2 className="font-bold">{t("wardrobe.skins")}</h2>
+            <h2 className="rx-display text-[13px]">{t("wardrobe.skins")}</h2>
             <p className="mb-4 text-sm text-fg-muted">{t("wardrobe.skinsHint")}</p>
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <label className="cursor-pointer rounded-md bg-accent-strong px-4 py-2 text-sm font-semibold text-on-accent">
+              <label className="rx-slant cursor-pointer bg-accent-strong py-2 font-display text-sm font-semibold uppercase tracking-[0.12em] text-on-accent hover:bg-accent">
                 {t("wardrobe.import")}
                 <input
                   type="file"
@@ -188,7 +188,7 @@ export function Wardrobe() {
               {skins.map((s) => (
                 <li
                   key={s.file}
-                  className="flex items-center gap-2 rounded-md border border-border p-2"
+                  className="flex items-center gap-2 rounded-md border border-line p-2"
                 >
                   <img
                     src={s.dataUrl}
@@ -236,7 +236,7 @@ function ItemGrid<T extends string>({
           type="button"
           aria-pressed={selected === id}
           onClick={() => onPick(id)}
-          className={`flex w-24 flex-col items-center gap-2 rounded-lg border p-3 text-sm ${selected === id ? "border-accent bg-surface-2" : "border-border hover:bg-surface-2"}`}
+          className={`rx-cut rx-cut-sm flex w-24 flex-col items-center gap-2 border p-3 text-sm ${selected === id ? "border-accent bg-accent/10 [--cut-line:var(--rx-accent)]" : "border-line hover:bg-surface-2"}`}
         >
           <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded bg-surface-3">
             {id !== "none" && (

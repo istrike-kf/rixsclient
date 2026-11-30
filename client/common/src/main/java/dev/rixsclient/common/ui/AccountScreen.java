@@ -86,10 +86,15 @@ public final class AccountScreen extends UiScreen {
         r.fillRect(0, 0, width, height, Fx.fade(0xAA000000, p));
         float x = px();
         float y = py();
-        r.drawGlow(x + 110, y + 105, 160, Fx.fade(0x22FF2D55, p));
-        r.drawNineSlice("ui/sprites/panel", x, y, 220, 214, 30, 10, Fx.fade(0xFFFFFFFF, p));
-        r.drawImage("ui/profile", x + 12, y + 11, 12, 12, Theme.ACCENT);
-        r.drawSmooth(t("gameaccounts.title"), x + 30, y + 10, 0xFFFFFFFF, 11, true);
+        Rx.panel(r, x, y, 220, 214, p);
+        Fx.drawSpaced(
+                r,
+                t("gameaccounts.title").toUpperCase(java.util.Locale.ROOT),
+                x + 14,
+                y + 10,
+                Rx.WHITE,
+                10,
+                1.8f);
         r.drawSmooth(
                 core.lang().t("gameaccounts.current", "name", actions.current()),
                 x + 12,
@@ -104,20 +109,31 @@ public final class AccountScreen extends UiScreen {
             float ry = rowY(i);
             boolean hov = mx >= x + 12 && mx < x + 208 && my >= ry && my < ry + 18;
             boolean cur = n.equals(actions.current());
-            r.drawNineSlice(
-                    hov || cur ? "ui/sprites/card_hover" : "ui/sprites/card",
+            Rx.chamfer(
+                    r,
                     x + 12,
                     ry,
                     196,
                     18,
-                    24,
                     5,
-                    0xFFFFFFFF);
-            r.drawImage("ui/profile", x + 17, ry + 4, 10, 10, cur ? Theme.ACCENT : 0xFFBFBFC8);
+                    Rx.TL | Rx.BR,
+                    cur ? 0xFF1D1015 : hov ? Rx.CELL_HOVER : Rx.CELL);
+            Rx.chamferStroke(
+                    r,
+                    x + 12,
+                    ry,
+                    196,
+                    18,
+                    5,
+                    Rx.TL | Rx.BR,
+                    cur ? 0xFF8A1A2E : hov ? 0xFF3A3B44 : 0xFF202128);
+            if (cur) {
+                Rx.slanted(r, x + 13, ry + 3, 2, 12, Rx.RED);
+            }
+            r.drawImage("ui/profile", x + 17, ry + 4, 10, 10, cur ? Rx.RED : 0xFFBFBFC8);
             r.drawSmooth(n, x + 32, ry + 5, 0xFFFFFFFF, 7.5f, cur);
             if (cur) {
-                r.drawSmooth(
-                        t("gameaccounts.inUse"), x + 150, ry + 5.5f, Theme.SUCCESS, 6.5f, true);
+                r.drawSmooth(t("gameaccounts.inUse"), x + 150, ry + 5.5f, Rx.RED, 6, true);
             } else {
                 r.drawImage("ui/trash", x + 194, ry + 5, 8, 8, hov ? 0xFFFF6B6E : 0xFF6E6E78);
             }

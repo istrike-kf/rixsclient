@@ -65,7 +65,7 @@ public final class PauseScreen extends UiScreen {
                         .enter(opened, 60)
                         .bounds(x, y, w, 22));
         widgets.add(
-                new Button(() -> t("mainmenu.mods"), false, core::openMenu)
+                new Button(() -> t("mainmenu.modsShort"), false, core::openMenu)
                         .enter(opened, 110)
                         .bounds(x, y + 27, w, 20));
         widgets.add(
@@ -112,15 +112,13 @@ public final class PauseScreen extends UiScreen {
         float pw = panelW();
         r.push();
         r.translate(-(1 - p) * pw, 0);
-        r.fillGradientH(0, 0, pw, height, 0xFC0A0A0E, 0xF4101016);
-        r.fillGradient(
-                pw - 1, 0, 1, height, Fx.fade(Theme.ACCENT, 0.1f), Fx.fade(0xFFFF8A3D, 0.7f));
-        r.drawGlow(0, height / 2f, pw, 0x22FF2D55);
-        r.drawImage("logo", 18, 18, 20, 20);
-        float rw = r.drawSmooth("RIXS ", 44, 18, 0xFFFFFFFF, 10, true);
-        r.drawSmooth("CLIENT", 44 + rw, 18, Theme.ACCENT, 10, true);
-        r.drawSmooth(t("pause.title"), 44, 30, Theme.MUTED, 7, false);
-        r.drawImage("ui/sprites/glow_line", 18, 44, pw - 36, 2);
+        r.fillGradientH(0, 0, pw, height, 0xFC0B0C10, 0xF40E0F14);
+        Rx.stripes(r, 0, 0, pw, height, 9, 1, 0x05FFFFFF);
+        // Borda direita: o corte do logo.
+        Rx.slanted(r, pw - 1, 0, 1.5f, height, Fx.fade(Rx.RED, 0.8f));
+        r.drawGlow(0, height * 0.3f, pw * 0.8f, 0x1AFF2E4D);
+        r.drawImage("brand/wordmark", 18, 12, 21 * 828f / 272f, 21);
+        Rx.label(r, t("pause.title"), 18, 38, 5.5f, Rx.MUTED);
         r.drawSmooth(actions.place(), 18, height - 30, Theme.MUTED, 7, false);
         String fps = core.game().fps() + " FPS";
         r.drawSmooth(fps, 18, height - 19, 0xFFDADAE0, 7, true);

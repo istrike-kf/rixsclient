@@ -391,4 +391,36 @@ final class McRenderer implements Renderer2D {
         buf.vertex(x, y, 0).texture(u0, v0).color(1f, 1f, 1f, 1f).next();
         tes.draw();
     }
+
+    @Override
+    public void fillPoly(float[] xy, int[] colors) {
+        int n = xy.length / 2;
+        if (n < 3) {
+            return;
+        }
+        GlStateManager.disableTexture();
+        GlStateManager.enableBlend();
+        GlStateManager.disableAlphaTest();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        Tessellator tes = Tessellator.getInstance();
+        BufferBuilder buf = tes.getBuffer();
+        buf.begin(GL11.GL_TRIANGLES, VertexFormats.POSITION_COLOR);
+        for (int i = 1; i + 1 < n; i++) {
+            vtx(buf, xy, colors, 0);
+            vtx(buf, xy, colors, i + 1);
+            vtx(buf, xy, colors, i);
+        }
+        tes.draw();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.enableAlphaTest();
+        GlStateManager.enableTexture();
+    }
+
+    private static void vtx(BufferBuilder buf, float[] xy, int[] colors, int i) {
+        int c = colors[Math.min(i, colors.length - 1)];
+        buf.vertex(xy[i * 2], xy[i * 2 + 1], 0)
+                .color((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF, (c >>> 24) & 0xFF)
+                .next();
+    }
 }

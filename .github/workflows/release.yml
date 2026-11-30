@@ -59,6 +59,7 @@ jobs:
       # Chaves públicas embutidas no build (não são segredo).
       RIXS_MANIFEST_PUBKEY: ${{ vars.RIXS_MANIFEST_PUBKEY }}
       TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+      RIXS_MSA_CLIENT_ID: ${{ vars.RIXS_MSA_CLIENT_ID }}
       # Chave privada do updater (assina os instaladores para a atualização automática).
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}

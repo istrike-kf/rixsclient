@@ -11,12 +11,12 @@ export function Toaster() {
         <div
           key={t.id}
           role={t.tone === "error" ? "alert" : "status"}
-          className={`pointer-events-auto rounded-lg border bg-surface-1 px-4 py-3 text-sm shadow-[var(--rx-shadow-md)] ${
+          className={`rx-cut rx-cut-sm pointer-events-auto border border-l-[3px] border-line bg-surface-1 px-4 py-3 text-sm shadow-[var(--rx-shadow-md)] ${
             t.tone === "error"
-              ? "border-error/50"
+              ? "!border-l-error"
               : t.tone === "success"
-                ? "border-success/50"
-                : "border-border"
+                ? "!border-l-success"
+                : "!border-l-accent"
           }`}
         >
           {t.text}

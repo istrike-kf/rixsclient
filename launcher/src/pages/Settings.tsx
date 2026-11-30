@@ -15,7 +15,7 @@ export function Settings() {
     <div className="mx-auto max-w-3xl space-y-6 p-8">
       <PageHeader title={t("nav.settings")} />
       <Card className="space-y-5">
-        <h2 className="font-bold">{t("settings.general")}</h2>
+        <h2 className="rx-display text-[13px]">{t("settings.general")}</h2>
         <Field label={t("settings.language")}>
           <select
             className={inputClass}
@@ -93,7 +93,7 @@ export function Settings() {
         />
       </Card>
       <Card className="space-y-2 text-sm">
-        <h2 className="font-bold">{t("settings.about")}</h2>
+        <h2 className="rx-display text-[13px]">{t("settings.about")}</h2>
         <p>
           {t("app.launcher")} · {t("settings.version", { version: info?.coreVersion ?? "?" })}
         </p>

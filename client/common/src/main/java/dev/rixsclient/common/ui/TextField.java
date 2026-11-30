@@ -38,15 +38,9 @@ public final class TextField extends Widget {
 
     @Override
     public void render(Renderer2D r, float mx, float my) {
-        r.drawNineSlice(
-                focused ? "ui/sprites/textbox_focus" : "ui/sprites/textbox",
-                x,
-                y,
-                w,
-                h,
-                18,
-                6,
-                0xFFFFFFFF);
+        float c = Math.min(h * 0.38f, 5f);
+        Rx.chamfer(r, x, y, w, h, c, Rx.TL | Rx.BR, focused ? 0xF0181920 : 0xE6111216);
+        Rx.chamferStroke(r, x, y, w, h, c, Rx.TL | Rx.BR, focused ? Rx.RED : Rx.LINE);
         float size = Math.min(7.5f, h * 0.45f);
         float ty = y + (h - size) / 2f - 0.5f;
         float tx = x + 7;

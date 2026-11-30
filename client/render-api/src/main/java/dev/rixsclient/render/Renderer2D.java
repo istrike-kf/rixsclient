@@ -128,4 +128,31 @@ public interface Renderer2D {
             float v1) {
         drawImage(id, x, y, width, height);
     }
+
+    /**
+     * Polígono convexo preenchido ({@code xy} = x0, y0, x1, y1...), com uma cor por vértice. Sem
+     * suporte: preenche a caixa do polígono com a primeira cor.
+     */
+    default void fillPoly(float[] xy, int[] colors) {
+        float x0 = Float.MAX_VALUE,
+                y0 = Float.MAX_VALUE,
+                x1 = -Float.MAX_VALUE,
+                y1 = -Float.MAX_VALUE;
+        for (int i = 0; i + 1 < xy.length; i += 2) {
+            x0 = Math.min(x0, xy[i]);
+            x1 = Math.max(x1, xy[i]);
+            y0 = Math.min(y0, xy[i + 1]);
+            y1 = Math.max(y1, xy[i + 1]);
+        }
+        if (x1 > x0 && y1 > y0) {
+            fillRect(x0, y0, x1 - x0, y1 - y0, colors[0]);
+        }
+    }
+
+    /** Polígono convexo de uma cor só. */
+    default void fillPoly(float[] xy, int argb) {
+        int[] c = new int[xy.length / 2];
+        java.util.Arrays.fill(c, argb);
+        fillPoly(xy, c);
+    }
 }

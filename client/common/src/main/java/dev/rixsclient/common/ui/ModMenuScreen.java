@@ -255,46 +255,48 @@ public final class ModMenuScreen extends UiScreen {
         r.translate(-width / 2, -height / 2);
 
         // Janela.
-        r.drawGlow(wx + ww / 2, wy + wh / 2, ww * 0.7f, Fx.fade(0x26FF2D55, open));
-        r.drawNineSlice("ui/sprites/panel", wx, wy, ww, wh, 30, 12, Fx.fade(0xFFFFFFFF, open));
-        r.fillRect(wx + SIDEBAR, wy + 10, 1, wh - 20, 0x14FFFFFF);
+        Rx.panel(r, wx, wy, ww, wh, open);
+        // Barra lateral um tom mais escura, separada por uma linha.
+        r.fillGradientH(wx + 1, wy + 12, SIDEBAR - 1, wh - 24, 0x40000000, 0x10000000);
+        r.fillRect(wx + SIDEBAR, wy + 10, 1, wh - 20, Rx.LINE);
 
         // Cabeçalho da barra lateral.
-        r.drawGlow(wx + 18, wy + 18, 22, 0x33FF2D55);
-        r.drawImage("logo", wx + 9, wy + 9, 18, 18);
-        r.drawSmooth("Rixs", wx + 31, wy + 9, 0xFFFFFFFF, 10, true);
-        r.drawSmooth("CLIENT", wx + 31, wy + 20, Theme.ACCENT, 6, true);
+        r.drawImage("brand/wordmark", wx + 12, wy + 11, 20 * 828f / 272f, 20);
 
         // Abas ("Todos" fica no índice 0).
         int selected = category == null ? 0 : category.ordinal() + 1;
         float target = catY(selected);
         catIndicator = catIndicator < 0 ? target : Fx.approach(catIndicator, target, dt, 18);
-        r.fillGradientH(wx + 8, catIndicator - 3, SIDEBAR - 16, 15, 0x30FF2D55, 0);
+        Rx.slantedH(r, wx + 6, catIndicator - 3, SIDEBAR - 12, 15, 0x55FF2E4D, 0x00FF2E4D);
+        Rx.slanted(r, wx + 6, catIndicator - 3, 3, 15, Rx.RED);
         for (int i = 0; i <= CATS.length; i++) {
             String label = i == 0 ? lang().t("menu.all") : lang().t(CATS[i - 1].key());
             boolean hov =
                     mx >= wx + 6 && mx < wx + SIDEBAR - 6 && my >= catY(i) - 3 && my < catY(i) + 12;
             int color = i == selected ? 0xFFFFFFFF : hov ? 0xFFDADAE0 : 0xFF8A8A95;
-            String tab =
-                    i == selected
-                            ? "ui/sprites/tab_on"
-                            : hov ? "ui/sprites/tab_hover" : "ui/sprites/tab";
-            r.drawImage(tab, wx + 9, catY(i) - 3, 15, 15);
-            r.drawImage("ui/" + CAT_ICONS[i], wx + 12.5f, catY(i) + 0.5f, 8, 8, 0xFFFFFFFF);
-            r.drawSmooth(label, wx + 28, catY(i) - 0.5f, color, 8, i == selected);
+            r.drawImage(
+                    "ui/" + CAT_ICONS[i],
+                    wx + 16,
+                    catY(i) + 0.5f,
+                    8,
+                    8,
+                    i == selected ? 0xFFFFFFFF : color);
+            r.drawSmooth(label, wx + 29, catY(i) - 0.5f, color, 7.5f, i == selected);
         }
 
         // Título da categoria e contagem.
         String title = category == null ? lang().t("menu.all") : lang().t(category.key());
-        float tw = r.drawSmooth(title, gridX(), wy + 9, 0xFFFFFFFF, 14, true);
-        r.drawImage("ui/sprites/glow_line", gridX(), wy + 26, Math.max(60, tw + 20), 2);
+        String up = title.toUpperCase(Locale.ROOT);
+        float tw = Fx.spacedWidth(r, up, 11, 2.2f);
+        Fx.drawSpaced(r, up, gridX(), wy + 11, Rx.WHITE, 11, 2.2f);
+        Rx.slanted(r, gridX(), wy + 25, Math.min(tw, 40), 2, Rx.RED);
         r.drawSmooth(
-                lang().t("menu.count", "n", shown.size()),
-                gridX() + tw + 6,
+                lang().t("menu.count", "n", shown.size()).toUpperCase(Locale.ROOT),
+                gridX() + tw + 8,
                 wy + 14,
-                0xFF6E6E78,
-                7,
-                false);
+                Rx.DIM,
+                5.5f,
+                true);
 
         // Cards.
         r.scissor(gridX() - 4, gridTop() - 2, gridW() + 8, gridBottom() - gridTop() + 4);
@@ -327,7 +329,8 @@ public final class ModMenuScreen extends UiScreen {
             float track = gridBottom() - gridTop();
             float bar = Math.max(20, track * track / (track + max));
             float by = gridTop() + (track - bar) * (scroll / max);
-            r.fillRoundedRect(wx + ww - 5, by, 2, bar, 1, 0x40FFFFFF);
+            r.fillRect(wx + ww - 6, gridTop(), 1, track, 0x14FFFFFF);
+            r.fillRect(wx + ww - 6.5f, by, 2, bar, Rx.RED);
         }
         super.render(r, mx, my);
         r.pop();
@@ -361,42 +364,43 @@ public final class ModMenuScreen extends UiScreen {
         float on = a[1];
         boolean blocked = core.isBlocked(m.id());
         float top = y - hv * 2f;
-        // Cards com sprites (borda em degradê quando ligado).
-        if (on > 0.02f) {
-            r.drawGlow(x + w / 2, top + CARD_H / 2, w * 0.75f, Fx.fade(0x30FF2D55, on * alpha));
-        }
-        r.drawNineSlice(
-                hv > 0.5f ? "ui/sprites/card_hover" : "ui/sprites/card",
+        float ch = 8;
+        int corners = Rx.TL | Rx.BR;
+        Rx.chamfer(
+                r,
                 x,
                 top,
                 w,
                 CARD_H,
-                24,
-                9,
-                Fx.fade(0xFFFFFFFF, alpha));
+                ch,
+                corners,
+                Fx.fade(Fx.mix(Fx.mix(Rx.CELL, Rx.CELL_HOVER, hv), 0xFF1D1015, on), alpha));
         if (on > 0.02f) {
-            r.drawNineSlice(
-                    "ui/sprites/card_on",
-                    x,
-                    top,
-                    w,
-                    CARD_H,
-                    24,
-                    9,
-                    Fx.fade(0xFFFFFFFF, on * alpha));
+            r.drawGlow(x + w / 2, top + 20, w * 0.45f, Fx.fade(0x22FF2E4D, on * alpha));
+        }
+        Rx.chamferStroke(
+                r,
+                x,
+                top,
+                w,
+                CARD_H,
+                ch,
+                corners,
+                Fx.fade(Fx.mix(Fx.mix(Rx.LINE, 0xFF4A4B55, hv), 0xFF8A1A2E, on), alpha));
+        if (on > 0.02f) {
+            r.fillPoly(
+                    new float[] {x, top + ch, x + ch, top, x + ch + 3, top, x, top + ch + 3},
+                    Fx.fade(Rx.RED, on * alpha));
         }
         // Ícone grande.
         float is = 24;
         int iconColor = Fx.fade(Fx.mix(0xFFBFBFC8, 0xFFFFFFFF, Math.max(on, hv)), alpha);
-        if (on > 0.02f) {
-            r.drawGlow(x + w / 2, top + 20, 18, Fx.fade(0x55FF2D55, on * alpha));
-        }
         r.drawImage(icon(m.id()), x + w / 2 - is / 2, top + 8, is, is, iconColor);
         String name = fitSmooth(r, lang().t(m.nameKey()), w - 8, 7.5f);
         r.drawSmoothCentered(name, x + w / 2, top + 37, Fx.fade(0xFFFFFFFF, alpha), 7.5f, true);
         // Interruptor com ✓ / ✕ (ou aviso de bloqueado).
-        float sw = 26;
-        float sh = 12;
+        float sw = 24;
+        float sh = 10;
         float sx = x + w / 2 - sw / 2;
         float sy = top + CARD_H - sh - 8;
         if (blocked) {
@@ -408,14 +412,7 @@ public final class ModMenuScreen extends UiScreen {
                     6,
                     true);
         } else {
-            r.drawImage(
-                    "ui/sprites/bl_switch_off",
-                    sx,
-                    sy,
-                    sw,
-                    sh,
-                    Fx.fade(0xFFFFFFFF, (1 - on) * alpha));
-            r.drawImage("ui/sprites/bl_switch_on", sx, sy, sw, sh, Fx.fade(0xFFFFFFFF, on * alpha));
+            Rx.toggle(r, sx, sy, sw, sh, Fx.easeOutCubic(on), alpha);
         }
         if (!m.settings().isEmpty()) {
             r.drawImage(

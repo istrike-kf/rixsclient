@@ -22,17 +22,13 @@ public final class Toggle extends Widget {
         r.drawSmooth(label, x, y + (h - 7.5f) / 2f - 0.5f, Theme.TEXT, 7.5f, false);
         boolean on = value.getAsBoolean();
         float sw = 24;
-        float sh = 11;
+        float sh = 10;
         float sx = x + w - sw;
         float sy = y + (h - sh) / 2;
         long now = Fx.now();
         knob = knob < 0 ? (on ? 1 : 0) : Fx.approach(knob, on ? 1 : 0, now - last, 18);
         last = now;
-        if (knob > 0.05f) {
-            r.drawGlow(sx + sw / 2, sy + sh / 2, sw, Fx.fade(0x40FF2D55, knob));
-        }
-        r.drawImage("ui/sprites/bl_switch_off", sx, sy, sw, sh, Fx.fade(0xFFFFFFFF, 1 - knob));
-        r.drawImage("ui/sprites/bl_switch_on", sx, sy, sw, sh, Fx.fade(0xFFFFFFFF, knob));
+        Rx.toggle(r, sx, sy, sw, sh, Fx.easeOutCubic(knob), 1);
     }
 
     @Override

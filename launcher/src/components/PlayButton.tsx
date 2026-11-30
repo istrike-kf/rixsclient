@@ -26,7 +26,7 @@ export function PlayButton() {
       <button
         type="button"
         onClick={() => setPage("accounts")}
-        className="rounded-xl border border-white/10 bg-black/40 px-8 py-4 text-base font-bold transition hover:bg-black/60"
+        className="rx-slant h-16 bg-surface-3 font-display text-sm font-semibold uppercase tracking-[0.18em] text-fg transition duration-150 [--rx-slant:20px] hover:bg-accent-strong hover:text-on-accent"
       >
         {t("play.needAccount")}
       </button>
@@ -35,30 +35,39 @@ export function PlayButton() {
 
   const busy = phase !== "idle";
   return (
-    <div className="flex flex-col items-center gap-3">
-      <button
-        type="button"
-        data-testid="play-button"
-        data-phase={phase}
-        disabled={busy || !hasProfile}
-        onClick={() => void play()}
-        aria-live="polite"
-        className={`group relative min-w-64 overflow-hidden rounded-xl bg-gradient-to-br from-accent to-accent-strong px-12 py-4 text-xl font-black uppercase tracking-[0.2em] text-on-accent shadow-[0_10px_40px_color-mix(in_srgb,var(--rx-accent)_45%,transparent)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_60px_color-mix(in_srgb,var(--rx-accent)_65%,transparent)] active:translate-y-0 active:scale-[0.98] disabled:cursor-default disabled:hover:translate-y-0 ${busy ? "" : "rx-sheen rx-pulse"}`}
-      >
-        {phase === "downloading" && (
-          <span
-            className="absolute inset-y-0 left-0 bg-white/20 transition-[width]"
-            style={{ width: `${pct}%` }}
-            aria-hidden="true"
-          />
-        )}
-        <span className="relative">{label}</span>
-      </button>
+    <div className="flex flex-col items-center gap-2">
+      <div className="group relative">
+        {/* Brilho carmim por trás (o clip-path corta sombras do próprio botão). */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 blur-xl transition-opacity duration-300 ${busy ? "opacity-20" : "opacity-40 group-hover:opacity-70"}`}
+        >
+          <span className="rx-slant block h-full bg-accent [--rx-slant:22px]" />
+        </span>
+        <button
+          type="button"
+          data-testid="play-button"
+          data-phase={phase}
+          disabled={busy || !hasProfile}
+          onClick={() => void play()}
+          aria-live="polite"
+          className={`rx-slant relative h-16 min-w-72 overflow-hidden whitespace-nowrap bg-accent-strong font-display font-semibold uppercase text-on-accent ${busy ? "text-sm tracking-[0.14em]" : "text-xl tracking-[0.32em]"} transition duration-150 ease-out [--rx-slant:22px] hover:bg-accent active:scale-[0.985] disabled:cursor-default disabled:hover:bg-accent-strong ${busy ? "" : "rx-sweep"}`}
+        >
+          {phase === "downloading" && (
+            <span
+              className="absolute inset-y-0 left-0 bg-white/20 transition-[width]"
+              style={{ width: `${pct}%` }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="relative">{label}</span>
+        </button>
+      </div>
       {phase === "downloading" && (
         <button
           type="button"
           onClick={() => void cancel()}
-          className="text-sm text-fg-muted underline-offset-4 hover:underline"
+          className="text-xs font-semibold uppercase tracking-[0.16em] text-fg-muted hover:text-accent"
         >
           {t("play.cancel")}
         </button>

@@ -134,4 +134,13 @@ public interface Game {
 
     /** O jogador local está morto? */
     boolean dead();
+
+    /**
+     * Opções de vídeo atuais (viewDistance, particle, cloudMode, fancyGraphics, ao, vsync,
+     * maxFramerate, entityShadows, mipmapLevels).
+     */
+    java.util.Map<String, Integer> videoSettings();
+
+    /** Aplica opções de vídeo (só as chaves presentes) e recarrega o que precisar. */
+    void applyVideo(java.util.Map<String, Integer> values);
 }

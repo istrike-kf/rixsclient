@@ -77,6 +77,9 @@ public final class RixsCore {
                 dev.rixsclient.common.modules.QolModules.create(ctx)) {
             modules.register(m);
         }
+        dev.rixsclient.common.modules.TurboModule turbo =
+                new dev.rixsclient.common.modules.TurboModule();
+        modules.register(turbo);
         this.theme = new dev.rixsclient.common.modules.ThemeModule();
         modules.register(theme);
         this.cosmetics = new dev.rixsclient.common.modules.CosmeticsModule(ctx);

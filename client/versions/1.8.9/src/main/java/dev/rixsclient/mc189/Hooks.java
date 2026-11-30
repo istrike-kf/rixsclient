@@ -677,4 +677,49 @@ public final class Hooks {
     public static dev.rixsclient.common.modules.QolModules.Waypoints waypoints() {
         return module("waypoints", dev.rixsclient.common.modules.QolModules.Waypoints.class);
     }
+
+    // ------------------------------------------------------------ Modo Turbo
+
+    public static dev.rixsclient.common.modules.TurboModule turbo() {
+        return module("turbo", dev.rixsclient.common.modules.TurboModule.class);
+    }
+
+    /** Baú/placa/cabeça longe demais para desenhar (Turbo)? */
+    public static boolean blockEntityTooFar(net.minecraft.block.entity.BlockEntity be) {
+        dev.rixsclient.common.modules.TurboModule t = turbo();
+        if (t == null || t.blockEntityDistance() <= 0) {
+            return false;
+        }
+        net.minecraft.entity.Entity cam = MinecraftClient.getInstance().getCameraEntity();
+        if (cam == null) {
+            return false;
+        }
+        net.minecraft.util.math.BlockPos p = be.getPos();
+        double dx = p.getX() + 0.5 - cam.x;
+        double dy = p.getY() + 0.5 - cam.y;
+        double dz = p.getZ() + 0.5 - cam.z;
+        double max = t.blockEntityDistance();
+        return dx * dx + dy * dy + dz * dz > max * max;
+    }
+
+    /** Mob longe demais para desenhar (Turbo)? Jogadores sempre aparecem. */
+    public static boolean entityTooFar(
+            net.minecraft.entity.Entity e, double camX, double camY, double camZ) {
+        dev.rixsclient.common.modules.TurboModule t = turbo();
+        if (t == null
+                || t.entityDistance() <= 0
+                || e instanceof net.minecraft.entity.player.PlayerEntity) {
+            return false;
+        }
+        double dx = e.x - camX;
+        double dy = e.y - camY;
+        double dz = e.z - camZ;
+        double max = t.entityDistance();
+        return dx * dx + dy * dy + dz * dz > max * max;
+    }
+
+    public static boolean noWeather() {
+        dev.rixsclient.common.modules.TurboModule t = turbo();
+        return t != null && t.noWeather();
+    }
 }

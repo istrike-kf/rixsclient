@@ -25,7 +25,11 @@ public abstract class EntityRenderDispatcherMixin {
             double y,
             double z,
             CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() && Hooks.entityCulling() && Culling.hidden(entity, x, y, z)) {
+        if (!cir.getReturnValueZ()) {
+            return;
+        }
+        if (Hooks.entityTooFar(entity, x, y, z)
+                || (Hooks.entityCulling() && Culling.hidden(entity, x, y, z))) {
             cir.setReturnValue(false);
         }
     }

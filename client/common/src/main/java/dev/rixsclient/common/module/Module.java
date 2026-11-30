@@ -25,7 +25,7 @@ public abstract class Module {
     private final boolean serverSensitive;
     private final List<Setting<?>> settings = new ArrayList<>();
     private final List<HudElement> hud = new ArrayList<>();
-    private final KeybindSetting toggleKey;
+    private KeybindSetting toggleKey;
     private final boolean enabledByDefault;
     private boolean enabled;
     private EventBus bus;
@@ -76,6 +76,11 @@ public abstract class Module {
 
     public final boolean isEnabled() {
         return enabled;
+    }
+
+    /** Atalho padrão para ligar/desligar (chame no construtor). */
+    protected final void defaultToggleKey(int key) {
+        this.toggleKey = new KeybindSetting("toggleKey", key);
     }
 
     public final KeybindSetting toggleKey() {

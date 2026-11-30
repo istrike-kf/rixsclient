@@ -151,4 +151,21 @@ class CatalogTest {
         assertEquals(8, CosmeticsModule.capeFrames("rixs-animada"));
         assertEquals(1, CosmeticsModule.capeFrames("rixs"));
     }
+
+    @Test
+    void turboAppliesAndRestoresVideo() {
+        game.video.put("viewDistance", 12);
+        game.video.put("particle", 0);
+        game.video.put("fancyGraphics", 1);
+        TurboModule t = reg(new TurboModule());
+        assertEquals(6, game.video.get("viewDistance"));
+        assertEquals(2, game.video.get("particle"));
+        assertEquals(0, game.video.get("fancyGraphics"));
+        assertEquals(24, t.blockEntityDistance());
+        t.setEnabled(false);
+        assertEquals(12, game.video.get("viewDistance"));
+        assertEquals(0, game.video.get("particle"));
+        assertEquals(1, game.video.get("fancyGraphics"));
+        assertEquals(0, t.blockEntityDistance());
+    }
 }

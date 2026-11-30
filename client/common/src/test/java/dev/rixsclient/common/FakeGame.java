@@ -276,4 +276,16 @@ public final class FakeGame implements Game {
     public boolean dead() {
         return deadValue;
     }
+
+    public final java.util.Map<String, Integer> video = new java.util.HashMap<>();
+
+    @Override
+    public java.util.Map<String, Integer> videoSettings() {
+        return new java.util.HashMap<>(video);
+    }
+
+    @Override
+    public void applyVideo(java.util.Map<String, Integer> values) {
+        video.putAll(values);
+    }
 }

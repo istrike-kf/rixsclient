@@ -401,4 +401,66 @@ final class McGame implements Game {
     public boolean dead() {
         return player() != null && player().getHealth() <= 0;
     }
+
+    @Override
+    public java.util.Map<String, Integer> videoSettings() {
+        GameOptions o = mc().options;
+        java.util.Map<String, Integer> m = new java.util.HashMap<>();
+        m.put("viewDistance", o.viewDistance);
+        m.put("particle", o.particle);
+        m.put("cloudMode", o.cloudMode);
+        m.put("fancyGraphics", o.fancyGraphics ? 1 : 0);
+        m.put("ao", o.ao);
+        m.put("vsync", o.vsync ? 1 : 0);
+        m.put("maxFramerate", o.maxFramerate);
+        m.put("entityShadows", o.entityShadows ? 1 : 0);
+        m.put("mipmapLevels", o.mipmapLevels);
+        return m;
+    }
+
+    @Override
+    public void applyVideo(java.util.Map<String, Integer> v) {
+        GameOptions o = mc().options;
+        boolean reload = false;
+        boolean textures = false;
+        if (v.containsKey("viewDistance") && o.viewDistance != v.get("viewDistance")) {
+            o.viewDistance = v.get("viewDistance");
+            reload = true;
+        }
+        if (v.containsKey("particle")) {
+            o.particle = v.get("particle");
+        }
+        if (v.containsKey("cloudMode")) {
+            o.cloudMode = v.get("cloudMode");
+        }
+        if (v.containsKey("fancyGraphics") && o.fancyGraphics != (v.get("fancyGraphics") == 1)) {
+            o.fancyGraphics = v.get("fancyGraphics") == 1;
+            reload = true;
+        }
+        if (v.containsKey("ao") && o.ao != v.get("ao")) {
+            o.ao = v.get("ao");
+            reload = true;
+        }
+        if (v.containsKey("vsync")) {
+            o.vsync = v.get("vsync") == 1;
+            org.lwjgl.opengl.Display.setVSyncEnabled(o.vsync);
+        }
+        if (v.containsKey("maxFramerate")) {
+            o.maxFramerate = v.get("maxFramerate");
+        }
+        if (v.containsKey("entityShadows")) {
+            o.entityShadows = v.get("entityShadows") == 1;
+        }
+        if (v.containsKey("mipmapLevels") && o.mipmapLevels != v.get("mipmapLevels")) {
+            o.mipmapLevels = v.get("mipmapLevels");
+            textures = true;
+        }
+        o.save();
+        if (textures && mc().getSpriteAtlasTexture() != null) {
+            mc().getSpriteAtlasTexture().setMaxTextureSize(o.mipmapLevels);
+            mc().reloadResourcesConcurrently();
+        } else if (reload && mc().worldRenderer != null) {
+            mc().worldRenderer.reload();
+        }
+    }
 }

@@ -24,7 +24,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ResourcePackScreen;
 import net.minecraft.client.gui.screen.SettingsScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
-import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GameOptions.Option;
@@ -391,7 +390,7 @@ public final class GameSettingsSource implements GameSettingsScreen.Source {
         controls.add(
                 link(
                         "keybinds",
-                        () -> mc.setScreen(new ControlsOptionsScreen(mc.currentScreen, o()))));
+                        () -> mc.setScreen(KeybindsSource.screen(core, mc.currentScreen))));
         out.add(controls);
 
         Category chat = new Category(t("gs.cat.chat"), "chat");

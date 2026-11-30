@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n";
 import { useStore, useT } from "../state/store";
 import { Icon } from "./Icon";
 
@@ -39,6 +40,14 @@ export function ExitNotice() {
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{title}</p>
         <p className="break-words text-sm text-fg-muted">{body}</p>
+        {!error && exit?.diagnosis && (
+          <div className="mt-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
+            <p className="font-semibold text-warning">
+              {t(`crash.${exit.diagnosis}.title` as MessageKey)}
+            </p>
+            <p className="mt-1 text-fg">{t(`crash.${exit.diagnosis}.advice` as MessageKey)}</p>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setPage("console")}

@@ -206,6 +206,7 @@ export function createMockContent() {
     },
     addDroppedFiles: async () => [],
     optifineFind: async () => [],
+    importMinecraft: async () => ({ servers: true, options: true, resourcePacks: 2 }),
     openUrl: async () => {},
   };
 }

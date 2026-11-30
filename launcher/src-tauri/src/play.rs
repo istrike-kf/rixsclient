@@ -39,6 +39,8 @@ struct ExitEvent {
     code: Option<i32>,
     crashed: bool,
     crash_report: Option<String>,
+    /// Causa reconhecida pelo analisador de crash (`memory`, `video`, `mixin`...).
+    diagnosis: Option<String>,
     error: Option<String>,
 }
 
@@ -315,10 +317,16 @@ async fn run(app: &AppHandle, profile_id: &str, account_id: &str) -> Result<Exit
     } else if let Some(w) = window {
         let _ = w.unminimize();
     }
+    let diagnosis = if exit.crashed() {
+        rixs_core::crash::analyze(&game_dir, exit.crash_report.as_deref()).map(str::to_owned)
+    } else {
+        None
+    };
     Ok(ExitEvent {
         code: exit.code,
         crashed: exit.crashed(),
         crash_report: exit.crash_report.map(|p| p.display().to_string()),
+        diagnosis,
         error: None,
     })
 }
@@ -334,7 +342,10 @@ async fn rixs_mod_jar(
         return Some(local);
     }
     if let Some(key) = rixs_core::release::public_key() {
-        let downloaded = dirs.rixs_builds().join("release").join("rixsclient-1.8.9.jar");
+        let downloaded = dirs
+            .rixs_builds()
+            .join("release")
+            .join("rixsclient-1.8.9.jar");
         match rixs_core::release::ensure_mod(
             &rixs_core::http::client(),
             rixs_core::release::LATEST_URL,

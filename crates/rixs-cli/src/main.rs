@@ -360,7 +360,9 @@ async fn run(cli: Cli) -> Result<(), String> {
             )
             .await
             .map_err(|e| e.to_string())?;
-            eprintln!("✔ OptiFine {version} pronto. Use: rixs launch --loader rixs --optifine {version}");
+            eprintln!(
+                "✔ OptiFine {version} pronto. Use: rixs launch --loader rixs --optifine {version}"
+            );
         }
         Command::Mods { action } => {
             use rixs_mods::content::ContentManager;

@@ -11,6 +11,7 @@ import type {
   SearchResults,
   SkinEntry,
   UpdateInfo,
+  ImportSummary,
   LauncherUpdate,
   Account,
   AccountsFile,
@@ -78,6 +79,7 @@ export interface Backend {
   addDroppedFiles(profileId: string, paths: string[]): Promise<DropResult[]>;
   modpackInstall(projectId: string): Promise<Profile>;
   optifineFind(): Promise<OptiFineJar[]>;
+  importMinecraft(profileId: string): Promise<ImportSummary>;
   optifineInstall(profileId: string, jar: OptiFineJar): Promise<Profile>;
   openUrl(url: string): Promise<void>;
   listSkins(): Promise<SkinEntry[]>;
@@ -126,6 +128,7 @@ function tauriBackend(): Backend {
     addDroppedFiles: (profileId, paths) => invoke("add_dropped_files", { profileId, paths }),
     modpackInstall: (projectId) => invoke("modpack_install", { projectId }),
     optifineFind: () => invoke("optifine_find"),
+    importMinecraft: (profileId) => invoke("import_minecraft", { profileId }),
     optifineInstall: (profileId, jar) => invoke("optifine_install", { profileId, jar }),
     openUrl: (url) => invoke("open_url", { url }),
     listSkins: () => invoke("list_skins"),

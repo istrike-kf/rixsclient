@@ -114,6 +114,8 @@ export interface GameExit {
   code: number | null;
   crashed: boolean;
   crashReport: string | null;
+  /** Causa reconhecida pelo analisador de crash (memory, video, mixin...). */
+  diagnosis?: string | null;
   error: string | null;
 }
 
@@ -299,4 +301,10 @@ export interface GameStatus {
   state: "menu" | "singleplayer" | "server";
   server: string | null;
   clientVersion: string | null;
+}
+
+export interface ImportSummary {
+  servers: boolean;
+  options: boolean;
+  resourcePacks: number;
 }

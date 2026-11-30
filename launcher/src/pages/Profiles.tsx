@@ -101,6 +101,9 @@ function ProfileEditor({ initial, onClose }: { initial: Profile; onClose: () => 
           />
         )}
       </Field>
+      {useStore.getState().profiles.some((x) => x.id === p.id) && (
+        <ImportFromMinecraft profileId={p.id} />
+      )}
       {(p.kind === "rixs" || p.loader === "optifine") && (
         <OptiFineFlow
           profile={p}
@@ -284,6 +287,38 @@ export function Profiles() {
       )}
       {editing && <ProfileEditor initial={editing} onClose={() => setEditing(null)} />}
       {content && <ContentModal profile={content} onClose={() => setContent(null)} />}
+    </div>
+  );
+}
+
+function ImportFromMinecraft({ profileId }: { profileId: string }) {
+  const t = useT();
+  const toast = useStore((s) => s.toast);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      const r = await backend().importMinecraft(profileId);
+      toast(
+        t("import.done", {
+          servers: r.servers ? t("import.yes") : t("import.no"),
+          options: r.options ? t("import.yes") : t("import.no"),
+          packs: r.resourcePacks,
+        }),
+        "success",
+      );
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-3 text-sm">
+      <span className="text-fg-muted">{t("import.hint")}</span>
+      <Button onClick={() => void run()} disabled={busy}>
+        {t("import.button")}
+      </Button>
     </div>
   );
 }

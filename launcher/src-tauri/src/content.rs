@@ -265,6 +265,19 @@ pub async fn modpack_install(state: State<'_, AppState>, project_id: String) -> 
     import_mrpack(&state, &dest).await
 }
 
+/// Traz servidores, opções e resource packs da pasta `.minecraft` para o perfil.
+#[tauri::command]
+pub fn import_minecraft(
+    state: State<'_, AppState>,
+    profile_id: String,
+) -> CmdResult<rixs_core::import::ImportSummary> {
+    let source = rixs_core::import::default_minecraft_dir()
+        .filter(|d| d.is_dir())
+        .ok_or("Não achei a pasta .minecraft neste computador.")?;
+    let game_dir = state.profiles.game_dir(&profile_id);
+    rixs_core::import::import(&source, &game_dir).map_err(err)
+}
+
 #[tauri::command]
 pub fn optifine_find() -> Vec<OptiFineJar> {
     optifine::find_in(&optifine::download_dirs())

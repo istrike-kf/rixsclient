@@ -55,6 +55,7 @@ pub fn run() {
             content::add_dropped_files,
             content::modpack_install,
             content::optifine_find,
+            content::import_minecraft,
             content::optifine_install,
             content::open_url,
         ])

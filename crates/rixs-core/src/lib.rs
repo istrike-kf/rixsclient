@@ -5,9 +5,11 @@
 
 pub mod assets;
 pub mod brand;
+pub mod crash;
 pub mod download;
 pub mod fsutil;
 pub mod http;
+pub mod import;
 pub mod install;
 pub mod java;
 pub mod jvm;

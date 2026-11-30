@@ -687,5 +687,22 @@
   "mainmenu.servers": "Servidores",
   "mainmenu.accounts": "Cuentas",
   "mainmenu.news": "NOVEDADES",
-  "mainmenu.newsBody": "Rixs Client 0.3: OptiFine incluido, 56 mods y un nuevo aspecto."
+  "mainmenu.newsBody": "Rixs Client 0.3: OptiFine incluido, 56 mods y un nuevo aspecto.",
+  "servers.title": "Servidores",
+  "servers.search": "Buscar servidor...",
+  "servers.join": "Entrar",
+  "servers.direct": "Directo",
+  "servers.add": "Añadir",
+  "servers.edit": "Editar",
+  "servers.delete": "Borrar",
+  "servers.refresh": "Actualizar",
+  "servers.classic": "Lista clásica",
+  "servers.empty": "Aún no hay servidores. Haz clic en Añadir.",
+  "servers.noMatch": "Ningún servidor con ese nombre.",
+  "servers.pinging": "Haciendo ping...",
+  "servers.offline": "No se puede conectar",
+  "servers.newName": "Servidor de Minecraft",
+  "servers.directName": "Conexión directa",
+  "servers.deleteQuestion": "¿Borrar este servidor?",
+  "servers.deleteWarning": "desaparecerá de la lista."
 }

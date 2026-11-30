@@ -360,4 +360,13 @@ final class McRenderer implements Renderer2D {
         }
         tes.draw();
     }
+
+    /** Desenha a textura que já está ligada (ex.: ícone de servidor). */
+    public void drawImageBound(float x, float y, float width, float height) {
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        texturedQuad(x, y, width, height, 0xFFFFFFFF);
+    }
 }

@@ -25,6 +25,15 @@ public abstract class TitleScreenSwapMixin {
             RixsClientMod.init();
         }
         RixsCore core = RixsClientMod.core();
+        if (screen instanceof net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen
+                && core != null) {
+            if (dev.rixsclient.mc189.RixsServersScreen.vanillaOnce) {
+                dev.rixsclient.mc189.RixsServersScreen.vanillaOnce = false;
+                return screen;
+            }
+            MinecraftClient mc = (MinecraftClient) (Object) this;
+            return new dev.rixsclient.mc189.RixsServersScreen(mc.currentScreen, core);
+        }
         if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen && core != null) {
             return dev.rixsclient.mc189.PauseActions.screen(core);
         }

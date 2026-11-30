@@ -4,7 +4,6 @@ import dev.rixsclient.common.core.RixsCore;
 import dev.rixsclient.common.ui.Button;
 import dev.rixsclient.common.ui.Fx;
 import dev.rixsclient.common.ui.TextField;
-import dev.rixsclient.common.ui.Theme;
 import dev.rixsclient.common.ui.Widget;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -206,8 +205,21 @@ public final class RixsServersScreen extends Screen {
     private void join() {
         ServerInfo s = current();
         if (s != null) {
-            client.setScreen(new ConnectScreen(this, client, s));
+            connect(s);
         }
+    }
+
+    /** Entra no servidor; se estiver num mundo (veio da pausa), sai dele antes. */
+    private void connect(ServerInfo s) {
+        Screen back = this;
+        if (client.world != null) {
+            client.world.disconnect();
+            client.connect(null);
+            back =
+                    new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(
+                            new net.minecraft.client.gui.screen.TitleScreen());
+        }
+        client.setScreen(new ConnectScreen(back, client, s));
     }
 
     private void direct() {
@@ -279,7 +291,7 @@ public final class RixsServersScreen extends Screen {
                 list.saveFile();
                 selected = -1;
             } else if (action == DIRECT) {
-                client.setScreen(new ConnectScreen(this, client, pending));
+                connect(pending);
                 return;
             }
         }
@@ -302,11 +314,12 @@ public final class RixsServersScreen extends Screen {
         float w = pw();
         r.push();
         r.translate(0, (1 - p) * 10);
-        r.drawGlow(x + w / 2, y + ph() / 2, w * 0.7f, Fx.fade(0x22FF2D55, p));
-        r.drawNineSlice("ui/sprites/panel", x, y, w, ph(), 30, 12, Fx.fade(0xFFFFFFFF, p));
-        r.drawImage("ui/globe", x + 12, y + 13, 14, 14, Theme.ACCENT);
-        r.drawSmooth(t("servers.title"), x + 31, y + 12, 0xFFFFFFFF, 13, true);
-        r.drawImage("ui/sprites/glow_line", x + 12, y + 34, 120, 2);
+        dev.rixsclient.common.ui.Rx.panel(r, x, y, w, ph(), p);
+        dev.rixsclient.common.ui.Rx.header(
+                r, x + 14, y + 12, t("servers.title"), null, Fx.clamp01(p));
+        r.fillRect(x + 12, y + 34, w - 24, 1, dev.rixsclient.common.ui.Rx.LINE);
+        dev.rixsclient.common.ui.Rx.slanted(
+                r, x + 12, y + 33.5f, 40, 2, dev.rixsclient.common.ui.Rx.RED);
 
         List<Integer> vis = visible();
         float top = listTop();
@@ -329,21 +342,37 @@ public final class RixsServersScreen extends Screen {
                             && mouseY >= top
                             && mouseY <= bottom;
             boolean sel = i == selected;
-            r.drawNineSlice(
-                    sel ? "ui/sprites/card_on" : hov ? "ui/sprites/card_hover" : "ui/sprites/card",
+            float rw = w - 20;
+            float rh = ROW - 4;
+            int corners = dev.rixsclient.common.ui.Rx.TL | dev.rixsclient.common.ui.Rx.BR;
+            dev.rixsclient.common.ui.Rx.chamfer(
+                    r,
                     x + 10,
                     ry,
-                    w - 20,
-                    ROW - 4,
-                    24,
+                    rw,
+                    rh,
                     7,
-                    0xFFFFFFFF);
+                    corners,
+                    sel ? 0xFF1D1015 : hov ? 0xFF1E1F27 : 0xFF16171D);
+            dev.rixsclient.common.ui.Rx.chamferStroke(
+                    r,
+                    x + 10,
+                    ry,
+                    rw,
+                    rh,
+                    7,
+                    corners,
+                    sel ? 0xFFFF2E4D : hov ? 0xFF3A3B44 : 0xFF202128);
+            if (sel) {
+                dev.rixsclient.common.ui.Rx.slanted(r, x + 11, ry + 4, 2.5f, rh - 8, 0xFFFF2E4D);
+            }
             Identifier ic = icon(s);
             if (ic != null) {
                 client.getTextureManager().bindTexture(ic);
                 r.drawImageBound(x + 16, ry + 3, 28, 28);
             } else {
-                r.fillRoundedRect(x + 16, ry + 3, 28, 28, 4, 0xFF221E26);
+                dev.rixsclient.common.ui.Rx.chamfer(
+                        r, x + 16, ry + 3, 28, 28, 6, corners, 0xFF22232B);
                 r.drawImage("ui/globe", x + 23, ry + 10, 14, 14, 0xFF6E6E78);
             }
             r.drawSmooth(s.name, x + 50, ry + 5, 0xFFFFFFFF, 8, true);
@@ -380,7 +409,7 @@ public final class RixsServersScreen extends Screen {
             float track = bottom - top;
             float bar = Math.max(20, track * track / (track + maxScroll));
             float by = top + (track - bar) * (scroll / maxScroll);
-            r.fillRoundedRect(x + w - 6, by, 2, bar, 1, 0x40FFFFFF);
+            r.fillRect(x + w - 6.5f, by, 2, bar, 0xFFFF2E4D);
         }
         for (Widget wd : widgets) {
             wd.render(r, mouseX, mouseY);

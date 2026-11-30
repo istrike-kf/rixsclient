@@ -70,6 +70,11 @@ public final class PauseActions implements PauseScreen.Actions {
     }
 
     @Override
+    public void servers() {
+        mc.setScreen(new MultiplayerScreen(mc.currentScreen));
+    }
+
+    @Override
     public void disconnect() {
         boolean local = mc.isIntegratedServerRunning();
         boolean realms = mc.isConnectedToRealms();

@@ -32,6 +32,9 @@ public final class PauseScreen extends UiScreen {
         String place();
 
         void cosmetics();
+
+        /** Lista de servidores (sai do mundo atual só na hora de entrar em outro). */
+        void servers();
     }
 
     private final RixsCore core;
@@ -67,7 +70,11 @@ public final class PauseScreen extends UiScreen {
         widgets.add(
                 new Button(() -> t("mainmenu.modsShort"), false, core::openMenu)
                         .enter(opened, 110)
-                        .bounds(x, y + 27, w, 20));
+                        .bounds(x, y + 27, w / 2 - 2, 20));
+        widgets.add(
+                new Button(() -> t("mainmenu.servers"), false, actions::servers)
+                        .enter(opened, 130)
+                        .bounds(x + w / 2 + 2, y + 27, w / 2 - 2, 20));
         widgets.add(
                 new Button(() -> t("mainmenu.options"), false, actions::options)
                         .enter(opened, 160)
